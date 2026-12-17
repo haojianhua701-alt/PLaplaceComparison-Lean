@@ -1,0 +1,196 @@
+7 source modules, 87 public theorem/lemma declarations.
++ lake build
+Build completed successfully.
++ lake env lean Audit.lean
+PLaplaceComparison.Bochner checked (14 theorem declarations, including generated proofs)
+PLaplaceComparison.Scale checked (21 theorem declarations, including generated proofs)
+PLaplaceComparison.Contact checked (6 theorem declarations, including generated proofs)
+PLaplaceComparison.Flux checked (10 theorem declarations, including generated proofs)
+PLaplaceComparison.Peak checked (28 theorem declarations, including generated proofs)
+PLaplaceComparison.Critical checked (6 theorem declarations, including generated proofs)
+PLaplaceComparison.Conformal checked (42 theorem declarations, including generated proofs)
+Transitive theorem dependencies [propext, Quot.sound, Classical.choice]
+Audit passed for 7 modules. Axiom dependencies [propext, Quot.sound, Classical.choice]
++ lake env lean paper/Numbered.lean
+PLaplace.Scale.Primitive (J f : ℝ → ℝ) (m : ℝ) : Prop
+PLaplace.Scale.gap_iff_growth {J f : ℝ → ℝ} {p m : ℝ} (h : Scale.Primitive J f m) (hp : 0 < p) (hpm : p < m) :
+  Scale.DilationGap J m ↔
+    ∃ β A, 0 < β ∧ β < m - p ∧ 1 ≤ A ∧ ∀ (s t : ℝ), 0 < s → s ≤ t → Scale.H f p t / Scale.H f p s ≤ A * (t / s) ^ β
+PLaplace.Scale.critical_source_locally_uniform {J f : ℝ → ℝ} {m : ℝ} (h : Scale.Primitive J f m) (hm : 0 < m)
+  (hgap : ¬Scale.DilationGap J m) :
+  ∃ b,
+    (∀ (n : ℕ), 0 < b n) ∧
+      TendstoLocallyUniformlyOn (fun n t => f (b n * t) / f (b n)) (fun t => t ^ (m - 1)) Filter.atTop (Set.Ioi 0)
+PLaplace.Contact.pole_to_regular.{u_1} {X : Type u_1} [MetricSpace X] {u v G : X → ℝ} {U : ℝ → ℝ} {γ : ℝ → X}
+  {R I t : ℝ} (hcomp : ∀ (x y : X), |v x - v y| ≤ dist x y) (hu : ∀ (x : X), u x = U (v x)) (hpos : ∀ (x : X), 0 ≤ v x)
+  (hU : StrictAntiOn U (Set.Ici 0)) (ho : v (γ 0) = 0)
+  (hseg : ∀ s ∈ Set.Icc 0 R, dist (γ s) (γ 0) ≤ s ∧ dist (γ R) (γ s) ≤ R - s) (hball : I ≤ u (γ 0) - u (γ R))
+  (hint : I = U 0 - U R) (ht : t ∈ Set.Ioo 0 R) (hder : deriv U t < 0) (hdir : |deriv (u ∘ γ) t| ≤ G (γ t))
+  (hgrad : G (γ t) ≤ -deriv U (v (γ t))) : v (γ t) = t ∧ 0 < G (γ t) ∧ G (γ t) = -deriv U t
+PLaplace.Contact.propagate.{u_2} {Y : Type u_2} [TopologicalSpace Y] [PreconnectedSpace Y] {w : Y → ℝ}
+  (hw : Continuous w) (hloc : ∀ (x : Y), w x = 1 → ∀ᶠ (y : Y) in nhds x, w y = 1) (hex : ∃ x, w x = 1) (y : Y) : w y = 1
+PLaplace.Flux.lemma_4_9 {K r : ℝ} (hk : 0 < K) (hr : 0 < r) (m : ℕ) {g V Z : ℝ → ℝ} {y : ℝ} (hg : 0 < g r)
+  (hanti : AntitoneOn g (Set.Icc 0 r)) (hv : V 0 = 0) (hz : Z 0 = 0)
+  (hd : ∀ x ∈ Set.Icc 0 r, HasDerivAt V (Flux.S K x ^ m) x)
+  (hzd : ∀ x ∈ Set.Icc 0 r, HasDerivAt Z (Flux.S K x ^ m * g x) x) (hflux : Z r = Flux.S K r ^ m * y) :
+  0 < y ∧ g r / y ≤ Flux.S K r ^ m / V r ∧ Flux.S K r ^ m / V r < (↑m + 1) * Flux.C K r / Flux.S K r
+PLaplace.Flux.radial_derivative_lt {n y B f q : ℝ} (hn : 1 < n) (hy : 0 < y) (hflux : f / y < n * B)
+  (hode : q = f - (n - 1) * B * y) : q < f / n
+structure PLaplace.Peak.Profile (a D M : ℝ) (m h z : ℝ → ℝ) : Prop
+number of parameters: 6
+fields:
+  PLaplace.Peak.Profile.a_pos : 0 < a
+  PLaplace.Peak.Profile.D_pos : 0 < D
+  PLaplace.Peak.Profile.M_pos : 0 < M
+  PLaplace.Peak.Profile.m_pos : ∀ t > 0, 0 < m t
+  PLaplace.Peak.Profile.h_pos : ∀ t > 0, 0 < h t
+  PLaplace.Peak.Profile.m_decr : StrictAntiOn m (Set.Ioi 0)
+  PLaplace.Peak.Profile.z_zero : z 0 = 0
+  PLaplace.Peak.Profile.z_pos : ∀ t > 0, 0 < z t
+  PLaplace.Peak.Profile.z_cont : ContinuousOn z (Set.Ici 0)
+  PLaplace.Peak.Profile.z_limit : Filter.Tendsto z Filter.atTop (nhds (M / a))
+  PLaplace.Peak.Profile.riccati : ∀ t > 0, HasDerivAt (fun r => z r ^ a) (h t + (a * z t - m t) * z t ^ a) t
+  PLaplace.Peak.Profile.phase : StrictAntiOn (fun t => h t / (z t ^ a * z t)) (Set.Ioi 0)
+  PLaplace.Peak.Profile.max_sign : ∀ t > 0, IsLocalMax z t → 0 < Peak.Q a D M (m t) (z t)
+  PLaplace.Peak.Profile.min_sign : ∀ t > 0, IsLocalMin z t → Peak.Q a D M (m t) (z t) ≤ 0
+constructor:
+  PLaplace.Peak.Profile.mk {a D M : ℝ} {m h z : ℝ → ℝ} (a_pos : 0 < a) (D_pos : 0 < D) (M_pos : 0 < M)
+    (m_pos : ∀ t > 0, 0 < m t) (h_pos : ∀ t > 0, 0 < h t) (m_decr : StrictAntiOn m (Set.Ioi 0)) (z_zero : z 0 = 0)
+    (z_pos : ∀ t > 0, 0 < z t) (z_cont : ContinuousOn z (Set.Ici 0))
+    (z_limit : Filter.Tendsto z Filter.atTop (nhds (M / a)))
+    (riccati : ∀ t > 0, HasDerivAt (fun r => z r ^ a) (h t + (a * z t - m t) * z t ^ a) t)
+    (phase : StrictAntiOn (fun t => h t / (z t ^ a * z t)) (Set.Ioi 0))
+    (max_sign : ∀ t > 0, IsLocalMax z t → 0 < Peak.Q a D M (m t) (z t))
+    (min_sign : ∀ t > 0, IsLocalMin z t → Peak.Q a D M (m t) (z t) ≤ 0) : Peak.Profile a D M m h z
+PLaplace.Peak.Profile.subcritical {a D M : ℝ} {m h z : ℝ → ℝ} (P : Peak.Profile a D M m h z) (hd : D ≤ 2 * a) :
+  (∀ t ≥ 0, z t < M / a) ∧ IsLUB (z '' Set.Ici 0) (M / a)
+PLaplace.Peak.Profile.supercritical {a D M : ℝ} {m h z : ℝ → ℝ} (P : Peak.Profile a D M m h z) {K d : ℝ} {W : ℝ → ℝ}
+  (hK : 0 < K) (hscale : d * M = K * D) (hd : 2 * a < D) (hW : ∀ t > 0, HasDerivAt W (d * z t) t)
+  (hh : ∀ t > 0, h t = Real.exp (-W t)) (hm : ∀ t > 0, (m t - M) * (Real.exp (2 * K * t) - 1) = 2 * M) :
+  ∃! r, 0 < r ∧ M / a < z r ∧ IsMaxOn z (Set.Ici 0) r
+PLaplace.Peak.Profile.peakBounds {a D M : ℝ} {m h z : ℝ → ℝ} (P : Peak.Profile a D M m h z) {δ : ℝ}
+  (hd : D = 2 * a * (1 + δ)) (hδ : 0 < δ) (hδ' : δ < 1)
+  (htail : ∀ᶠ (t : ℝ) in Filter.atTop, h t < (m t - M) * z t ^ a) :
+  ∃ r > 0, IsMaxOn z (Set.Ici 0) r ∧ M / a < z r ∧ z r < M / a / √(1 - δ ^ 2) ∧ M / a / √(1 - δ ^ 2) < M / a / √(1 - δ)
+PLaplace.Peak.normalizedPeakLimit {dc L C : ℝ} {d E δ : ℕ → ℝ} (hc : 0 < dc) (hd : ∀ (i : ℕ), dc < d i)
+  (hp : ∀ (i : ℕ), 0 < E i) (hdlim : Filter.Tendsto d Filter.atTop (nhds dc))
+  (hsmall : Filter.Tendsto (fun i => E i / (d i - dc)) Filter.atTop (nhds 0))
+  (hbalance : ∀ (i : ℕ), |δ i - 2 * L * E i / (1 + dc) + (2 * L * E i - δ i) / (1 + d i)| ≤ C * E i ^ 2) :
+  Filter.Tendsto (fun i => δ i / ((d i - dc) * E i)) Filter.atTop (nhds (2 * L / (dc * (1 + dc))))
+PLaplace.Critical.pohozaev_vanishes {P P' Z Z' E A B : ℝ → ℝ} {α p m C D L : ℝ} (ha : 0 < α) (hp : 0 < p) (hm : p ≤ m)
+  (hc : 0 < C) (hd : 0 < D) (he : ∀ (t : ℝ), 0 < E t ∧ E t ≤ D) (hz : ∀ (t : ℝ), Z t ≤ L)
+  (hb : ∀ (t : ℝ), 0 ≤ P t ∧ P t ≤ C * E t) (hA : ∀ (t : ℝ), 0 ≤ A t) (hB : ∀ (t : ℝ), B t ≤ m * A t)
+  (hP : ∀ (t : ℝ), HasDerivAt P (P' t) t) (hZ : ∀ (t : ℝ), HasDerivAt Z (Z' t) t)
+  (hpo : ∀ (t : ℝ), P' t = α * (m * A t - B t)) (hfl : ∀ (t : ℝ), E t * Z' t = p * P t + B t - p * A t) (t : ℝ) :
+  P t = 0
+PLaplace.Critical.defect_on_range {P u weight J f : ℝ → ℝ} {m b : ℝ} (h0 : ∀ (t : ℝ), P t = 0)
+  (hd : ∀ (t : ℝ), HasDerivAt P (weight t * (m * J (u t) - u t * f (u t))) t) (hw : ∀ (t : ℝ), 0 < weight t)
+  (hu : ∀ s ∈ Set.Ioo 0 b, ∃ t, u t = s) (s : ℝ) : s ∈ Set.Ioo 0 b → s * f s = m * J s
+PLaplace.Critical.critical_power {J f : ℝ → ℝ} {m b : ℝ} (hm : 0 < m) (hb : 0 < b) (hJ : 0 < J b)
+  (hder : ∀ s > 0, HasDerivAt J (f s) s) (he : ∀ s ∈ Set.Ioc 0 b, s * f s = m * J s) :
+  ∃ c > 0, ∀ s ∈ Set.Ioc 0 b, f s = c * s ^ (m - 1)
+PLaplace.Critical.source_of_bounded_trajectory {P P' Z Z' E weight V J f : ℝ → ℝ} {α p m C D L b : ℝ} (ha : 0 < α)
+  (hp : 0 < p) (hm : p ≤ m) (hheight : 0 < b) (hc : 0 < C) (hd : 0 < D) (he : ∀ (t : ℝ), 0 < E t ∧ E t ≤ D)
+  (hz : ∀ (t : ℝ), Z t ≤ L) (hb : ∀ (t : ℝ), 0 ≤ P t ∧ P t ≤ C * E t) (hw : ∀ (t : ℝ), 0 < weight t)
+  (hpos : ∀ (t : ℝ), 0 < V t) (hrange : ∀ s ∈ Set.Ioo 0 b, ∃ t, V t = s) (hJ : ∀ s > 0, 0 < J s) (hj : Continuous J)
+  (hf : Continuous f) (hder : ∀ s > 0, HasDerivAt J (f s) s) (hineq : ∀ (t : ℝ), V t * f (V t) ≤ m * J (V t))
+  (hP : ∀ (t : ℝ), HasDerivAt P (P' t) t) (hZ : ∀ (t : ℝ), HasDerivAt Z (Z' t) t)
+  (hpo : ∀ (t : ℝ), P' t = α * weight t * (m * J (V t) - V t * f (V t)))
+  (hfl : ∀ (t : ℝ), E t * Z' t = p * P t + weight t * (V t * f (V t)) - p * (weight t * J (V t))) :
+  ∃ c > 0, ∀ s ∈ Set.Ioc 0 b, f s = c * s ^ (m - 1)
+PLaplace.Conformal.normal_identity (n p h d dd B w L N : ℝ) (hw : 0 < w)
+  (htrace : L + (p - 2) * N = w ^ (1 - p / 2) * (h * w ^ (p / 2) + B * (1 - w ^ (p / 2)))) :
+  -(p - 2) * (dd * w + d * N) - (dd * w + d * L) + (p - 2) * d ^ 2 * w - (n + p - 4) / 2 * d ^ 2 * w =
+    Conformal.change n p h d dd B w
+PLaplace.Conformal.normal_comparison {n p h d dd B w : ℝ} (hp : 0 < p) (hw : 0 < w) (hw' : w ≤ 1) (hB : 0 < B)
+  (hd : d < 0) (hr : Conformal.radial n p h d dd ≤ 0) :
+  0 ≤ -d * B * Conformal.gap p w ∧ -d * B * Conformal.gap p w ≤ Conformal.change n p h d dd B w
+PLaplace.Conformal.normal_equality {n p h d dd B w : ℝ} (hp : 0 < p) (hw : 0 < w) (hw' : w ≤ 1) (hB : 0 < B)
+  (hd : d < 0) (hr : Conformal.radial n p h d dd ≤ 0) :
+  Conformal.change n p h d dd B w = 0 ↔ w = 1 ∧ Conformal.radial n p h d dd = 0
+PLaplace.Conformal.ricci_transfer {n p e tr : ℝ} (hn : 2 < n) (hp : (3 * n - 4) / (2 * n - 3) ≤ p) (hpn : p ≤ n)
+  (he : 0 ≤ e) (ht : e ≤ tr) : 0 ≤ ((p - 2) * e + (n - p) / (2 * (n - 1)) * tr) / (n - 2)
+PLaplace.Conformal.ricci_transfer_below {n p : ℝ} (hn : 2 < n) (hp : p < (3 * n - 4) / (2 * n - 3)) :
+  (p - 2 + (n - p) / (2 * (n - 1))) / (n - 2) < 0
+PLaplace.Conformal.complete_factor_decreases {n p : ℝ} (hp : 1 < p) {P ω d dd H h : ℝ → ℝ}
+  (hP : ∀ (x : ℝ), 0 < x → HasDerivAt P (Real.exp (ω x)) x) (hω : ∀ (x : ℝ), 0 < x → HasDerivAt ω (d x) x)
+  (hd : ∀ (x : ℝ), 0 < x → HasDerivAt d (dd x) x) (hH : ∀ (x : ℝ), 0 < x → HasDerivAt H (h x / (p - 1) * H x) x)
+  (hpos : ∀ (x : ℝ), 0 < x → 0 < H x) (hr : ∀ (x : ℝ), 0 < x → Conformal.radial n p (h x) (d x) (dd x) ≤ 0)
+  (hdiv : ∀ (M : ℝ), ∃ s, 0 < s ∧ s < 1 ∧ M < P 1 - P s) {t : ℝ} (ht : 0 < t) : d t < 0
+PLaplace.Conformal.radial_zero_iff_affine {n p : ℝ} (hp : 1 < p) {G ω d dd H h : ℝ → ℝ}
+  (hG : ∀ (x : ℝ), 0 < x → HasDerivAt G (-(H x)⁻¹) x) (hω : ∀ (x : ℝ), 0 < x → HasDerivAt ω (d x) x)
+  (hd : ∀ (x : ℝ), 0 < x → HasDerivAt d (dd x) x) (hH : ∀ (x : ℝ), 0 < x → HasDerivAt H (h x / (p - 1) * H x) x)
+  (hpos : ∀ (x : ℝ), 0 < x → 0 < H x) :
+  (∀ (x : ℝ), 0 < x → Conformal.radial n p (h x) (d x) (dd x) = 0) ↔
+    ∃ a b, ∀ (x : ℝ), 0 < x → Conformal.transformed ((n - p) / (2 * (p - 1))) ω x = a + b * G x
+PLaplace.Conformal.complete_length_metric.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [MetricSpace X] [MetricSpace Y]
+  [CompleteSpace Y] (i : X → Y) (v : Y → ℝ) (P : ℝ → ℝ) (hi : Topology.IsInducing i) (hv : Continuous v)
+  (hdom : ∀ (y : Y), y ∈ Set.range i ↔ 0 < v y) (hmono : MonotoneOn P (Set.Ioi 0))
+  (hlo : ∀ (M : ℝ), ∃ s, 0 < s ∧ P s < M) (hup : ∀ (M : ℝ), ∃ s, 0 < s ∧ M < P s)
+  (hP : ∀ (x y : X), |P (v (i x)) - P (v (i y))| ≤ dist x y)
+  (hshort :
+    ∀ (a b : ℝ),
+      0 < a → ∃ C, 0 < C ∧ ∀ (x y : X), a ≤ v (i x) → v (i x) ≤ b → dist x y < 1 → dist (i x) (i y) ≤ C * dist x y) :
+  CompleteSpace X
+PLaplace.Conformal.sphere_threshold {p a b : ℝ} (hp : 2 < p) (ha : 0 < a) :
+  (∀ (y : ℝ), 0 < y → y ≤ 1 → 0 ≤ Conformal.sphere p a b y) ↔ 2 * b ≤ p * a
+PLaplace.Conformal.sphere_minimum {p a b : ℝ} (hp : 2 < p) (ha : 0 < a) :
+  let x := Conformal.minimizer p a b;
+  0 < x ∧
+    x ≤ 1 ∧
+      ∀ (y : ℝ),
+        0 < y →
+          y ≤ 1 →
+            Conformal.sphere p a b x ≤ Conformal.sphere p a b y ∧
+              (Conformal.sphere p a b x = Conformal.sphere p a b y ↔ y = x)
+PLaplace.Conformal.hemisphere_bound {n p q d B w k r A A' : ℝ} (hp : 2 < p) (hd : 0 < d) (hB : 0 < B) (hw : 0 < w)
+  (hw' : w ≤ 1) (hq : q * d = k) (hr : k * (1 + r) = 2 * k - d ^ 2) (hA : 0 ≤ A + (n + p - 2) / 2 * k)
+  (hchange : r * A' - A = Conformal.change n p ((n - 1) * q) (-d) (q * -d + (-d) ^ 2) B w) :
+  let κ := (n + p - 2) / 2 * k;
+  let x := Conformal.minimizer p (d * B) (κ * (1 + r));
+  let m := Conformal.sphere p (d * B) (κ * (1 + r)) x;
+  m ≤ r * (A' - κ) ∧ (r * (A' - κ) = m ↔ A = -κ ∧ w = x)
+PLaplace.Conformal.hyperbolic_ball_bound {n p q d B w k r A A' : ℝ} (hn : 2 < n) (hp : 0 < p) (hp' : p ≤ 2) (hq : 0 < q)
+  (hd : 0 < d) (hB : 0 < B) (hflux : B < n * q) (hw : 0 < w) (hw' : w ≤ 1) (hr : k * (r - 1) = 2 * q * d + d ^ 2)
+  (hchange : r * A' - A = Conformal.change n p ((n - 1) * q) d (q * d + d ^ 2) B w) :
+  let κ := (n + p - 2) / 2 * k;
+  A + κ ≤ r * (A' + κ) ∧ (r * (A' + κ) = A + κ ↔ w = 1)
+PLaplace.Conformal.attained_hemisphere_bound.{u_1} {X : Type u_1} {p a b : ℝ} (hp : 2 < p) (ha : 0 < a) (w E : X → ℝ)
+  (hw : ∀ (x : X), 0 < w x ∧ w x ≤ 1) (hE : ∀ (x : X), 0 ≤ E x)
+  (realize : ∀ (y : ℝ), 0 < y → y ≤ 1 → ∃ x, w x = y ∧ E x = 0) :
+  IsLeast (Set.range fun x => E x + Conformal.sphere p a b (w x)) (Conformal.sphere p a b (Conformal.minimizer p a b)) ∧
+    ((∀ (x : X), 0 ≤ E x + Conformal.sphere p a b (w x)) ↔ 2 * b ≤ p * a)
+PLaplace.Conformal.attained_ball_unbounded.{u_1} {X : Type u_1} {p a b : ℝ} (hp : 2 < p) (ha : 0 < a) (w E : X → ℝ)
+  (realize : ∀ (y : ℝ), 0 < y → y ≤ 1 → ∃ x, w x = y ∧ E x = 0) :
+  ¬BddBelow (Set.range fun x => E x + Conformal.ball p a b (w x))
+PLaplace.Bochner.power_coefficients.{u_1} {ι : Type u_1} [Fintype ι] (p ℓ a : ℝ) (mixed : ι → ℝ) (M : ι → ι → ℝ) :
+  a ^ 2 + 2 * ∑ i, mixed i ^ 2 + Bochner.energy M + (p - 2) * (a ^ 2 + ∑ i, mixed i ^ 2) +
+      2 * (ℓ - 1) * ((p - 1) * a ^ 2 + ∑ i, mixed i ^ 2) =
+    (p - 1) * (2 * ℓ - 1) * a ^ 2 + (2 * ℓ + p - 2) * ∑ i, mixed i ^ 2 + Bochner.energy M
+PLaplace.Bochner.correction_cancellation (p W h h' B D : ℝ) :
+  B + p * (p - 1) * D + (p * h + h') * W + (-h' * W - (p - 1) * h * W - h ^ 2) = B + p * (p - 1) * D + h * W - h ^ 2
+PLaplace.Bochner.trace_bound.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] [Nonempty ι] (M : ι → ι → ℝ) :
+  Bochner.tr M ^ 2 / ↑(Fintype.card ι) ≤ Bochner.energy M
+PLaplace.Bochner.trace_equality.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] [Nonempty ι] (M : ι → ι → ℝ) :
+  Bochner.energy M = Bochner.tr M ^ 2 / ↑(Fintype.card ι) ↔
+    ∀ (i j : ι), M i j = if i = j then Bochner.tr M / ↑(Fintype.card ι) else 0
+PLaplace.Bochner.contact_rigidity.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] [Nonempty ι] (M : ι → ι → ℝ)
+  (h h' ric K : ℝ) (htr : Bochner.tr M = h) (hric : -↑(Fintype.card ι) * K ^ 2 ≤ ric)
+  (hode : h' + h ^ 2 / ↑(Fintype.card ι) = ↑(Fintype.card ι) * K ^ 2) (hmax : Bochner.energy M + ric + h' ≤ 0) :
+  ric = -↑(Fintype.card ι) * K ^ 2 ∧ ∀ (i j : ι), M i j = if i = j then h / ↑(Fintype.card ι) else 0
+PLaplace.Contact.strict_gap {k K n sq ric : ℝ} (hn : 1 < n) (hK : 0 ≤ K) (hk : K < k) (hsq : 0 ≤ sq) (hr : 0 ≤ ric) :
+  0 < sq + ric + (n - 1) * (k ^ 2 - K ^ 2)
+PLaplace.Contact.continue_lt_one {Q : ℝ → ℝ} {a D : ℝ} (hc : ContinuousOn Q (Set.Ioc a D)) (hD : Q D < 1)
+  (havoid : ∀ x ∈ Set.Ioc a D, Q x ≠ 1) {b : ℝ} (hb : b ∈ Set.Ioc a D) : Q b < 1
+PLaplace.Contact.segment_saturation.{u_1} {X : Type u_1} [MetricSpace X] {v : X → ℝ} {γ : ℝ → X} {R : ℝ}
+  (hcomp : ∀ (x y : X), |v x - v y| ≤ dist x y) (ho : v (γ 0) = 0) (he : v (γ R) = R)
+  (hseg : ∀ t ∈ Set.Icc 0 R, dist (γ t) (γ 0) ≤ t ∧ dist (γ R) (γ t) ≤ R - t) {t : ℝ} (ht : t ∈ Set.Icc 0 R) :
+  v (γ t) = t
+PLaplace.Flux.volume_strict {K r : ℝ} (hk : 0 < K) (hr : 0 < r) (m : ℕ) {V : ℝ → ℝ} (hv : V 0 = 0)
+  (hd : ∀ x ∈ Set.Icc 0 r, HasDerivAt V (Flux.S K x ^ m) x) : Flux.S K r ^ (m + 1) < (↑m + 1) * Flux.C K r * V r
+PLaplace.Peak.noValley {a D M m₁ m₂ m₃ z₁ z₂ z₃ : ℝ} (ha : 0 < a) (hD : 0 < D) (hm : 0 < m₂) (hz : 0 < z₂)
+  (h12 : m₂ < m₁) (h23 : m₃ < m₂) (h1 : z₂ < z₁) (h3 : z₂ < z₃) (hphase : m₂ * z₁ < m₁ * z₂)
+  (hq1 : 0 < Peak.Q a D M m₁ z₁) (hq2 : Peak.Q a D M m₂ z₂ ≤ 0) (hq3 : 0 < Peak.Q a D M m₃ z₃) : False
+PLaplace.Critical.cancel_source {α p m A B P P' E Z' : ℝ} (hp : P' = α * (m * A - B))
+  (hz : E * Z' = p * P + B - p * A) : α * E * Z' + P' = α * (p * P + (m - p) * A)
+Checks completed. For the mathematical scope see VERIFICATION.md.
