@@ -1,9 +1,14 @@
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
+
 
 /-!
 # Finite-dimensional calculations at a regular point
@@ -53,7 +58,7 @@ theorem shift_energy (M : ι → ι → ℝ) (c : ℝ) :
         apply Finset.sum_congr rfl
         intro j _
         by_cases hij : i = j
-        · rw [shift, if_pos hij, if_pos hij]
+        · rw [shift, ite_eq_left hij, ite_eq_left hij]
           ring
         · simp [shift, hij]
       _ = _ := by rw [Finset.sum_add_distrib]; simp

@@ -1,0 +1,1122 @@
+def PLaplace.Continuation.cap : ℝ → ℕ → ℝ → ℝ :=
+fun a j s => if s ≤ a then s else a + (s - a) / (1 + (↑j + 1) * (s - a))
+def PLaplace.Continuation.plateau : (ℝ → ℝ) → ℝ → ℝ → ℝ :=
+fun f a s => f (min s a)
+structure PLaplace.VolumeTransfer.BallSolution.{u_1} {X : Type u_1} (S : Set X) (V : X → ℝ × ℝ) (o : X) (m : ℕ)
+  (p K r : ℝ) (f : ℝ → ℝ) : Type (max 1 u_1)
+number of parameters: 9
+fields:
+  PLaplace.VolumeTransfer.BallSolution.E : Type
+  PLaplace.VolumeTransfer.BallSolution.normed : NormedAddCommGroup self.E
+  PLaplace.VolumeTransfer.BallSolution.inner : InnerProductSpace ℝ self.E
+  PLaplace.VolumeTransfer.BallSolution.finite : FiniteDimensional ℝ self.E
+  PLaplace.VolumeTransfer.BallSolution.H : Type
+  PLaplace.VolumeTransfer.BallSolution.top : TopologicalSpace self.H
+  PLaplace.VolumeTransfer.BallSolution.I : ModelWithCorners ℝ self.E self.H
+  PLaplace.VolumeTransfer.BallSolution.bnd : self.I.Boundaryless
+  PLaplace.VolumeTransfer.BallSolution.M : Type
+  PLaplace.VolumeTransfer.BallSolution.metric : MetricSpace self.M
+  PLaplace.VolumeTransfer.BallSolution.chart : ChartedSpace self.H self.M
+  PLaplace.VolumeTransfer.BallSolution.manifold : IsManifold self.I (↑⊤) self.M
+  PLaplace.VolumeTransfer.BallSolution.bundle : Bundle.RiemannianBundle fun x => TangentSpace self.I x
+  PLaplace.VolumeTransfer.BallSolution.smooth : IsContMDiffRiemannianBundle self.I (↑⊤) self.E fun x =>
+      TangentSpace self.I x
+  PLaplace.VolumeTransfer.BallSolution.riemannian : IsRiemannianManifold self.I self.M
+  PLaplace.VolumeTransfer.BallSolution.complete : CompleteSpace self.M
+  PLaplace.VolumeTransfer.BallSolution.connected : ConnectedSpace self.M
+  PLaplace.VolumeTransfer.BallSolution.dim : m = Module.finrank ℝ self.E - 1
+  PLaplace.VolumeTransfer.BallSolution.x : self.M
+  PLaplace.VolumeTransfer.BallSolution.u : self.M → ℝ
+  PLaplace.VolumeTransfer.BallSolution.φ : self.M → X
+  PLaplace.VolumeTransfer.BallSolution.center : self.φ self.x = o
+  PLaplace.VolumeTransfer.BallSolution.subset : Set.MapsTo self.φ (Metric.ball self.x (2 * r)) S
+  PLaplace.VolumeTransfer.BallSolution.value : ∀ y ∈ Metric.ball self.x (2 * r),
+      V (self.φ y) = PLaplace.Continuation.pair self.I self.u y
+  PLaplace.VolumeTransfer.BallSolution.ric : DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn
+      (PLaplace.VolumeTransfer.bundleMetric self.I self.M) (Metric.ball self.x r) (↑m * -K ^ 2)
+  PLaplace.VolumeTransfer.BallSolution.smoothU : ContMDiffOn self.I (modelWithCornersSelf ℝ ℝ) 1 self.u
+      (Metric.ball self.x (2 * r))
+  PLaplace.VolumeTransfer.BallSolution.weak : PLaplace.VolumeTransfer.SmoothWeakOn self.I
+      (PLaplace.VolumeTransfer.dV self.I self.M) (Metric.ball self.x (2 * r)) p self.u f
+constructor:
+  PLaplace.VolumeTransfer.BallSolution.mk.{u_1} {X : Type u_1} {S : Set X} {V : X → ℝ × ℝ} {o : X} {m : ℕ} {p K r : ℝ}
+    {f : ℝ → ℝ} (E : Type) [normed : NormedAddCommGroup E] [inner : InnerProductSpace ℝ E]
+    [finite : FiniteDimensional ℝ E] (H : Type) [top : TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+    [bnd : I.Boundaryless] (M : Type) [metric : MetricSpace M] [chart : ChartedSpace H M]
+    [manifold : IsManifold I (↑⊤) M] [bundle : Bundle.RiemannianBundle fun x => TangentSpace I x]
+    [smooth : IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [riemannian : IsRiemannianManifold I M]
+    [complete : CompleteSpace M] [connected : ConnectedSpace M] (dim : m = Module.finrank ℝ E - 1) (x : M) (u : M → ℝ)
+    (φ : M → X) (center : φ x = o) (subset : Set.MapsTo φ (Metric.ball x (2 * r)) S)
+    (value : ∀ y ∈ Metric.ball x (2 * r), V (φ y) = PLaplace.Continuation.pair I u y)
+    (ric :
+      DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn
+        (PLaplace.VolumeTransfer.bundleMetric I M) (Metric.ball x r) (↑m * -K ^ 2))
+    (smoothU : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball x (2 * r)))
+    (weak : PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) (Metric.ball x (2 * r)) p u f) :
+    PLaplace.VolumeTransfer.BallSolution S V o m p K r f
+def PLaplace.Selection.BallForms.{u_1} : ℕ → ℝ → Prop :=
+fun m p =>
+  ∀ T > 0,
+    ∃ l > 0,
+      ∃ u > 0,
+        ∃ χ > 1,
+          ∃ H > 0,
+            ∃ r > 0,
+              ∀ {X : Type u_1} [inst : MetricSpace X] {K μ : ℝ} {N : ℕ} {o : X} {V : X → ℝ × ℝ}
+                {d : PLaplace.Problem m p} {t : ℝ},
+                0 < μ →
+                  0 ≤ K →
+                    K / μ ≤ T →
+                      0 < d.k →
+                        ContDiffOn ℝ 1 d.f (Set.Ioi 0) →
+                          0 < t →
+                            PLaplace.Phase.Slide.hits (PLaplace.Phase.Slide.changeHeight d t)
+                                (PLaplace.Phase.Slide.firstZero d t) →
+                              Nonempty (PLaplace.Selection.ScaledSolution V o m p K μ (↑(N + 10)) d.f) →
+                                (∀ (y : X), μ * dist y o ≤ ↑(N + 10) → (V y).1 ∈ Set.Ioo 0 t) →
+                                  ∀ (x : ↑{z | μ * dist z o ≤ ↑(N + 10)}),
+                                    μ * dist (↑x) o ≤ ↑N →
+                                      Nonempty (PLaplace.Continuation.ModelBall (fun y => V ↑y) x d t (K / μ) χ H l u r)
+def PLaplace.Selection.CenterControl.{u_1} : ℕ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun m p χ C a b L A₀ β Q =>
+  ∀ {X : Type u_1} [inst : MetricSpace X] {K R D σ : ℝ} {u G : X → ℝ} {f : ℝ → ℝ} {Ω : Set X} {y : X},
+    PLaplace.Selection.ManifoldData m p χ C a b K u G f Ω →
+      PLaplace.Existence.TailControl f σ L →
+        ContDiffOn ℝ 1 f (Set.Ioi 0) →
+          0 < R →
+            0 ≤ K →
+              0 ≤ D →
+                Metric.closedBall y R ⊆ Ω →
+                  (∀ s ∈ Set.Ioc 0 σ, PLaplace.Existence.factor f p s ≤ D) →
+                    (∀ s > σ, ∀ t ≥ s, PLaplace.Scale.H f p t / PLaplace.Scale.H f p s ≤ A₀ * (t / s) ^ β) →
+                      (p < ↑m + 1 → ∀ s > σ, s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x) →
+                        PLaplace.Existence.factor f p (u y) ≤ Q * (R⁻¹ + K + D)
+def PLaplace.Selection.LocalEstimate.{v} : ℕ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun m p χ C a b L A₀ β P =>
+  ∀ {X : Type v} [inst : MetricSpace X] {K R D σ : ℝ} {u G : X → ℝ} {f : ℝ → ℝ} {Ω : Set X} {o : X},
+    PLaplace.Selection.ManifoldData m p χ C a b K u G f Ω →
+      PLaplace.Existence.TailControl f σ L →
+        ContDiffOn ℝ 1 f (Set.Ioi 0) →
+          0 < R →
+            0 ≤ K →
+              0 ≤ D →
+                Metric.ball o (2 * R) ⊆ Ω →
+                  (∀ s ∈ Set.Ioc 0 σ, PLaplace.Existence.factor f p s ≤ D) →
+                    (∀ s > σ, ∀ t ≥ s, PLaplace.Scale.H f p t / PLaplace.Scale.H f p s ≤ A₀ * (t / s) ^ β) →
+                      (p < ↑m + 1 → ∀ s > σ, s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x) →
+                        ∀ x ∈ Metric.ball o R, G x / u x + PLaplace.Existence.factor f p (u x) ≤ P * (R⁻¹ + K + D)
+def PLaplace.Selection.ShiftCharts.{u_1} : {X : Type u_1} →
+  [MetricSpace X] → ℕ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → (X → ℝ) → (X → ℝ) → (ℝ → ℝ) → Set X → Prop :=
+fun {X} [MetricSpace X] m p χ C a b K u G f Ω =>
+  ∀ s ≥ 0,
+    have F := fun z => G z / (u z + s);
+    have v := fun z => -Real.log (u z + s);
+    have g := fun t => f (t - s);
+    ∀ (x : X),
+      0 < F x →
+        K ≤ F x →
+          Metric.closedBall x (F x)⁻¹ ⊆ Ω →
+            (∀ z ∈ Metric.closedBall x (F x)⁻¹, F z ≤ 2 * F x) →
+              (∀ z ∈ Metric.closedBall x (F x)⁻¹,
+                  1 / (3 * p) <
+                      PLaplace.Dirichlet.Drop.Superlevel.correction p F v
+                        (PLaplace.Normal.LocalData.source p PLaplace.Normal.LocalData.expNeg g) x z →
+                    F x / 12 < F z) →
+                PLaplace.Dirichlet.Drop.Superlevel.AtScale (Fin m) p χ C a b K F v g x
+def PLaplace.Selection.ManifoldData.{u_1} : {X : Type u_1} →
+  [MetricSpace X] → ℕ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → (X → ℝ) → (X → ℝ) → (ℝ → ℝ) → Set X → Prop :=
+fun {X} [MetricSpace X] m p χ C a b K u G f Ω =>
+  IsOpen Ω ∧
+    (∀ z ∈ Ω, 0 < u z) ∧
+      PLaplace.Selection.ShiftCharts m p χ C a b K u G f Ω ∧
+        ∃ E H x x_1,
+          ∃ (x_2 : FiniteDimensional ℝ E),
+            ∃ x_3 I,
+              ∃ (x_4 : I.Boundaryless),
+                ∃ x_5,
+                  ∃ (x_6 : IsManifold I (↑⊤) X),
+                    ∃ x_7,
+                      ∃ (x_8 : IsContMDiffRiemannianBundle I (↑⊤) E fun z => TangentSpace I z) (x_9 :
+                        IsRiemannianManifold I X) (x_10 : CompleteSpace X) (_ : ConnectedSpace X),
+                        Module.finrank ℝ E = m + 1 ∧
+                          DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn
+                              (PLaplace.VolumeTransfer.bundleMetric I X) Ω (↑m * -K ^ 2) ∧
+                            ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω ∧
+                              PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I X) Ω p u f ∧
+                                G = fun z => ‖TauCeti.Manifold.mgradient I u z‖
+structure PLaplace.Selection.ScaledSolution.{u_2} {X : Type u_2} [MetricSpace X] (V : X → ℝ × ℝ) (o : X) (m : ℕ)
+  (p K μ r : ℝ) (f : ℝ → ℝ) : Type (max 1 u_2)
+number of parameters: 10
+fields:
+  PLaplace.Selection.ScaledSolution.E : Type
+  PLaplace.Selection.ScaledSolution.normed : NormedAddCommGroup self.E
+  PLaplace.Selection.ScaledSolution.inner : InnerProductSpace ℝ self.E
+  PLaplace.Selection.ScaledSolution.finite : FiniteDimensional ℝ self.E
+  PLaplace.Selection.ScaledSolution.H : Type
+  PLaplace.Selection.ScaledSolution.top : TopologicalSpace self.H
+  PLaplace.Selection.ScaledSolution.I : ModelWithCorners ℝ self.E self.H
+  PLaplace.Selection.ScaledSolution.bnd : self.I.Boundaryless
+  PLaplace.Selection.ScaledSolution.chart : ChartedSpace self.H X
+  PLaplace.Selection.ScaledSolution.manifold : IsManifold self.I (↑⊤) X
+  PLaplace.Selection.ScaledSolution.bundle : Bundle.RiemannianBundle fun x => TangentSpace self.I x
+  PLaplace.Selection.ScaledSolution.smooth : IsContMDiffRiemannianBundle self.I (↑⊤) self.E fun x =>
+      TangentSpace self.I x
+  PLaplace.Selection.ScaledSolution.riemannian : IsRiemannianManifold self.I X
+  PLaplace.Selection.ScaledSolution.complete : CompleteSpace X
+  PLaplace.Selection.ScaledSolution.connected : ConnectedSpace X
+  PLaplace.Selection.ScaledSolution.dim : m = Module.finrank ℝ self.E - 1
+  PLaplace.Selection.ScaledSolution.U : X → ℝ
+  PLaplace.Selection.ScaledSolution.value : ∀ (y : X),
+      V y = (self.U y, ‖TauCeti.Manifold.mgradient self.I self.U y‖ / μ)
+  PLaplace.Selection.ScaledSolution.ric : DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn
+      (PLaplace.VolumeTransfer.bundleMetric self.I X) (Metric.ball o (r / μ)) (↑m * -K ^ 2)
+  PLaplace.Selection.ScaledSolution.smoothU : ContMDiffOn self.I (modelWithCornersSelf ℝ ℝ) 1 self.U
+      (Metric.ball o (2 * r / μ))
+  PLaplace.Selection.ScaledSolution.weak : PLaplace.VolumeTransfer.WeakOn self.I (PLaplace.VolumeTransfer.dV self.I X)
+      (Metric.ball o (2 * r / μ)) p self.U fun s => μ ^ p * f s
+  PLaplace.Selection.ScaledSolution.scaled : ∀ (φ : X → ℝ),
+      PLaplace.Intrinsic.Test self.I (Metric.ball o (2 * r / μ)) φ →
+        let F := fun z =>
+          ‖μ⁻¹ • TauCeti.Manifold.mgradient self.I self.U z‖ ^ (p - 2) *
+            inner ℝ (μ⁻¹ • TauCeti.Manifold.mgradient self.I self.U z) (μ⁻¹ • TauCeti.Manifold.mgradient self.I φ z);
+        let H := fun z => f (self.U z) * φ z;
+        MeasureTheory.IntegrableOn F (Metric.ball o (2 * r / μ)) (PLaplace.VolumeTransfer.dV self.I X) ∧
+          MeasureTheory.IntegrableOn H (Metric.ball o (2 * r / μ)) (PLaplace.VolumeTransfer.dV self.I X) ∧
+            ∫ (z : X) in Metric.ball o (2 * r / μ), F z ∂PLaplace.VolumeTransfer.dV self.I X =
+              ∫ (z : X) in Metric.ball o (2 * r / μ), H z ∂PLaplace.VolumeTransfer.dV self.I X
+constructor:
+  PLaplace.Selection.ScaledSolution.mk.{u_2} {X : Type u_2} [MetricSpace X] {V : X → ℝ × ℝ} {o : X} {m : ℕ}
+    {p K μ r : ℝ} {f : ℝ → ℝ} (E : Type) [normed : NormedAddCommGroup E] [inner : InnerProductSpace ℝ E]
+    [finite : FiniteDimensional ℝ E] (H : Type) [top : TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+    [bnd : I.Boundaryless] [chart : ChartedSpace H X] [manifold : IsManifold I (↑⊤) X]
+    [bundle : Bundle.RiemannianBundle fun x => TangentSpace I x]
+    [smooth : IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [riemannian : IsRiemannianManifold I X]
+    [complete : CompleteSpace X] [connected : ConnectedSpace X] (dim : m = Module.finrank ℝ E - 1) (U : X → ℝ)
+    (value : ∀ (y : X), V y = (U y, ‖TauCeti.Manifold.mgradient I U y‖ / μ))
+    (ric :
+      DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn
+        (PLaplace.VolumeTransfer.bundleMetric I X) (Metric.ball o (r / μ)) (↑m * -K ^ 2))
+    (smoothU : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 U (Metric.ball o (2 * r / μ)))
+    (weak :
+      PLaplace.VolumeTransfer.WeakOn I (PLaplace.VolumeTransfer.dV I X) (Metric.ball o (2 * r / μ)) p U fun s =>
+        μ ^ p * f s)
+    (scaled :
+      ∀ (φ : X → ℝ),
+        PLaplace.Intrinsic.Test I (Metric.ball o (2 * r / μ)) φ →
+          let F := fun z =>
+            ‖μ⁻¹ • TauCeti.Manifold.mgradient I U z‖ ^ (p - 2) *
+              Inner.inner ℝ (μ⁻¹ • TauCeti.Manifold.mgradient I U z) (μ⁻¹ • TauCeti.Manifold.mgradient I φ z);
+          let H_1 := fun z => f (U z) * φ z;
+          MeasureTheory.IntegrableOn F (Metric.ball o (2 * r / μ)) (PLaplace.VolumeTransfer.dV I X) ∧
+            MeasureTheory.IntegrableOn H_1 (Metric.ball o (2 * r / μ)) (PLaplace.VolumeTransfer.dV I X) ∧
+              ∫ (z : X) in Metric.ball o (2 * r / μ), F z ∂PLaplace.VolumeTransfer.dV I X =
+                ∫ (z : X) in Metric.ball o (2 * r / μ), H_1 z ∂PLaplace.VolumeTransfer.dV I X) :
+    PLaplace.Selection.ScaledSolution V o m p K μ r f
+structure PLaplace.Selection.Sample.{u} (m : ℕ) (p χ C a b L A₀ β : ℝ) : Type (u + 1)
+number of parameters: 9
+fields:
+  PLaplace.Selection.Sample.X : Type u
+  PLaplace.Selection.Sample.metric : MetricSpace self.X
+  PLaplace.Selection.Sample.K : ℝ
+  PLaplace.Selection.Sample.R : ℝ
+  PLaplace.Selection.Sample.D : ℝ
+  PLaplace.Selection.Sample.σ : ℝ
+  PLaplace.Selection.Sample.u : self.X → ℝ
+  PLaplace.Selection.Sample.G : self.X → ℝ
+  PLaplace.Selection.Sample.f : ℝ → ℝ
+  PLaplace.Selection.Sample.Ω : Set self.X
+  PLaplace.Selection.Sample.y : self.X
+  PLaplace.Selection.Sample.data : PLaplace.Selection.ManifoldData m p χ C a b self.K self.u self.G self.f self.Ω
+  PLaplace.Selection.Sample.growth : PLaplace.Existence.TailControl self.f self.σ L
+  PLaplace.Selection.Sample.smooth : ContDiffOn ℝ 1 self.f (Set.Ioi 0)
+  PLaplace.Selection.Sample.rad : 0 < self.R
+  PLaplace.Selection.Sample.ric : 0 ≤ self.K
+  PLaplace.Selection.Sample.low : 0 ≤ self.D
+  PLaplace.Selection.Sample.sub : Metric.closedBall self.y self.R ⊆ self.Ω
+  PLaplace.Selection.Sample.src : ∀ s ∈ Set.Ioc 0 self.σ, PLaplace.Existence.factor self.f p s ≤ self.D
+  PLaplace.Selection.Sample.ratio : ∀ s > self.σ,
+      ∀ t ≥ s, PLaplace.Scale.H self.f p t / PLaplace.Scale.H self.f p s ≤ A₀ * (t / s) ^ β
+  PLaplace.Selection.Sample.pohoz : p < ↑m + 1 →
+      ∀ s > self.σ, s * self.f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, self.f x
+constructor:
+  PLaplace.Selection.Sample.mk.{u} {m : ℕ} {p χ C a b L A₀ β : ℝ} (X : Type u) [metric : MetricSpace X] (K R D σ : ℝ)
+    (u G : X → ℝ) (f : ℝ → ℝ) (Ω : Set X) (y : X) (data : PLaplace.Selection.ManifoldData m p χ C a b K u G f Ω)
+    (growth : PLaplace.Existence.TailControl f σ L) (smooth : ContDiffOn ℝ 1 f (Set.Ioi 0)) (rad : 0 < R) (ric : 0 ≤ K)
+    (low : 0 ≤ D) (sub : Metric.closedBall y R ⊆ Ω) (src : ∀ s ∈ Set.Ioc 0 σ, PLaplace.Existence.factor f p s ≤ D)
+    (ratio : ∀ s > σ, ∀ t ≥ s, PLaplace.Scale.H f p t / PLaplace.Scale.H f p s ≤ A₀ * (t / s) ^ β)
+    (pohoz : p < ↑m + 1 → ∀ s > σ, s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x) :
+    PLaplace.Selection.Sample m p χ C a b L A₀ β
+def PLaplace.SmallDensity.Frames.{u_1, u_2, u_3} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [FiniteDimensional ℝ E] →
+        {H : Type u_2} →
+          [inst_3 : TopologicalSpace H] →
+            (I : ModelWithCorners ℝ E H) →
+              {M : Type u_3} →
+                [inst_4 : MetricSpace M] →
+                  [inst_5 : ChartedSpace H M] →
+                    [IsManifold I (↑⊤) M] →
+                      [Bundle.RiemannianBundle fun x => TangentSpace I x] →
+                        ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → M → ℝ → (M → ℝ) → (ℝ → ℝ) → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H} [TopologicalSpace H] I {M}
+    [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x] p χ C a
+    b K x r u f =>
+  have F := fun y => ‖TauCeti.Manifold.mgradient I u y‖ / u y;
+  have v := fun y => -Real.log (u y);
+  ∀ (z : M),
+    0 < F z →
+      K ≤ F z →
+        Metric.closedBall z (F z)⁻¹ ⊆ Metric.ball x (2 * r) →
+          (∀ y ∈ Metric.closedBall z (F z)⁻¹, F y ≤ 2 * F z) →
+            (∀ y ∈ Metric.closedBall z (F z)⁻¹,
+                1 / (3 * p) <
+                    PLaplace.Dirichlet.Drop.Superlevel.correction p F v
+                      (PLaplace.Normal.LocalData.source p PLaplace.Normal.LocalData.expNeg f) z y →
+                  F z / 12 < F y) →
+              PLaplace.Dirichlet.Drop.Superlevel.AtScale (Fin (Module.finrank ℝ E - 1)) p χ C a b K F v f z
+def PLaplace.SmallDensity.Conditional.{u_1, u_2, u_3} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [FiniteDimensional ℝ E] →
+        {H : Type u_2} →
+          [inst_3 : TopologicalSpace H] →
+            (I : ModelWithCorners ℝ E H) →
+              (M : Type u_3) →
+                [inst_4 : MetricSpace M] →
+                  [inst_5 : ChartedSpace H M] →
+                    [IsManifold I (↑⊤) M] →
+                      [Bundle.RiemannianBundle fun x => TangentSpace I x] → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H} [TopologicalSpace H] I M
+    [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x] p χ C a
+    b B =>
+  ∀ (x : M) {r K D : ℝ},
+    0 < r →
+      0 ≤ K →
+        0 ≤ D →
+          ∀ (u : M → ℝ) (f : ℝ → ℝ),
+            ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball x (2 * r)) →
+              (∀ z ∈ Metric.ball x (2 * r), 0 < u z) →
+                (∀ z ∈ Metric.ball x (2 * r), |PLaplace.Scale.H f p (u z)| ≤ D ^ p) →
+                  PLaplace.SmallDensity.Frames I p χ C a b K x r u f →
+                    ∀ y ∈ Metric.ball x r,
+                      ‖TauCeti.Manifold.mgradient I u y‖ / u y ≤ B * (r⁻¹ + K + D) ∧
+                        |Real.log (u y) - Real.log (u x)| ≤ r * (B * (r⁻¹ + K + D))
+PLaplace.Continuation.barrier_scale (m : ℕ) {p K r μ : ℝ} {f : ℝ → ℝ} (hp : 1 < p) (hK : 0 ≤ K) (hr : 0 < r)
+  (hm : 0 < μ) (hf : ∀ t ∈ Set.Icc 0 r, 0 ≤ f t) :
+  PLaplace.WeakRay.barrier m p (K / μ) f r = PLaplace.WeakRay.barrier m p K (fun t => μ ^ p * f (μ * t)) (r / μ)
+'PLaplace.Continuation.barrier_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.cap_le (a s : ℝ) (j : ℕ) :
+  min s a ≤ PLaplace.Continuation.cap a j s ∧ PLaplace.Continuation.cap a j s ≤ s
+'PLaplace.Continuation.cap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.cap_deriv (a s : ℝ) (j : ℕ) :
+  HasDerivAt (PLaplace.Continuation.cap a j) (1 / (1 + (↑j + 1) * max (s - a) 0) ^ 2) s
+'PLaplace.Continuation.cap_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.cap_c1 (a : ℝ) (j : ℕ) : ContDiff ℝ 1 (PLaplace.Continuation.cap a j)
+'PLaplace.Continuation.cap_c1' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.cap_mono (a : ℝ) (j : ℕ) : Monotone (PLaplace.Continuation.cap a j)
+'PLaplace.Continuation.cap_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.cap_tendsto (a s : ℝ) :
+  Filter.Tendsto (fun j => PLaplace.Continuation.cap a j s) Filter.atTop (nhds (min s a))
+'PLaplace.Continuation.cap_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.approximate_plateau {a : ℝ} {f : ℝ → ℝ} {m : ℕ} {p : ℝ} (ha : 0 < a)
+  (hf : ContDiffOn ℝ 1 f (Set.Ioi 0)) (hc : ContinuousOn f (Set.Ici 0)) (hpos : ∀ s > 0, 0 < f s)
+  (hm : MonotoneOn f (Set.Ici 0)) (d : PLaplace.Problem m p) (he : d.f = fun x => f (min x a)) :
+  ∃ D,
+    PLaplace.Problem.Converges D d ∧
+      (∀ (j : ℕ), (D j).k = d.k) ∧
+        (∀ (j : ℕ), ∀ x ≤ a, (D j).f x = f x) ∧
+          (∀ (j : ℕ), ContDiffOn ℝ 1 (D j).f (Set.Ioi 0)) ∧ PLaplace.Continuation.slopes D
+'PLaplace.Continuation.approximate_plateau' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.plateau_subcritical {p a q : ℝ} {f : ℝ → ℝ} (ha : 0 < a) (hp : 1 < p) (hq : p < q)
+  (hpos : 0 < f a)
+  (hs : ∀ s > 0, s * PLaplace.Continuation.plateau f a s ≤ q * ∫ (x : ℝ) in 0..s, PLaplace.Continuation.plateau f a x) :
+  PLaplace.Existence.Subcritical (PLaplace.Continuation.plateau f a) p q a
+'PLaplace.Continuation.plateau_subcritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.critical_plateau_window {m : ℕ} {p a : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hpn : p < ↑m + 1)
+  (hf : ContinuousOn f (Set.Ici 0)) (hpos : ∀ s > 0, 0 < f s) (hmon : MonotoneOn f (Set.Ici 0))
+  (hl : PLaplace.SourceLip f) (ha : 0 < a)
+  (hs : ∀ s ∈ Set.Ioc 0 a, s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x) (M : ℝ) :
+  ∃ d,
+    d.b = a ∧
+      d.k = 0 ∧
+        d.f = PLaplace.Continuation.plateau f a ∧
+          PLaplace.SourceLip d.f ∧
+            ((∃ c > 0, ∀ s ∈ Set.Ioc 0 a, f s = c * s ^ ((↑m + 1) * p / (↑m + 1 - p) - 1)) ∨
+              ∃ c > a,
+                Set.Icc a c ⊆ PLaplace.Phase.Slide.crossingHeights d ∧
+                  ∀ s ∈ Set.Icc 0 a, M < PLaplace.Continuation.atLevel d c s)
+'PLaplace.Continuation.critical_plateau_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.local_translated.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] [ConnectedSpace M] {u : M → ℝ} {K p : ℝ} {m : ℕ} {o : M} {r t : ℝ}
+  {d : PLaplace.Problem m p} (hn : 2 ≤ Module.finrank ℝ E) (hdim : m = Module.finrank ℝ E - 1) (hk : 0 ≤ K) (hr : 0 < r)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn (PLaplace.VolumeTransfer.bundleMetric I M)
+      (Metric.ball o r) (↑m * -K ^ 2))
+  (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * r)))
+  (hw : PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) (Metric.ball o (2 * r)) p u d.f)
+  (h : PLaplace.Phase.Slide.hits d t)
+  (hint :
+    ∀ x ∈ Metric.ball o (2 * r), u x ∈ Set.Ioo 0 d.b ∧ (‖TauCeti.Manifold.mgradient I u x‖ / d.speedAt t (u x)) ^ 2 < 1)
+  (ht : Function.invFunOn d.U (Set.Icc 0 t) (u o) + r < t) :
+  have τ := Function.invFunOn d.U (Set.Icc 0 t) (u o);
+  PLaplace.WeakRay.barrier m p K (fun y => d.f (d.U (τ + y))) r ≤ u o - d.U (τ + r)
+'PLaplace.VolumeTransfer.local_translated' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.local_scaled.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] [ConnectedSpace M] {u : M → ℝ} {K p : ℝ} {m : ℕ} {o : M} {r μ t : ℝ}
+  {d : PLaplace.Problem m p} (hn : 2 ≤ Module.finrank ℝ E) (hdim : m = Module.finrank ℝ E - 1) (hk : 0 ≤ K) (hr : 0 < r)
+  (hm : 0 < μ)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn (PLaplace.VolumeTransfer.bundleMetric I M)
+      (Metric.ball o (r / μ)) (↑m * -K ^ 2))
+  (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * r / μ)))
+  (hw :
+    PLaplace.VolumeTransfer.WeakOn I (PLaplace.VolumeTransfer.dV I M) (Metric.ball o (2 * r / μ)) p u fun s =>
+      μ ^ p * d.f s)
+  (h : PLaplace.Phase.Slide.hits d t)
+  (hint :
+    ∀ x ∈ Metric.ball o (2 * r / μ),
+      u x ∈ Set.Ioo 0 d.b ∧ (‖TauCeti.Manifold.mgradient I u x‖ / μ / d.speedAt t (u x)) ^ 2 < 1)
+  (ht : Function.invFunOn d.U (Set.Icc 0 t) (u o) + r < t) :
+  have τ := Function.invFunOn d.U (Set.Icc 0 t) (u o);
+  PLaplace.WeakRay.barrier m p (K / μ) (fun y => d.f (d.U (τ + y))) r ≤ u o - d.U (τ + r)
+'PLaplace.VolumeTransfer.local_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.expanding_exclusion.{u_1} {m : ℕ} {p c C K : ℝ} {d : PLaplace.Problem m p}
+  {D : ℕ → PLaplace.Problem m p} {X : ℕ → Type u_1} {B : (j : ℕ) → ℕ → Set (X j)} {V : (j : ℕ) → X j → ℝ × ℝ}
+  {κ : ℕ → ℝ} (h : PLaplace.Continuation.Bounds B V d.b p C) (hsub : ∀ (j N : ℕ), B j N ⊆ B j (N + 10))
+  (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f)
+  (hf : ∀ (n : ℕ), ContDiffOn ℝ 1 (D n).f (Set.Ioi 0)) (hslope : PLaplace.Continuation.slopes D) (hK : 0 ≤ K)
+  (hk : K < d.k) (he : ∀ (n : ℕ), (D n).k = d.k) (hκ : ∀ (n : ℕ), 0 ≤ κ n)
+  (htop : Filter.Tendsto κ Filter.atTop (nhds K)) (hbc : d.b < c)
+  (hi : Set.Ioc d.b c ⊆ PLaplace.Phase.Slide.crossingHeights d)
+  (hs : ∀ s ∈ Set.Icc 0 d.b, C * d.b ^ (1 / p) < PLaplace.Continuation.atLevel d c s)
+  (hj : ∀ b ∈ Set.Ioc d.b c, PLaplace.Continuation.ExpandingCharts B V D κ b c) {o : (j : ℕ) → X j}
+  (hz : Filter.Tendsto (fun j => (V j (o j)).1) Filter.atTop (nhds d.b))
+  (hball :
+    ∀ r > 0,
+      ∃ N,
+        ∀ᶠ (j : ℕ) in Filter.atTop,
+          Nonempty (PLaplace.VolumeTransfer.BallSolution (B j N) (V j) (o j) m p (κ j) r (D j).f))
+  (t : ℝ) : t ≥ 0 → 0 < d.U t
+'PLaplace.VolumeTransfer.expanding_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.comparison_from_local.{v} {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type v}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M] [CompleteSpace M]
+  [ConnectedSpace M] {u : M → ℝ} {K p l : ℝ} {m : ℕ} {f : ℝ → ℝ} [MeasurableSpace E] [BorelSpace E]
+  {μ : MeasureTheory.Measure E} [μ.IsAddHaarMeasure] {χ C a b : ℝ} (hn : 2 ≤ Module.finrank ℝ E)
+  (hdim : m = Module.finrank ℝ E - 1) (hp : 1 < p) (hK : 0 < K)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.RicciBoundedBelow (PLaplace.VolumeTransfer.bundleMetric I M)
+      (↑m * -K ^ 2))
+  (hc : ContinuousOn f (Set.Ici 0)) (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s)
+  (hfm : MonotoneOn f (Set.Ici 0)) (hlim : Filter.Tendsto (PLaplace.Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds l))
+  (hl : 0 ≤ l) (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε)
+  (ht : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop)
+  (hg :
+    (∃ σ L,
+        0 ≤ σ ∧
+          (∀ s > σ, s * deriv f s ≤ L * f s) ∧
+            (p < ↑m + 1 → PLaplace.Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)) ∨
+      ↑m + 1 < p)
+  (hu : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hw : PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) Set.univ p u f)
+  (hu0 : ∀ (x : M), 0 < u x) (hχ : 1 < χ) (hC : 0 < C) (ha : 0 < a) (hb : 0 < b)
+  (hforms : PLaplace.Selection.BallForms m p)
+  (hshift : PLaplace.Selection.ShiftCharts m p χ C a b K u (fun x => ‖TauCeti.Manifold.mgradient I u x‖) f Set.univ)
+  (hreg : ∀ (x : M), TauCeti.Manifold.mgradient I u x ≠ 0 → ContMDiffAt I (modelWithCornersSelf ℝ ℝ) 3 u x)
+  (heq : PLaplace.VolumeTransfer.EqualityCharts I μ u m p K f) :
+  have B := sSup (PLaplace.Existence.admissible m p f K);
+  IsGreatest (PLaplace.Existence.admissible m p f K) B ∧
+    ∃ U Y,
+      PLaplace.Radial m p (PLaplace.Flux.S K) f U Y ∧
+        U 0 = B ∧
+          (∀ (x : M), u x ≤ B ∧ ‖TauCeti.Manifold.mgradient I u x‖ ≤ Y (PLaplace.Phase.radius U (u x))) ∧
+            (∀ (x y : M), |PLaplace.Phase.radius U (u x) - PLaplace.Phase.radius U (u y)| ≤ dist x y) ∧
+              PLaplace.VolumeTransfer.GreenOn I u U Y f m p K ∧
+                (3 ≤ Module.finrank ℝ E → PLaplace.Normal.Comparisons I u U Y f p K) ∧
+                  ∀ (z : M),
+                    u z = B ∨ ‖TauCeti.Manifold.mgradient I u z‖ = Y (PLaplace.Phase.radius U (u z)) →
+                      PLaplace.VolumeTransfer.HyperbolicMetric I u U K ∧
+                        ∀ (x : M), ‖TauCeti.Manifold.mgradient I u x‖ = Y (PLaplace.Phase.radius U (u x))
+'PLaplace.VolumeTransfer.comparison_from_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.critical_power.{v} {m : ℕ} {p χ C l b : ℝ} {X : Type v} [MetricSpace X] {u G : X → ℝ} {f : ℝ → ℝ}
+  [Nonempty X] (hm : 0 < m) (hp : 1 < p) (hpn : p < ↑m + 1) (hχ : 1 < χ) (hC : 0 < C) (hl : 0 < l) (hb : 0 < b)
+  (h : PLaplace.Selection.ManifoldData m p χ C l b 0 u G f Set.univ) (hbd : BddAbove (Set.range u))
+  (hf : ContinuousOn f (Set.Ici 0)) (hc : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s)
+  (hmon : MonotoneOn f (Set.Ici 0))
+  (hpo : ∀ s ∈ Set.Ioc 0 (sSup (Set.range u)), s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x)
+  (hforms : PLaplace.Selection.BallForms m p) :
+  ∃ c > 0, ∀ s ∈ Set.Ioc 0 (sSup (Set.range u)), f s = c * s ^ ((↑m + 1) * p / (↑m + 1 - p) - 1)
+'PLaplace.Selection.critical_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.exclude_flat.{v} {m : ℕ} {p C c : ℝ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  {X : ℕ → Type v} [(i : ℕ) → MetricSpace (X i)] {V : (j : ℕ) → X j → ℝ × ℝ} {κ μ : ℕ → ℝ} {o : (j : ℕ) → X j}
+  (h : PLaplace.Continuation.Bounds (PLaplace.Selection.scaledBalls o μ) V d.b p C)
+  (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f)
+  (hf : ∀ (n : ℕ), ContDiffOn ℝ 1 (D n).f (Set.Ioi 0)) (hslope : PLaplace.Continuation.slopes D) (hk : 0 < d.k)
+  (he : ∀ (n : ℕ), (D n).k = d.k) (hμ : ∀ (j : ℕ), 0 < μ j) (hκ : ∀ (n : ℕ), 0 ≤ κ n)
+  (htop : Filter.Tendsto (fun j => κ j / μ j) Filter.atTop (nhds 0)) (hbc : d.b < c)
+  (hi : Set.Icc d.b c ⊆ PLaplace.Phase.Slide.crossingHeights d)
+  (hs : ∀ s ∈ Set.Icc 0 d.b, C * d.b ^ (1 / p) < PLaplace.Continuation.atLevel d c s)
+  (hz : Filter.Tendsto (fun j => (V j (o j)).1) Filter.atTop (nhds d.b))
+  (hball :
+    ∀ r > 0,
+      ∃ N,
+        ∀ᶠ (j : ℕ) in Filter.atTop,
+          Metric.ball (o j) (2 * r / μ j) ⊆ PLaplace.Selection.scaledBalls o μ j N ∧
+            Nonempty (PLaplace.Selection.ScaledSolution (V j) (o j) m p (κ j) (μ j) r (D j).f))
+  (hforms : PLaplace.Selection.BallForms m p) : False
+'PLaplace.Selection.exclude_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.tail_extension {L σ : ℝ} {f : ℝ → ℝ} (hσ : 0 ≤ σ) (hf : ContDiffOn ℝ 2 f (Set.Ioi 0))
+  (hpos : ∀ s > 0, 0 < f s) (hmon : MonotoneOn f (Set.Ioi 0)) (hd : ∀ s > σ, s * deriv f s ≤ L * f s) :
+  ∃ g,
+    PLaplace.Existence.TailControl g σ (max L 0) ∧
+      ContDiffOn ℝ 2 g (Set.Ioi 0) ∧
+        (∀ s > 0, g s = f s) ∧
+          (∀ (p s : ℝ), 0 < s → PLaplace.Scale.H g p s = PLaplace.Scale.H f p s) ∧
+            (∀ (p s : ℝ), 0 < s → PLaplace.Existence.factor g p s = PLaplace.Existence.factor f p s) ∧
+              ∀ s > 0, ∫ (t : ℝ) in 0..s, g t = ∫ (t : ℝ) in 0..s, f t
+'PLaplace.Selection.tail_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.logarithmic_family.{v} {p χ C a b : ℝ} (m : ℕ) (hp : 1 < p) (hχ : 1 < χ) (hC : 0 < C) (ha : 0 < a)
+  (hb : 0 < b) :
+  ∃ A > 0,
+    ∀ {X : Type v} [inst : MetricSpace X] {K R D : ℝ} {u G : X → ℝ} {f : ℝ → ℝ} {Ω : Set X} {x : X},
+      PLaplace.Selection.ManifoldData m p χ C a b K u G f Ω →
+        0 ≤ K →
+          0 < R →
+            0 ≤ D →
+              Metric.ball x (2 * R) ⊆ Ω →
+                (∀ z ∈ Metric.ball x (2 * R), |PLaplace.Scale.H f p (u z)| ≤ D ^ p) →
+                  ∀ z ∈ Metric.ball x R, G z / u z ≤ A * (R⁻¹ + K + D)
+'PLaplace.Selection.logarithmic_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.CenterControl.local_estimate.{v} {m : ℕ} {p χ C a b L A₀ β Q : ℝ}
+  (ctl : PLaplace.Selection.CenterControl m p χ C a b L A₀ β Q) (hp : 1 < p) (hχ : 1 < χ) (hC : 0 < C) (ha : 0 < a)
+  (hb : 0 < b) (hQ : 0 < Q) : ∃ P > 0, PLaplace.Selection.LocalEstimate m p χ C a b L A₀ β P
+'PLaplace.Selection.CenterControl.local_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.CenterControl.no_entire.{v} {m : ℕ} {p χ C a b L A₀ β Q : ℝ} {X : Type v} [MetricSpace X]
+  {u G : X → ℝ} {f : ℝ → ℝ} [Nonempty X] (ctl : PLaplace.Selection.CenterControl m p χ C a b L A₀ β Q)
+  (h : PLaplace.Selection.ManifoldData m p χ C a b 0 u G f Set.univ) (ht : PLaplace.Existence.TailControl f 0 L)
+  (hf : ContDiffOn ℝ 1 f (Set.Ioi 0))
+  (hratio : ∀ s > 0, ∀ t ≥ s, PLaplace.Scale.H f p t / PLaplace.Scale.H f p s ≤ A₀ * (t / s) ^ β)
+  (hpoho : p < ↑m + 1 → ∀ s > 0, s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (z : ℝ) in 0..s, f z) : False
+'PLaplace.Selection.CenterControl.no_entire' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.CenterControl.global_gradient.{v} {m : ℕ} {p χ C a b L A₀ β Q : ℝ} {X : Type v} [MetricSpace X]
+  {u G : X → ℝ} {f : ℝ → ℝ} {K D σ : ℝ} (ctl : PLaplace.Selection.CenterControl m p χ C a b L A₀ β Q) (hp : 1 < p)
+  (hχ : 1 < χ) (hC : 0 < C) (ha : 0 < a) (hb : 0 < b) (hQ : 0 < Q)
+  (h : PLaplace.Selection.ManifoldData m p χ C a b K u G f Set.univ) (ht : PLaplace.Existence.TailControl f σ L)
+  (hf : ContDiffOn ℝ 1 f (Set.Ioi 0)) (hK : 0 ≤ K) (hD : 0 ≤ D)
+  (hlo : ∀ s ∈ Set.Ioc 0 σ, PLaplace.Existence.factor f p s ≤ D)
+  (hratio : ∀ s > σ, ∀ t ≥ s, PLaplace.Scale.H f p t / PLaplace.Scale.H f p s ≤ A₀ * (t / s) ^ β)
+  (hpoho : p < ↑m + 1 → ∀ s > σ, s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (z : ℝ) in 0..s, f z)
+  (hH : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop) :
+  BddAbove (Set.range u) ∧ ∃ T ≥ 0, ∀ (x : X), G x ≤ T * u x ^ (1 / p)
+'PLaplace.Selection.CenterControl.global_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.ManifoldData.rescale.{u_1} {X : Type u_1} [MetricSpace X] {u G : X → ℝ} {Ω : Set X} {x : X} {m : ℕ}
+  {K p r χ C a b : ℝ} {f : ℝ → ℝ} (h : PLaplace.Selection.ManifoldData m p χ C a b K u G f Ω) (hp : 1 < p)
+  (hf : ∀ s > 0, 0 < f s) (hr : 0 < r) (hx : 0 < u x)
+  (hsub : Metric.ball x (2 * r / PLaplace.Existence.factor f p (u x)) ⊆ Ω) :
+  have μ := PLaplace.Existence.factor f p (u x);
+  Nonempty
+    (PLaplace.Selection.ScaledSolution (fun z => (u z / u x, G z / (u x * μ))) x m p K μ r
+      (PLaplace.Existence.normalized f (u x)))
+'PLaplace.Selection.ManifoldData.rescale' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.expanding_selection.{u_2} {m : ℕ} {p L χ C a b : ℝ} {Y : ℕ → Type u_2} [(j : ℕ) → MetricSpace (Y j)]
+  {U W : (j : ℕ) → Y j → ℝ} {O : (j : ℕ) → Set (Y j)} {y₀ : (j : ℕ) → Y j} {κ D ρ τ : ℕ → ℝ} {F : ℕ → ℝ → ℝ}
+  (hm : 0 < m) (hp : 1 < p) (hχ : 1 < χ) (hC : 0 < C) (ha : 0 < a) (hb : 0 < b)
+  (h : ∀ (j : ℕ), PLaplace.Selection.ManifoldData m p χ C a b (κ j) (U j) (W j) (F j) (O j))
+  (ht : ∀ (j : ℕ), PLaplace.Existence.TailControl (F j) (τ j) L) (hr : ∀ (j : ℕ), 0 < ρ j) (hK : ∀ (j : ℕ), 0 ≤ κ j)
+  (hD : ∀ (j : ℕ), 0 ≤ D j) (hrb : ∀ (j : ℕ), ρ j * (κ j + D j) ≤ 1)
+  (hdom : ∀ (j : ℕ), Metric.closedBall (y₀ j) (3 * ρ j) ⊆ O j)
+  (hlo : ∀ (j : ℕ), ∀ s ∈ Set.Ioc 0 (τ j), PLaplace.Existence.factor (F j) p s ≤ D j)
+  (hfail : Filter.Tendsto (fun j => ρ j * PLaplace.Existence.factor (F j) p (U j (y₀ j))) Filter.atTop Filter.atTop) :
+  ∃ x ℓ A,
+    0 < A ∧
+      have γ := ↑m / (p - 1);
+      have μ := fun j => PLaplace.Existence.factor (F j) p (U j (x j));
+      have T := fun j => √(ℓ j * μ j);
+      (∀ (j : ℕ), PLaplace.Selection.Pick (U j) γ (ρ j) (y₀ j) (x j) (ℓ j)) ∧
+        Filter.Tendsto (fun j => ℓ j * μ j) Filter.atTop Filter.atTop ∧
+          Filter.Tendsto T Filter.atTop Filter.atTop ∧
+            Filter.Tendsto (fun j => κ j / μ j) Filter.atTop (nhds 0) ∧
+              Filter.Tendsto (fun j => D j / μ j) Filter.atTop (nhds 0) ∧
+                (∀ (j : ℕ), (PLaplace.Selection.scaledPair U W x μ j (x j)).1 = 1) ∧
+                  Filter.Tendsto (fun j => (1 - (T j)⁻¹) ^ (-(2 * γ))) Filter.atTop (nhds 1) ∧
+                    (∀ᶠ (j : ℕ) in Filter.atTop,
+                        ∀ (z : Y j),
+                          μ j * dist z (x j) ≤ T j / 2 →
+                            z ∈ O j ∧
+                              (PLaplace.Selection.scaledPair U W x μ j z).1 ∈ Set.Ioc 0 ((1 - (T j)⁻¹) ^ (-(2 * γ))) ∧
+                                (PLaplace.Selection.scaledPair U W x μ j z).2 ∈
+                                  Set.Icc 0 (A * (PLaplace.Selection.scaledPair U W x μ j z).1 ^ (1 / p))) ∧
+                      PLaplace.Continuation.Bounds (PLaplace.Selection.scaledBalls x μ)
+                        (PLaplace.Selection.scaledPair U W x μ) 1 p A
+'PLaplace.Selection.expanding_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.compact_selection.{u_2} {m : ℕ} {p L χ C a b : ℝ} {Y : ℕ → Type u_2} [(j : ℕ) → MetricSpace (Y j)]
+  {U W : (j : ℕ) → Y j → ℝ} {O : (j : ℕ) → Set (Y j)} {y₀ : (j : ℕ) → Y j} {κ D ρ τ : ℕ → ℝ} {F : ℕ → ℝ → ℝ} {β A₀ : ℝ}
+  (hm : 0 < m) (hp : 1 < p) (hχ : 1 < χ) (hC : 0 < C) (ha : 0 < a) (hb : 0 < b)
+  (h : ∀ (j : ℕ), PLaplace.Selection.ManifoldData m p χ C a b (κ j) (U j) (W j) (F j) (O j))
+  (ht : ∀ (j : ℕ), PLaplace.Existence.TailControl (F j) (τ j) L) (hr : ∀ (j : ℕ), 0 < ρ j) (hK : ∀ (j : ℕ), 0 ≤ κ j)
+  (hD : ∀ (j : ℕ), 0 ≤ D j) (hrb : ∀ (j : ℕ), ρ j * (κ j + D j) ≤ 1)
+  (hdom : ∀ (j : ℕ), Metric.closedBall (y₀ j) (3 * ρ j) ⊆ O j)
+  (hlo : ∀ (j : ℕ), ∀ s ∈ Set.Ioc 0 (τ j), PLaplace.Existence.factor (F j) p s ≤ D j) (hβ : 0 < β) (hA₀ : 1 ≤ A₀)
+  (hratio : ∀ (j : ℕ), ∀ s > τ j, ∀ t ≥ s, PLaplace.Scale.H (F j) p t / PLaplace.Scale.H (F j) p s ≤ A₀ * (t / s) ^ β)
+  (hfail : Filter.Tendsto (fun j => ρ j * PLaplace.Existence.factor (F j) p (U j (y₀ j))) Filter.atTop Filter.atTop) :
+  ∃ x ℓ A,
+    0 < A ∧
+      have γ := ↑m / (p - 1);
+      have μ := fun j => PLaplace.Existence.factor (F j) p (U j (x j));
+      have T := fun j => √(ℓ j * μ j);
+      (∀ (j : ℕ), PLaplace.Selection.Pick (U j) γ (ρ j) (y₀ j) (x j) (ℓ j)) ∧
+        Filter.Tendsto (fun j => ℓ j * μ j) Filter.atTop Filter.atTop ∧
+          Filter.Tendsto T Filter.atTop Filter.atTop ∧
+            Filter.Tendsto (fun j => κ j / μ j) Filter.atTop (nhds 0) ∧
+              Filter.Tendsto (fun j => D j / μ j) Filter.atTop (nhds 0) ∧
+                (∀ (j : ℕ), (PLaplace.Selection.scaledPair U W x μ j (x j)).1 = 1) ∧
+                  Filter.Tendsto (fun j => (1 - (T j)⁻¹) ^ (-(2 * γ))) Filter.atTop (nhds 1) ∧
+                    PLaplace.Continuation.Bounds (PLaplace.Selection.scaledBalls x μ)
+                        (PLaplace.Selection.scaledPair U W x μ) 1 p A ∧
+                      (∀ r > 0,
+                          ∃ N,
+                            ∀ᶠ (j : ℕ) in Filter.atTop,
+                              Metric.ball (x j) (2 * r / μ j) ⊆ PLaplace.Selection.scaledBalls x μ j N ∧
+                                Nonempty
+                                  (PLaplace.Selection.ScaledSolution (PLaplace.Selection.scaledPair U W x μ j) (x j) m p
+                                    (κ j) (μ j) r (PLaplace.Existence.normalized (F j) (U j (x j))))) ∧
+                        ∃ ψ,
+                          StrictMono ψ ∧
+                            Filter.Tendsto (fun j => τ (ψ j) / U (ψ j) (x (ψ j))) Filter.atTop (nhds 0) ∧
+                              PLaplace.Continuation.Bounds (fun j => PLaplace.Selection.scaledBalls x μ (ψ j))
+                                  (fun j => PLaplace.Selection.scaledPair U W x μ (ψ j)) 1 p A ∧
+                                ∃ g,
+                                  ContinuousOn g (Set.Ici 0) ∧
+                                    MonotoneOn g (Set.Ici 0) ∧
+                                      PLaplace.SourceLip g ∧
+                                        g 1 = 1 ∧
+                                          (∀ s > 0, 0 < g s) ∧
+                                            TendstoLocallyUniformlyOn
+                                              (fun j => PLaplace.Existence.normalized (F (ψ j)) (U (ψ j) (x (ψ j)))) g
+                                              Filter.atTop (Set.Ioi 0)
+'PLaplace.Selection.compact_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.no_bad_sequence.{u} {m : ℕ} {p χ C a b L β A₀ : ℝ} (hm : 0 < m) (hp : 1 < p) (hχ : 1 < χ)
+  (hC : 0 < C) (ha : 0 < a) (hb : 0 < b) (hβ : 0 < β) (hA₀ : 1 ≤ A₀)
+  (hβ' : p < ↑m + 1 → β < (↑m + 1) * p / (↑m + 1 - p) - p) (hforms : PLaplace.Selection.BallForms m p)
+  (s : ℕ → PLaplace.Selection.Sample m p χ C a b L A₀ β)
+  (hfail :
+    Filter.Tendsto
+      (fun j =>
+        PLaplace.Selection.radius (s j).R (s j).K (s j).D * PLaplace.Existence.factor (s j).f p ((s j).u (s j).y))
+      Filter.atTop Filter.atTop) :
+  False
+'PLaplace.Selection.no_bad_sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.proposition_3_10.{u} {m : ℕ} {p χ C a b β A₀ : ℝ} (hm : 0 < m) (hp : 1 < p) (hχ : 1 < χ) (hC : 0 < C)
+  (ha : 0 < a) (hb : 0 < b) (hβ : 0 < β) (hA₀ : 1 ≤ A₀) (L : ℝ) (hβ' : p < ↑m + 1 → β < (↑m + 1) * p / (↑m + 1 - p) - p)
+  (hforms : PLaplace.Selection.BallForms m p) : ∃ Q > 0, PLaplace.Selection.CenterControl m p χ C a b L A₀ β Q
+'PLaplace.Selection.proposition_3_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.local_comparison.{v} {m : ℕ} {p χ C a b A₀ β : ℝ} (hm : 0 < m) (hp : 1 < p) (hχ : 1 < χ) (hC : 0 < C)
+  (ha : 0 < a) (hb : 0 < b) (hβ : 0 < β) (hA : 1 ≤ A₀) (L : ℝ) (hsub : p < ↑m + 1 → β < (↑m + 1) * p / (↑m + 1 - p) - p)
+  (hforms : PLaplace.Selection.BallForms m p) : ∃ P > 0, PLaplace.Selection.LocalEstimate m p χ C a b L A₀ β P
+'PLaplace.Selection.local_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.liouville.{v} {m : ℕ} {p χ C a b L A₀ β : ℝ} {X : Type v} [MetricSpace X] {u G : X → ℝ} {f : ℝ → ℝ}
+  [Nonempty X] (hm : 0 < m) (hp : 1 < p) (hχ : 1 < χ) (hC : 0 < C) (ha : 0 < a) (hb : 0 < b) (hβ : 0 < β) (hA : 1 ≤ A₀)
+  (hsub : p < ↑m + 1 → β < (↑m + 1) * p / (↑m + 1 - p) - p) (hforms : PLaplace.Selection.BallForms m p)
+  (h : PLaplace.Selection.ManifoldData m p χ C a b 0 u G f Set.univ) (ht : PLaplace.Existence.TailControl f 0 L)
+  (hf : ContDiffOn ℝ 1 f (Set.Ioi 0))
+  (hratio : ∀ s > 0, ∀ t ≥ s, PLaplace.Scale.H f p t / PLaplace.Scale.H f p s ≤ A₀ * (t / s) ^ β)
+  (hpoho : p < ↑m + 1 → ∀ s > 0, s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (z : ℝ) in 0..s, f z) : False
+'PLaplace.Selection.liouville' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.bounded_from_source.{v} {m : ℕ} {p χ C a b L σ K l : ℝ} {X : Type v} [MetricSpace X] {u G : X → ℝ}
+  {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hχ : 1 < χ) (hC : 0 < C) (ha : 0 < a) (hb : 0 < b)
+  (hforms : PLaplace.Selection.BallForms m p) (h : PLaplace.Selection.ManifoldData m p χ C a b K u G f Set.univ)
+  (hK : 0 ≤ K) (hc : ContinuousOn f (Set.Ici 0)) (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s)
+  (hmon : MonotoneOn f (Set.Ici 0)) (hlim : Filter.Tendsto (PLaplace.Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds l))
+  (htop : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop) (hσ : 0 ≤ σ)
+  (hd : ∀ s > σ, s * deriv f s ≤ L * f s)
+  (hsub : p < ↑m + 1 → PLaplace.Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ) : BddAbove (Set.range u)
+'PLaplace.Selection.bounded_from_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.ManifoldData.unchanged.{v} {m : ℕ} {p χ C l b : ℝ} {X : Type v} [MetricSpace X] {u G : X → ℝ}
+  {f g : ℝ → ℝ} {K : ℝ} (h : PLaplace.Selection.ManifoldData m p χ C l b K u G f Set.univ) (hp : 1 < p)
+  (he : ∀ (x : X), g (u x) = f (u x)) (x : X) (r : ℝ) :
+  Nonempty (PLaplace.Selection.ScaledSolution (fun y => (u y, G y)) x m p K 1 r g)
+'PLaplace.Selection.ManifoldData.unchanged' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.ManifoldData.whole_balls.{v} {m : ℕ} {p χ C l b a : ℝ} {X : Type v} [MetricSpace X] {u G : X → ℝ}
+  {f : ℝ → ℝ} (h : PLaplace.Selection.ManifoldData m p χ C l b a u G f Set.univ) (ha : 0 < a) (hp : 1 < p)
+  (hf : ContDiffOn ℝ 1 f (Set.Ioi 0)) (hbd : BddAbove (Set.range u)) (hforms : PLaplace.Selection.BallForms m p)
+  {q : PLaplace.Problem m p} (hq : q.f = f) (hk : a < q.k) {t : ℝ} (ht : sSup (Set.range u) < t)
+  (htc : t ∈ PLaplace.Phase.Slide.crossingHeights q) :
+  ∃ L > 0,
+    ∃ D > 0,
+      ∃ ξ > 1,
+        ∃ H > 0, ∃ r > 0, ∀ (x : X), Nonempty (PLaplace.Continuation.ModelBall (fun y => (u y, G y)) x q t a ξ H L D r)
+'PLaplace.Selection.ManifoldData.whole_balls' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.select.{u_1} {X : Type u_1} [MetricSpace X] {o : X} {R : ℝ} {w : X → ℝ} [ProperSpace X]
+  (hr : 0 < R) (hp : ∀ z ∈ Metric.ball o (2 * R), 0 < w z) (hc : ContinuousOn w (Metric.ball o (2 * R))) :
+  (∀ y ∈ Metric.ball o (3 * R / 2), w y ≤ 16 / R) ∨
+    ∃ x ∈ Metric.ball o (7 * R / 4),
+      0 < w x ∧
+        1 / w x < 4 * R ∧ Metric.ball x (2 / w x) ⊆ Metric.ball o (2 * R) ∧ ∀ y ∈ Metric.ball x (2 / w x), w y ≤ 2 * w x
+'PLaplace.SmallDensity.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.log_lower {L b c : ℝ} (hb : 0 < b) (hc : 0 < c) (h : Real.log b - Real.log c ≤ L) :
+  Real.exp (-L) * b ≤ c
+'PLaplace.SmallDensity.log_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.mass_on_ball.{u_1} {X : Type u_1} [MetricSpace X] {o x : X} {R L : ℝ} {n : ℕ} {w : X → ℝ}
+  [MeasurableSpace X] [BorelSpace X] [ProperSpace X] {μ : MeasureTheory.Measure X}
+  [MeasureTheory.IsLocallyFiniteMeasure μ] (hc : 0 < L) (hw : ∀ z ∈ Metric.ball o (2 * R), 0 < w z)
+  (hi : MeasureTheory.IntegrableOn (fun z => w z ^ n) (Metric.ball o (2 * R)) μ)
+  (hsub : Metric.ball x (1 / w x) ⊆ Metric.ball o (2 * R)) (hx : 0 < w x)
+  (hl : ∀ y ∈ Metric.ball x (1 / w x), L * w x ≤ w y) :
+  (L * w x) ^ n * μ.real (Metric.ball x (1 / w x)) ≤ ∫ (y : X) in Metric.ball o (2 * R), w y ^ n ∂μ
+'PLaplace.SmallDensity.mass_on_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.small_density.{u_1} {X : Type u_1} [MetricSpace X] {o : X} {R L D : ℝ} {n : ℕ} {w : X → ℝ}
+  [MeasurableSpace X] [BorelSpace X] [ProperSpace X] {μ : MeasureTheory.Measure X}
+  [MeasureTheory.IsLocallyFiniteMeasure μ] (hr : 0 < R) (hD : 0 < D) (hw : ∀ z ∈ Metric.ball o (2 * R), 0 < w z)
+  (hc : ContinuousOn w (Metric.ball o (2 * R)))
+  (hi : MeasureTheory.IntegrableOn (fun z => w z ^ n) (Metric.ball o (2 * R)) μ)
+  (hpos : 0 < μ.real (Metric.ball o (2 * R)))
+  (hvol :
+    ∀ x ∈ Metric.ball o (7 * R / 4),
+      ∀ (r : ℝ), 0 < r → r < 4 * R → μ.real (Metric.ball o (2 * R)) ≤ D * (R / r) ^ n * μ.real (Metric.ball x r))
+  (hlocal :
+    ∀ x ∈ Metric.ball o (7 * R / 4),
+      Metric.ball x (2 / w x) ⊆ Metric.ball o (2 * R) →
+        (∀ y ∈ Metric.ball x (2 / w x), w y ≤ 2 * w x) →
+          ∀ y ∈ Metric.ball x (1 / w x), Real.log (w x) - Real.log (w y) ≤ L)
+  (hsmall :
+    R ^ n / μ.real (Metric.ball o (2 * R)) * ∫ (y : X) in Metric.ball o (2 * R), w y ^ n ∂μ ≤
+      Real.exp (-L) ^ n / (2 * D))
+  (y : X) : y ∈ Metric.ball o (3 * R / 2) → w y ≤ 16 / R
+'PLaplace.SmallDensity.small_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.volume_chart_lintegral.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [T2Space M] [SigmaCompactSpace M]
+  (g : DifferentialGeometry.SmoothRiemannianMetric I M) (o : M) {F : M → ENNReal} (hF : Measurable F)
+  (hs : ∀ x ∉ (chartAt H o).source, F x = 0) :
+  ∫⁻ (x : M), F x ∂DifferentialGeometry.Analysis.Integration.Measure.Riemannian.riemannianVolumeMeasure I M g =
+    ∫⁻ (x : M), F x ∂DifferentialGeometry.Analysis.Integration.Measure.Chart.chartLocalMeasure g o
+'PLaplace.VolumeTransfer.volume_chart_lintegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.volume_chart_restrict.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [T2Space M] [SigmaCompactSpace M]
+  (g : DifferentialGeometry.SmoothRiemannianMetric I M) (o : M) {s : Set M} (hs : MeasurableSet s)
+  (hsub : s ⊆ (chartAt H o).source) :
+  (DifferentialGeometry.Analysis.Integration.Measure.Riemannian.riemannianVolumeMeasure I M g).restrict s =
+    (DifferentialGeometry.Analysis.Integration.Measure.Chart.chartLocalMeasure g o).restrict s
+'PLaplace.VolumeTransfer.volume_chart_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.ratio_pos {n : ℕ} (hn : 0 < n) : 0 < PLaplace.SmallDensity.ratio n
+'PLaplace.SmallDensity.ratio_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.volume_ratio.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] [ConnectedSpace M] {K R : ℝ} {o : M} [SigmaCompactSpace M]
+  (hn : 0 < Module.finrank ℝ E) (hR : 0 < R) (hk : 0 ≤ K) (hkr : K * R ≤ 1)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn (PLaplace.VolumeTransfer.bundleMetric I M)
+      (Metric.ball o (6 * R)) (↑(Module.finrank ℝ E - 1) * -K ^ 2)) :
+  have μ :=
+    DifferentialGeometry.Analysis.Integration.Measure.Riemannian.riemannianVolumeMeasure I M
+      (PLaplace.VolumeTransfer.bundleMetric I M);
+  ∀ x ∈ Metric.ball o (7 * R / 4),
+    ∀ (r : ℝ),
+      0 < r →
+        r < 4 * R →
+          μ.real (Metric.ball o (2 * R)) ≤
+            PLaplace.SmallDensity.ratio (Module.finrank ℝ E) * (R / r) ^ Module.finrank ℝ E * μ.real (Metric.ball x r)
+'PLaplace.SmallDensity.volume_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.chart_density_agreement.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  (o x : M) (hx : x ∈ (chartAt H o).source) :
+  TauCeti.chartVolumeDensity o x =
+    |(DifferentialGeometry.Analysis.Multilinear.Coordinates.chartModelBasis E).det ⇑(Module.finBasis ℝ E)| *
+      DifferentialGeometry.Analysis.Integration.Measure.Chart.chartDensity (PLaplace.VolumeTransfer.bundleMetric I M) o
+        x
+'PLaplace.VolumeTransfer.chart_density_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.volume_agreement.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) (M : Type u_3)
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [I.Boundaryless] [IsRiemannianManifold I M]
+  [CompleteSpace M] [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [LindelofSpace M] :
+  PLaplace.VolumeTransfer.dV I M = TauCeti.riemannianVolume I M
+'PLaplace.VolumeTransfer.volume_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.weak_chart_dV.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [I.Boundaryless] [IsRiemannianManifold I M]
+  [CompleteSpace M] [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [LindelofSpace M] {x : M} {Ω : Set M}
+  {u : M → ℝ} {f : ℝ → ℝ} {p : ℝ} (ho : IsOpen Ω) (hx : x ∈ Ω) (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω)
+  (hw : PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) Ω p u f) :
+  have e := extChartAt I x;
+  have U := u ∘ ↑e.symm;
+  have F := PLaplace.Regular.flux p (PLaplace.Regular.mass I x) (PLaplace.Regular.cometric I x);
+  have μ := (Module.finBasis ℝ E).addHaar;
+  ∃ W,
+    IsOpen W ∧
+      ↑e x ∈ W ∧
+        W ⊆ e.target ∧
+          ∀ (ψ : E → ℝ),
+            ContDiff ℝ (↑⊤) ψ →
+              tsupport ψ ⊆ W →
+                ∫ (y : E), (fderiv ℝ ψ y) (F (y, fderiv ℝ U y)) ∂μ =
+                  ∫ (y : E), PLaplace.Regular.mass I x y * (f (U y) * ψ y) ∂μ
+'PLaplace.VolumeTransfer.weak_chart_dV' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.model_realizes.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] {u : M → ℝ} {K p : ℝ} {m : ℕ} {f U Y : ℝ → ℝ} {o : M} (hk : 0 < K)
+  (h : PLaplace.Radial m p (PLaplace.Flux.S K) f U Y) (hu : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (e : Diffeomorph (modelWithCornersSelf ℝ E) I E M ↑⊤) (he : ∀ (z : E), dist o (e z) = ‖z‖)
+  (hs : ∀ (θ : E), ‖θ‖ = 1 → ∀ (t : ℝ), 0 < t → ‖TauCeti.Manifold.curveVelocity I (fun r => e (r • θ)) t‖ = 1)
+  (hr : ∀ (x : M), u x = U (dist o x)) :
+  u o = U 0 ∧ ∀ (x : M), ‖TauCeti.Manifold.mgradient I u x‖ = Y (PLaplace.Phase.radius U (u x))
+'PLaplace.VolumeTransfer.model_realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.conditional.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [I.Boundaryless]
+  (M : Type u_3) [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {p χ C a b : ℝ} (hp : 1 < p) (ha : 0 < a) (hb : 0 < b) (hχ : 1 < χ)
+  (hC : 0 < C) : ∃ B > 0, PLaplace.SmallDensity.Conditional I M p χ C a b B
+'PLaplace.SmallDensity.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.scaled_bound {K R B w : ℝ} (hw : 0 < w) (hB : 0 < B) (_hR : 0 < R) (hk : 0 ≤ K) (hkr : K * R ≤ 1)
+  (hr : 1 / w < 4 * R) : 1 / w * (B * ((1 / w)⁻¹ + K + 2 * w)) ≤ 7 * B
+'PLaplace.SmallDensity.scaled_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.power_H {s : ℝ} (hs : 0 < s) (p q : ℝ) :
+  |PLaplace.Scale.H (fun t => t ^ (p * (1 + q) - 1)) p s| = (s ^ q) ^ p
+'PLaplace.SmallDensity.power_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.exp_H {p s A : ℝ} (hs : 1 ≤ A - s) (hp : 1 < p) :
+  |PLaplace.Scale.H (fun t => -Real.exp (A - t)) p (A - s)| ≤ Real.exp (s / p) ^ p
+'PLaplace.SmallDensity.exp_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.exp_shift {p s t : ℝ} (hp : 1 < p) (h : Real.exp (t / p) ≤ 2 * Real.exp (s / p)) :
+  1 ≤ 1 + s + p * Real.log 2 - t
+'PLaplace.SmallDensity.exp_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.power_oscillation.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  {u : M → ℝ} {K p R χ C a b B q : ℝ} {o x : M} {w : M → ℝ} (h : PLaplace.SmallDensity.Conditional I M p χ C a b B)
+  (hB : 0 < B) (hp : 1 < p) (hq : 0 < q) (hR : 0 < R) (hk : 0 ≤ K) (hkr : K * R ≤ 1)
+  (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * R)))
+  (hpos : ∀ z ∈ Metric.ball o (2 * R), 0 < u z) (hw : w = fun z => u z ^ q) (hr : 1 / w x < 4 * R)
+  (hsub : Metric.ball x (2 / w x) ⊆ Metric.ball o (2 * R)) (hbound : ∀ z ∈ Metric.ball x (2 / w x), w z ≤ 2 * w x)
+  (hf : PLaplace.SmallDensity.Frames I p χ C a b K x (1 / w x) u fun s => s ^ (p * (1 + q) - 1))
+  (hx : x ∈ Metric.ball o (7 * R / 4)) (y : M) :
+  y ∈ Metric.ball x (1 / w x) → Real.log (w x) - Real.log (w y) ≤ q * (7 * B)
+'PLaplace.SmallDensity.power_oscillation' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.exponential_oscillation.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] {u : M → ℝ} {K p R χ C a b B : ℝ} {o x : M} {w : M → ℝ}
+  (h : PLaplace.SmallDensity.Conditional I M p χ C a b B) (hB : 0 < B) (hp : 1 < p) (hR : 0 < R) (hk : 0 ≤ K)
+  (hkr : K * R ≤ 1) (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * R)))
+  (hw : w = fun z => Real.exp (u z / p)) (hr : 1 / w x < 4 * R) (hsub : Metric.ball x (2 / w x) ⊆ Metric.ball o (2 * R))
+  (hbound : ∀ z ∈ Metric.ball x (2 / w x), w z ≤ 2 * w x)
+  (hf :
+    have A := 1 + u x + p * Real.log 2;
+    PLaplace.SmallDensity.Frames I p χ C a b K x (1 / w x) (fun z => A - u z) fun s => -Real.exp (A - s))
+  (y : M) : y ∈ Metric.ball x (1 / w x) → Real.log (w x) - Real.log (w y) ≤ Real.exp (7 * B) * (1 + p * Real.log 2) / p
+'PLaplace.SmallDensity.exponential_oscillation' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.final_bound.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  {u : M → ℝ} {K p R χ C a b B : ℝ} {f : ℝ → ℝ} {o : M} (h : PLaplace.SmallDensity.Conditional I M p χ C a b B)
+  (hB : 0 < B) (hR : 0 < R) (hk : 0 ≤ K) (hkr : K * R ≤ 1)
+  (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * R)))
+  (hpos : ∀ z ∈ Metric.ball o (2 * R), 0 < u z) {D : ℝ} (hD : 0 < D)
+  (hH : ∀ z ∈ Metric.ball o (3 * R / 2), |PLaplace.Scale.H f p (u z)| ≤ (D / R) ^ p)
+  (hf : ∀ z ∈ Metric.ball o R, PLaplace.SmallDensity.Frames I p χ C a b K z (R / 4) u f) (y : M) :
+  y ∈ Metric.ball o R → ‖TauCeti.Manifold.mgradient I u y‖ / u y ≤ B * (5 + D) / R
+'PLaplace.SmallDensity.final_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.intrinsic_of_smooth.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [I.Boundaryless] [IsRiemannianManifold I M] [CompleteSpace M]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [LindelofSpace M] {Ω : Set M} {u : M → ℝ} {f : ℝ → ℝ}
+  {p : ℝ} (ho : IsOpen Ω) (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω) (hp : 1 < p)
+  (hw : PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) Ω p u f) :
+  PLaplace.Intrinsic.Weak I Ω p u f
+'PLaplace.VolumeTransfer.intrinsic_of_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.regular_weak_second_dV.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [I.Boundaryless] [IsRiemannianManifold I M] [CompleteSpace M]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [LindelofSpace M] {x : M} {Ω : Set M} {u : M → ℝ}
+  {f : ℝ → ℝ} {p : ℝ} (ho : IsOpen Ω) (hx : x ∈ Ω) (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω)
+  (hw : PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) Ω p u f) (hf : ContDiffAt ℝ 1 f (u x))
+  (hp : 1 < p) (hreg : TauCeti.Manifold.mgradient I u x ≠ 0) :
+  have e := extChartAt I x;
+  have U := u ∘ ↑e.symm;
+  have μ := (Module.finBasis ℝ E).addHaar;
+  ∃ r C,
+    0 < r ∧
+      0 < C ∧
+        Metric.closedBall (↑e x) (2 * r) ⊆ e.target ∧
+          ∀ (v w : E),
+            ∃ g,
+              ‖g‖ ≤ √(C * ‖v‖ ^ 2 * ‖w‖ ^ 2) ∧
+                TauCeti.HasWeakLineDerivOn μ { carrier := Metric.ball (↑e x) r, is_open' := ⋯ }
+                  (fun y => (fderiv ℝ U y) w) (↑↑g) v
+'PLaplace.VolumeTransfer.regular_weak_second_dV' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.critical_on_manifold.{v} {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type v}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M] [CompleteSpace M]
+  [ConnectedSpace M] {u : M → ℝ} {p : ℝ} {m : ℕ} {f : ℝ → ℝ} [IsContinuousRiemannianBundle E fun x => TangentSpace I x]
+  [LindelofSpace M] {χ C a b : ℝ} (hn : 2 ≤ Module.finrank ℝ E) (hdim : Module.finrank ℝ E = m + 1) (hp : 1 < p)
+  (hpn : p < ↑m + 1)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.RicciBoundedBelow (PLaplace.VolumeTransfer.bundleMetric I M) 0)
+  (hu : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hw : PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) Set.univ p u f)
+  (hu0 : ∀ (x : M), 0 < u x) (hbd : BddAbove (Set.range u)) (hf : ContinuousOn f (Set.Ici 0))
+  (hc : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s) (hmon : MonotoneOn f (Set.Ici 0))
+  (hpo : ∀ s ∈ Set.Ioc 0 (sSup (Set.range u)), s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x)
+  (hχ : 1 < χ) (hC : 0 < C) (ha : 0 < a) (hb : 0 < b)
+  (hshift : PLaplace.Selection.ShiftCharts m p χ C a b 0 u (fun x => ‖TauCeti.Manifold.mgradient I u x‖) f Set.univ)
+  (hforms : PLaplace.Selection.BallForms m p) :
+  have q := (↑m + 1) * p / (↑m + 1 - p);
+  ∃ c > 0,
+    (∀ s ∈ Set.Ioc 0 (sSup (Set.range u)), f s = c * s ^ (q - 1)) ∧
+      have t := c ^ (1 / (q - p));
+      NoncompactSpace M ∧
+        0 < t ∧
+          (∀ (x : M), 0 < (t • u) x) ∧
+            ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 (t • u) ∧
+              BddAbove (Set.range (t • u)) ∧
+                sSup (Set.range (t • u)) = t * sSup (Set.range u) ∧
+                  PLaplace.Intrinsic.Weak I Set.univ p (t • u) fun s => s ^ (q - 1)
+'PLaplace.VolumeTransfer.critical_on_manifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.density_at_scale.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {K R : ℝ} {o : M} {w : M → ℝ} [ConnectedSpace M] {L : ℝ}
+  (hn : 0 < Module.finrank ℝ E) (hR : 0 < R) (hk : 0 ≤ K) (hkr : K * R ≤ 1)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn (PLaplace.VolumeTransfer.bundleMetric I M)
+      (Metric.ball o (6 * R)) (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hw : ∀ z ∈ Metric.ball o (2 * R), 0 < w z) (hc : ContinuousOn w (Metric.ball o (2 * R)))
+  (hi :
+    MeasureTheory.IntegrableOn (fun z => w z ^ Module.finrank ℝ E) (Metric.ball o (2 * R))
+      (PLaplace.VolumeTransfer.dV I M))
+  (hlocal :
+    ∀ x ∈ Metric.ball o (7 * R / 4),
+      1 / w x < 4 * R →
+        Metric.ball x (2 / w x) ⊆ Metric.ball o (2 * R) →
+          (∀ y ∈ Metric.ball x (2 / w x), w y ≤ 2 * w x) →
+            ∀ y ∈ Metric.ball x (1 / w x), Real.log (w x) - Real.log (w y) ≤ L)
+  (hsmall :
+    R ^ Module.finrank ℝ E / (PLaplace.VolumeTransfer.dV I M).real (Metric.ball o (2 * R)) *
+        ∫ (y : M) in Metric.ball o (2 * R), w y ^ Module.finrank ℝ E ∂PLaplace.VolumeTransfer.dV I M ≤
+      Real.exp (-L) ^ Module.finrank ℝ E / (2 * PLaplace.SmallDensity.ratio (Module.finrank ℝ E)))
+  (y : M) : y ∈ Metric.ball o (3 * R / 2) → w y ≤ 16 / R
+'PLaplace.SmallDensity.density_at_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.power_estimate.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {u : M → ℝ} {K p R χ C a b B q : ℝ} {o : M} [ConnectedSpace M]
+  (h : PLaplace.SmallDensity.Conditional I M p χ C a b B) (hn : 0 < Module.finrank ℝ E) (hB : 0 < B) (hp : 1 < p)
+  (hq : 0 < q) (hR : 0 < R) (hk : 0 ≤ K) (hkr : K * R ≤ 1)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn (PLaplace.VolumeTransfer.bundleMetric I M)
+      (Metric.ball o (6 * R)) (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * R)))
+  (hpos : ∀ z ∈ Metric.ball o (2 * R), 0 < u z)
+  (hf :
+    ∀ (x : M),
+      ∀ r > 0,
+        Metric.ball x (2 * r) ⊆ Metric.ball o (2 * R) →
+          PLaplace.SmallDensity.Frames I p χ C a b K x r u fun s => s ^ (p * (1 + q) - 1))
+  (hi :
+    MeasureTheory.IntegrableOn (fun z => (u z ^ q) ^ Module.finrank ℝ E) (Metric.ball o (2 * R))
+      (PLaplace.VolumeTransfer.dV I M))
+  (hsmall :
+    R ^ Module.finrank ℝ E / (PLaplace.VolumeTransfer.dV I M).real (Metric.ball o (2 * R)) *
+        ∫ (y : M) in Metric.ball o (2 * R), (u y ^ q) ^ Module.finrank ℝ E ∂PLaplace.VolumeTransfer.dV I M ≤
+      Real.exp (-(q * (7 * B))) ^ Module.finrank ℝ E / (2 * PLaplace.SmallDensity.ratio (Module.finrank ℝ E)))
+  (y : M) : y ∈ Metric.ball o R → ‖TauCeti.Manifold.mgradient I u y‖ / u y + u y ^ q ≤ (B * (5 + 16) + 16) / R
+'PLaplace.SmallDensity.power_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.exponential_density.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {u : M → ℝ} {K p R χ C a b B : ℝ} {o : M} [ConnectedSpace M]
+  (h : PLaplace.SmallDensity.Conditional I M p χ C a b B) (hn : 0 < Module.finrank ℝ E) (hB : 0 < B) (hp : 1 < p)
+  (hR : 0 < R) (hk : 0 ≤ K) (hkr : K * R ≤ 1)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn (PLaplace.VolumeTransfer.bundleMetric I M)
+      (Metric.ball o (6 * R)) (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * R)))
+  (hf :
+    ∀ x ∈ Metric.ball o (7 * R / 4),
+      have r := 1 / Real.exp (u x / p);
+      have A := 1 + u x + p * Real.log 2;
+      Metric.ball x (2 * r) ⊆ Metric.ball o (2 * R) →
+        (∀ z ∈ Metric.ball x (2 * r), Real.exp (u z / p) ≤ 2 * Real.exp (u x / p)) →
+          PLaplace.SmallDensity.Frames I p χ C a b K x r (fun z => A - u z) fun s => -Real.exp (A - s))
+  (hi :
+    MeasureTheory.IntegrableOn (fun z => Real.exp (u z / p) ^ Module.finrank ℝ E) (Metric.ball o (2 * R))
+      (PLaplace.VolumeTransfer.dV I M))
+  (hsmall :
+    R ^ Module.finrank ℝ E / (PLaplace.VolumeTransfer.dV I M).real (Metric.ball o (2 * R)) *
+        ∫ (y : M) in Metric.ball o (2 * R), Real.exp (u y / p) ^ Module.finrank ℝ E ∂PLaplace.VolumeTransfer.dV I M ≤
+      Real.exp (-(Real.exp (7 * B) * (1 + p * Real.log 2) / p)) ^ Module.finrank ℝ E /
+        (2 * PLaplace.SmallDensity.ratio (Module.finrank ℝ E)))
+  (y : M) : y ∈ Metric.ball o (3 * R / 2) → Real.exp (u y / p) ≤ 16 / R
+'PLaplace.SmallDensity.exponential_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.exponential_lower.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [I.Boundaryless]
+  (M : Type u_3) [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {p : ℝ} [ConnectedSpace M] (hn : 2 ≤ Module.finrank ℝ E) (hp : 1 < p) :
+  ∃ W > 0,
+    ∀ {o : M} {R K : ℝ} {u : M → ℝ},
+      0 < R →
+        0 ≤ K →
+          K * R ≤ 1 →
+            DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn
+                (PLaplace.VolumeTransfer.bundleMetric I M) (Metric.ball o (6 * R))
+                (↑(Module.finrank ℝ E - 1) * -K ^ 2) →
+              ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * R)) →
+                (∀ z ∈ Metric.ball o (2 * R), 0 < u z) →
+                  PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) (Metric.ball o (2 * R)) p u
+                      Real.exp →
+                    ∀ x ∈ Metric.ball o (3 * R / 2), W * R ^ p ≤ u x ^ (p - 1)
+'PLaplace.SmallDensity.exponential_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.exp_positive_H {p R s W : ℝ} (hs : 0 < s) (hp : 1 < p) (hw : 0 < W) (hR : 0 < R)
+  (h1 : W * R ^ p ≤ s ^ (p - 1)) (h2 : Real.exp (s / p) ≤ 16 / R) :
+  |PLaplace.Scale.H Real.exp p s| ≤ ((16 ^ p + Real.exp 1 / W) ^ p⁻¹ / R) ^ p
+'PLaplace.SmallDensity.exp_positive_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.exponential_estimate.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {p χ C a b B : ℝ} [ConnectedSpace M]
+  (h : PLaplace.SmallDensity.Conditional I M p χ C a b B) (hn : 2 ≤ Module.finrank ℝ E) (hB : 0 < B) (hp : 1 < p) :
+  ∃ Z > 0,
+    ∀ {o : M} {R K : ℝ} {u : M → ℝ},
+      0 < R →
+        0 ≤ K →
+          K * R ≤ 1 →
+            DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn
+                (PLaplace.VolumeTransfer.bundleMetric I M) (Metric.ball o (6 * R))
+                (↑(Module.finrank ℝ E - 1) * -K ^ 2) →
+              ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * R)) →
+                (∀ z ∈ Metric.ball o (2 * R), 0 < u z) →
+                  PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) (Metric.ball o (2 * R)) p u
+                      Real.exp →
+                    (∀ z ∈ Metric.ball o R, PLaplace.SmallDensity.Frames I p χ C a b K z (R / 4) u Real.exp) →
+                      (∀ x ∈ Metric.ball o (7 * R / 4),
+                          have r := 1 / Real.exp (u x / p);
+                          have A := 1 + u x + p * Real.log 2;
+                          Metric.ball x (2 * r) ⊆ Metric.ball o (2 * R) →
+                            (∀ z ∈ Metric.ball x (2 * r), Real.exp (u z / p) ≤ 2 * Real.exp (u x / p)) →
+                              PLaplace.SmallDensity.Frames I p χ C a b K x r (fun z => A - u z) fun s =>
+                                -Real.exp (A - s)) →
+                        MeasureTheory.IntegrableOn (fun z => Real.exp (u z / p) ^ Module.finrank ℝ E)
+                            (Metric.ball o (2 * R)) (PLaplace.VolumeTransfer.dV I M) →
+                          R ^ Module.finrank ℝ E / (PLaplace.VolumeTransfer.dV I M).real (Metric.ball o (2 * R)) *
+                                ∫ (y : M) in Metric.ball o (2 * R),
+                                  Real.exp (u y / p) ^ Module.finrank ℝ E ∂PLaplace.VolumeTransfer.dV I M ≤
+                              Real.exp (-(Real.exp (7 * B) * (1 + p * Real.log 2) / p)) ^ Module.finrank ℝ E /
+                                (2 * PLaplace.SmallDensity.ratio (Module.finrank ℝ E)) →
+                            ∀ y ∈ Metric.ball o R, ‖TauCeti.Manifold.mgradient I u y‖ / u y + Real.exp (u y / p) ≤ Z / R
+'PLaplace.SmallDensity.exponential_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.proposition_2_7_power.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+  [I.Boundaryless] (M : Type u_3) [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {p χ C a b : ℝ} [ConnectedSpace M] (hn : 2 ≤ Module.finrank ℝ E)
+  (hp : 1 < p) (hpn : p < ↑(Module.finrank ℝ E)) (ha : 0 < a) (hb : 0 < b) (hχ : 1 < χ) (hC : 0 < C) :
+  have n := Module.finrank ℝ E;
+  have q := p / (↑n - p);
+  ∃ ε > 0,
+    ∃ Z > 0,
+      ∀ {o : M} {R K : ℝ} {u : M → ℝ},
+        0 < R →
+          0 ≤ K →
+            K * R ≤ 1 →
+              DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn
+                  (PLaplace.VolumeTransfer.bundleMetric I M) (Metric.ball o (6 * R)) (↑(n - 1) * -K ^ 2) →
+                ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * R)) →
+                  (∀ z ∈ Metric.ball o (2 * R), 0 < u z) →
+                    (∀ (x : M),
+                        ∀ r > 0,
+                          Metric.ball x (2 * r) ⊆ Metric.ball o (2 * R) →
+                            PLaplace.SmallDensity.Frames I p χ C a b K x r u fun s => s ^ (↑n * p / (↑n - p) - 1)) →
+                      MeasureTheory.IntegrableOn (fun z => (u z ^ q) ^ n) (Metric.ball o (2 * R))
+                          (PLaplace.VolumeTransfer.dV I M) →
+                        R ^ n / (PLaplace.VolumeTransfer.dV I M).real (Metric.ball o (2 * R)) *
+                              ∫ (y : M) in Metric.ball o (2 * R), (u y ^ q) ^ n ∂PLaplace.VolumeTransfer.dV I M ≤
+                            ε →
+                          ∀ y ∈ Metric.ball o R, ‖TauCeti.Manifold.mgradient I u y‖ / u y + u y ^ q ≤ Z / R
+'PLaplace.SmallDensity.proposition_2_7_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.SmallDensity.proposition_2_7_exponential.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+  [I.Boundaryless] (M : Type u_3) [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {p χ C a b : ℝ} [ConnectedSpace M] (hn : 2 ≤ Module.finrank ℝ E)
+  (hp : 1 < p) (ha : 0 < a) (hb : 0 < b) (hχ : 1 < χ) (hC : 0 < C) :
+  have n := Module.finrank ℝ E;
+  ∃ ε > 0,
+    ∃ Z > 0,
+      ∀ {o : M} {R K : ℝ} {u : M → ℝ},
+        0 < R →
+          0 ≤ K →
+            K * R ≤ 1 →
+              DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn
+                  (PLaplace.VolumeTransfer.bundleMetric I M) (Metric.ball o (6 * R)) (↑(n - 1) * -K ^ 2) →
+                ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * R)) →
+                  PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) (Metric.ball o (2 * R)) p u
+                      Real.exp →
+                    (∀ x ∈ Metric.ball o (7 * R / 4),
+                        have r := 1 / Real.exp (u x / p);
+                        have A := 1 + u x + p * Real.log 2;
+                        Metric.ball x (2 * r) ⊆ Metric.ball o (2 * R) →
+                          (∀ z ∈ Metric.ball x (2 * r), Real.exp (u z / p) ≤ 2 * Real.exp (u x / p)) →
+                            PLaplace.SmallDensity.Frames I p χ C a b K x r (fun z => A - u z) fun s =>
+                              -Real.exp (A - s)) →
+                      MeasureTheory.IntegrableOn (fun z => Real.exp (u z / p) ^ n) (Metric.ball o (2 * R))
+                          (PLaplace.VolumeTransfer.dV I M) →
+                        R ^ n / (PLaplace.VolumeTransfer.dV I M).real (Metric.ball o (2 * R)) *
+                              ∫ (y : M) in Metric.ball o (2 * R),
+                                Real.exp (u y / p) ^ n ∂PLaplace.VolumeTransfer.dV I M ≤
+                            ε →
+                          (∀ y ∈ Metric.ball o (3 * R / 2), Real.exp (u y / p) ≤ 16 / R) ∧
+                            ((∀ z ∈ Metric.ball o (2 * R), 0 < u z) →
+                              (∀ z ∈ Metric.ball o R, PLaplace.SmallDensity.Frames I p χ C a b K z (R / 4) u Real.exp) →
+                                ∀ y ∈ Metric.ball o R,
+                                  ‖TauCeti.Manifold.mgradient I u y‖ / u y + Real.exp (u y / p) ≤ Z / R)
+'PLaplace.SmallDensity.proposition_2_7_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked BarrierScale (1 declarations)
+Checked CriticalApproximation (8 declarations)
+Checked CriticalPlateau (8 declarations)
+Checked TranslatedBall (4 declarations)
+Checked TranslatedScale (3 declarations)
+Checked LocalDropSelection (78 declarations)
+Checked FlatExclusion (3 declarations)
+Checked UnscaledCharts (6 declarations)
+Checked CriticalReduction (1 declarations)
+Checked ExpandingExclusion (41 declarations)
+Checked LocalControl (1 declarations)
+Checked LocalDropCover (7 declarations)
+Checked LocalSource (35 declarations)
+Checked SourceBounds (5 declarations)
+Checked SharpManifold (6 declarations)
+Checked SmallDensity (15 declarations)
+Checked VolumeIdentification (4 declarations)
+Checked ModelEquality (1 declarations)
+Checked VolumeAgreement (8 declarations)
+Checked SmallOscillation (28 declarations)
+Checked VolumeConsequences (10 declarations)
+Axiom audit passed for 21 modules

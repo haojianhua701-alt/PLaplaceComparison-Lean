@@ -1,0 +1,135 @@
+def PLaplace.Normal.Represents.{u_1, u_2, u_3, u_4} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [FiniteDimensional ℝ E] →
+        {H : Type u_2} →
+          [inst_3 : TopologicalSpace H] →
+            (I : ModelWithCorners ℝ E H) →
+              {M : Type u_3} →
+                [inst_4 : TopologicalSpace M] →
+                  [inst_5 : ChartedSpace H M] →
+                    [IsManifold I (↑⊤) M] →
+                      [Bundle.RiemannianBundle fun x => TangentSpace I x] →
+                        {ι : Type u_4} → [inst_8 : Fintype ι] → M → (M → ℝ) → PLaplace.Normal.LocalData ι E → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H} [TopologicalSpace H] I {M}
+    [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+    {ι} [Fintype ι] x V d =>
+  have z := ↑(extChartAt I x) x;
+  have F := (extChartAt I x).symm;
+  ∃ e b,
+    z ∈ e.source ∧
+      ContDiff ℝ ↑⊤ ↑e ∧
+        ContDiffOn ℝ (↑⊤) (↑e.symm) e.target ∧
+          ↑e z = z ∧
+            fderiv ℝ (↑e) z = ContinuousLinearMap.id ℝ E ∧
+              d.x = z ∧
+                d.e = ⇑b ∧
+                  d.V = (V ∘ ↑F) ∘ ↑e ∧
+                    d.c = ‖TauCeti.Manifold.mgradient I V x‖ ∧
+                      (TauCeti.Manifold.mgradient I V x =
+                          have this := d.c • b none;
+                          this) ∧
+                        ∀ᶠ (y : E) in nhds z,
+                          ∀ (i j : Option ι),
+                            d.G i j y =
+                              inner ℝ ((mfderiv% ↑F (↑e y)) ((fderiv ℝ (↑e) y) (b i)))
+                                ((mfderiv% ↑F (↑e y)) ((fderiv ℝ (↑e) y) (b j)))
+def PLaplace.Normal.LocalData.coordinateRicci.{u_1, u_2} : {ι : Type u_1} →
+  {E : Type u_2} →
+    [inst : Fintype ι] →
+      [inst_1 : NormedAddCommGroup E] →
+        [inst_2 : NormedSpace ℝ E] → PLaplace.Normal.LocalData ι E → Option ι → Option ι → E → ℝ :=
+fun {ι} {E} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E] d i j y =>
+  ∑ k,
+    (PLaplace.Normal.part (d.e k) (d.christoffel i j k) y - PLaplace.Normal.part (d.e i) (d.christoffel k j k) y +
+      ∑ l, (d.christoffel i j l y * d.christoffel k l k y - d.christoffel k j l y * d.christoffel i l k y))
+def PLaplace.Normal.LocalData.BochnerAt.{u_1, u_4} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      {ι : Type u_4} → [inst_2 : Fintype ι] → PLaplace.Normal.LocalData ι E → ℝ → ℝ → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ι} [Fintype ι] d p s =>
+  d.Lp p 1 / 2 =
+      (s ^ 2) ^ (p / 2 - 1) * (PLaplace.Bochner.energy d.chart.H + s ^ 2 * d.coordinateRicci none none d.x) +
+          (p - 2) / 4 * (s ^ 2) ^ (p / 2 - 2) * ∑ i, PLaplace.Normal.part (d.e i) d.W d.x ^ 2 +
+        s * deriv (d.pLaplacian p) 0 ∧
+    d.Lp p (p / 2) / p =
+        (s ^ 2) ^ (p - 2) * (PLaplace.Normal.weightedEnergy p d.chart.H + s ^ 2 * d.coordinateRicci none none d.x) +
+          (s ^ 2) ^ (p / 2 - 1) * (s * deriv (d.pLaplacian p) 0) ∧
+      ∀ (l : ℝ),
+        0 < l →
+          d.Lp p l / (2 * l * (s ^ 2) ^ (l + p / 2 - 2)) =
+            ((p - 1) * (2 * l - 1) * d.chart.H none none ^ 2 + (2 * l + p - 2) * ∑ i, d.chart.H none (some i) ^ 2 +
+                  PLaplace.Bochner.energy fun i j => d.chart.H (some i) (some j)) +
+                s ^ 2 * d.coordinateRicci none none d.x +
+              (s ^ 2) ^ (1 - p / 2) * (s * deriv (d.pLaplacian p) 0)
+PLaplace.Normal.chart_metric.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  (x : M) :
+  ∃ B,
+    ContDiffAt ℝ 2 B (↑(extChartAt I x) x) ∧
+      ∀ᶠ (y : E) in nhds (↑(extChartAt I x) x),
+        ∀ (v w : E),
+          ((B y) v) w = inner ℝ ((mfderiv% ↑(extChartAt I x).symm y) v) ((mfderiv% ↑(extChartAt I x).symm y) w)
+'PLaplace.Normal.chart_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Normal.exists_adapted_basis.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [DecidableEq ι]
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] (b₀ : Module.Basis (Option ι) ℝ E)
+  (B : E →L[ℝ] E →L[ℝ] ℝ) (hB : ∀ (v w : E), (B v) w = (B w) v) (hp : ∀ (v : E), v ≠ 0 → 0 < (B v) v) (L : E →L[ℝ] ℝ)
+  (hL : L ≠ 0) :
+  ∃ b c,
+    0 < c ∧
+      (∀ (i j : Option ι), (B (b i)) (b j) = if i = j then 1 else 0) ∧
+        ∀ (i : Option ι), L (b i) = if i = none then c else 0
+'PLaplace.Normal.exists_adapted_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Normal.normal_coordinates.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [FiniteDimensional ℝ E] (b₀ : Module.Basis (Option ι) ℝ E) (x : E) (V : E → ℝ)
+  (B : E → E →L[ℝ] E →L[ℝ] ℝ) (hv : ContDiffAt ℝ 3 V x) (hreg : fderiv ℝ V x ≠ 0) (hb : ContDiffAt ℝ 2 B x)
+  (hs : ∀ᶠ (y : E) in nhds x, ∀ (v w : E), ((B y) v) w = ((B y) w) v) (hp : ∀ (v : E), v ≠ 0 → 0 < ((B x) v) v) :
+  ∃ e b d,
+    x ∈ e.source ∧
+      ContDiff ℝ ↑⊤ ↑e ∧
+        ContDiffOn ℝ (↑⊤) (↑e.symm) e.target ∧
+          ↑e x = x ∧
+            fderiv ℝ (↑e) x = ContinuousLinearMap.id ℝ E ∧
+              d.x = x ∧
+                d.e = ⇑b ∧
+                  d.V = V ∘ ↑e ∧
+                    (∀ (i j : Option ι), d.G i j = PLaplace.Normal.pull_metric B (↑e) (b i) (b j)) ∧
+                      ∀ᶠ (y : E) in nhds x, ∀ (i j : Option ι), d.G i j y = d.G j i y
+'PLaplace.Normal.normal_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Normal.LocalData.coordinateRicci_eq_ric00.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι]
+  [NormedAddCommGroup E] [NormedSpace ℝ E] (d : PLaplace.Normal.LocalData ι E) :
+  d.coordinateRicci none none d.x = PLaplace.Normal.ric00 d.chart.B
+'PLaplace.Normal.LocalData.coordinateRicci_eq_ric00' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Normal.regular_frame.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  (x : M) (V : M → ℝ) (hn : 2 ≤ Module.finrank ℝ E) (hv : ContMDiffAt I (modelWithCornersSelf ℝ ℝ) 3 V x)
+  (hreg : TauCeti.Manifold.mgradient I V x ≠ 0) : ∃ d, PLaplace.Normal.Represents I x V d
+'PLaplace.Normal.regular_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Normal.lemma_2_1_manifold.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  (x : M) (V : M → ℝ) (hn : 2 ≤ Module.finrank ℝ E) (hv : ContMDiffAt I (modelWithCornersSelf ℝ ℝ) 3 V x)
+  (hreg : TauCeti.Manifold.mgradient I V x ≠ 0) (p : ℝ) (hp : 1 < p) :
+  ∃ d,
+    PLaplace.Normal.Represents I x V d ∧
+      d.W d.x = ‖TauCeti.Manifold.mgradient I V x‖ ^ 2 ∧ d.BochnerAt p ‖TauCeti.Manifold.mgradient I V x‖
+'PLaplace.Normal.lemma_2_1_manifold' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked AdaptedBasis (3 declarations)
+Checked InverseMetric (5 declarations)
+Checked NormalMap (14 declarations)
+Checked MetricJet (2 declarations)
+Checked MetricPullback (7 declarations)
+Checked NormalCoordinates (2 declarations)
+Checked ChartMetric (2 declarations)
+Checked ChartScalar (4 declarations)
+Checked ChartInner (3 declarations)
+Checked CoordinateRicci (10 declarations)
+Checked AdaptedValue (2 declarations)
+Checked RiemannianFrame (8 declarations)
+Checked RiemannianBochner (4 declarations)
+Axiom audit passed for 13 modules

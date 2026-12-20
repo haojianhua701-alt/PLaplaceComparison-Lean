@@ -1,10 +1,17 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
+module
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
+
 
 /-!
 # Hyperbolic flux comparison
@@ -31,15 +38,14 @@ theorem c_pos (K x : ℝ) : 0 < C K x := Real.cosh_pos _
 theorem s_deriv {K : ℝ} (hk : 0 < K) (x : ℝ) :
     HasDerivAt (S K) (C K x) x := by
   have a := (((hasDerivAt_id' x).const_mul K).sinh).div_const K
-  simpa [S, C, mul_div_cancel_right₀ _ hk.ne'] using a
+  simpa [S, C, mul_div_cancel_right₀ _ hk.ne'] using! a
 
 theorem c_deriv {K : ℝ} (hk : 0 < K) (x : ℝ) :
     HasDerivAt (C K) (K^2 * S K x) x := by
   have a := ((hasDerivAt_id' x).const_mul K).cosh
-  convert a using 1
+  refine a.congr_deriv ?_
   unfold S
   field_simp
-  ring
 
 /-- Strict comparison of the hyperbolic volume primitive with its endpoint
 expression. This is the derivative computation inside Lemma 4.9. -/
@@ -51,14 +57,14 @@ theorem volume_strict {K r : ℝ} (hk : 0 < K) (hr : 0 < r) (m : ℕ)
   have hmono : StrictMonoOn D (Icc 0 r) := by
     apply strictMonoOn_of_deriv_pos (convex_Icc _ _)
     · intro x hx
-      exact (((hd x hx).const_mul ((m : ℝ) + 1)).sub
-        (((s_deriv hk x).pow (m+1)).div (c_deriv hk x) (c_pos K x).ne')).continuousAt.continuousWithinAt
+      exact (((hd x hx).const_mul ((m : ℝ) + 1)).fun_sub
+        (((s_deriv hk x).fun_pow (m+1)).fun_div (c_deriv hk x) (c_pos K x).ne')).continuousAt.continuousWithinAt
     intro x hx
     rw [interior_Icc] at hx
     have hs := s_pos hk hx.1
     have hc := c_pos K x
-    have a := ((hd x (Ioo_subset_Icc_self hx)).const_mul ((m : ℝ) + 1)).sub
-      (((s_deriv hk x).pow (m+1)).div (c_deriv hk x) hc.ne')
+    have a := ((hd x (Ioo_subset_Icc_self hx)).const_mul ((m : ℝ) + 1)).fun_sub
+      (((s_deriv hk x).fun_pow (m+1)).fun_div (c_deriv hk x) hc.ne')
     unfold D
     rw [a.deriv]
     simp only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel]

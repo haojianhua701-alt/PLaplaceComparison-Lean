@@ -1,0 +1,42 @@
+Verified the DifferentialGeometry source checksums.
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Compiling DifferentialGeometry/Topology/ProjectiveSpace/Real
+Compiling DifferentialGeometry/Geometry/Comparison/Volume/Model/Defs
+Compiling ModelTransfer
+PLaplace.VolumeTransfer.model_radius {K : ℝ} (hk : 0 ≤ K) (t : ℝ) :
+  DifferentialGeometry.Geometry.Comparison.Volume.Model.modelRadius (-K ^ 2) t = PLaplace.Existence.weight K t
+PLaplace.VolumeTransfer.model_volume {K : ℝ} (hk : 0 ≤ K) (m : ℕ) (r : ℝ) :
+  DifferentialGeometry.Geometry.Comparison.Volume.Model.modelVolume (-K ^ 2) (m + 1) r =
+    ↑(m + 1) * DifferentialGeometry.Geometry.Comparison.Volume.Model.euclideanUnitBallVolume (m + 1) *
+      ∫ (t : ℝ) in 0..r, PLaplace.Existence.weight K t ^ m
+PLaplace.VolumeTransfer.model_coefficient (m : ℕ) :
+  0 ≤ ↑(m + 1) * DifferentialGeometry.Geometry.Comparison.Volume.Model.euclideanUnitBallVolume (m + 1)
+PLaplace.VolumeTransfer.closed_volume.{u_1} {K : ℝ} {m : ℕ} {X : Type u_1} [MetricSpace X] [MeasurableSpace X] (o : X)
+  (μ : MeasureTheory.Measure X) (hk : 0 ≤ K)
+  (hv :
+    ∀ r > 0,
+      μ (Metric.ball o r) ≤
+        ENNReal.ofReal (DifferentialGeometry.Geometry.Comparison.Volume.Model.modelVolume (-K ^ 2) (m + 1) r))
+  (R : ℝ) (hR : 0 < R) :
+  μ.real (Metric.closedBall o R) ≤
+    ↑(m + 1) * DifferentialGeometry.Geometry.Comparison.Volume.Model.euclideanUnitBallVolume (m + 1) *
+      ∫ (t : ℝ) in 0..R, PLaplace.Existence.weight K t ^ m
+PLaplace.VolumeTransfer.spectral_of_open_model.{u_1, u_2, u_3} {K : ℝ} {m : ℕ} {E : Type u_1} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [I.Boundaryless] {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [IsRiemannianManifold I M] [MeasurableSpace M]
+  [BorelSpace M] [LindelofSpace M] [CompleteSpace M] {u : M → ℝ} {p : ℝ} {f : ℝ → ℝ} (o : M) (hp : 1 < p)
+  (hf : ∀ (s : ℝ), 0 < s → 0 < f s) (hu : ∀ (x : M), 0 < u x) (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hw : PLaplace.Intrinsic.Weak I Set.univ p u f) (hk : 0 ≤ K)
+  (hv :
+    ∀ r > 0,
+      (TauCeti.riemannianVolume I M) {x | Manifold.riemannianEDist I o x < ENNReal.ofReal r} ≤
+        ENNReal.ofReal (DifferentialGeometry.Geometry.Comparison.Volume.Model.modelVolume (-K ^ 2) (m + 1) r)) :
+  sInf ((fun s => f s / s ^ (p - 1)) '' Set.Ioi 0) ≤ (↑m * K / p) ^ p
+'PLaplace.VolumeTransfer.model_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.VolumeTransfer.model_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.VolumeTransfer.model_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.VolumeTransfer.closed_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.VolumeTransfer.spectral_of_open_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+All five transfer declarations passed. The open-ball estimate remains an input.

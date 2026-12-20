@@ -5,7 +5,22 @@ defaultTargets = ["PLaplaceComparison"]
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.19.0"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[require]]
+name = "TauCeti"
+path = "vendor"
 
 [[lean_lib]]
 name = "PLaplaceComparison"
+
+# Generated only by scripts/verify.py --combined. The default target is unchanged.
+[[lean_lib]]
+name = "PLaplaceCombined"
+srcDir = ".lake/combined"
+leanOptions = { Elab.async = false }
+
+[[lean_lib]]
+name = "PLaplaceApplications"
+srcDir = ".lake/combined"
+leanOptions = { Elab.async = false }

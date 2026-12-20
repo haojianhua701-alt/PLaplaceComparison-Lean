@@ -1,0 +1,121 @@
+structure PLaplace.Selection.Pick.{u_1} {X : Type u_1} [MetricSpace X] (u : X → ℝ) (γ r : ℝ) (y x : X) (l : ℝ) : Prop
+number of parameters: 8
+fields:
+  PLaplace.Selection.Pick.pos : 0 < l
+  PLaplace.Selection.Pick.eq : l = r - dist x y
+  PLaplace.Selection.Pick.val : 0 < u x
+  PLaplace.Selection.Pick.maximal : ∀ z ∈ Metric.closedBall y r, (r - dist z y) ^ (2 * γ) * u z ≤ l ^ (2 * γ) * u x
+constructor:
+  PLaplace.Selection.Pick.mk.{u_1} {X : Type u_1} [MetricSpace X] {u : X → ℝ} {γ r : ℝ} {y x : X} {l : ℝ} (pos : 0 < l)
+    (eq : l = r - dist x y) (val : 0 < u x)
+    (maximal : ∀ z ∈ Metric.closedBall y r, (r - dist z y) ^ (2 * γ) * u z ≤ l ^ (2 * γ) * u x) :
+    PLaplace.Selection.Pick u γ r y x l
+PLaplace.CriticalBubble.profile_branch {n : ℕ} {p : ℝ} (hp : 1 < p) (hn : p < ↑n) :
+  PLaplace.InitialBranch (n - 1) p id (fun s => s ^ (↑n * p / (↑n - p) - 1))
+    (PLaplace.CriticalBubble.profile (↑n) p 1 1) (PLaplace.CriticalBubble.profileSpeed (↑n) p)
+'PLaplace.CriticalBubble.profile_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Euclidean.criterion_counterexample.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {n : ℕ} {p : ℝ} {f : ℝ → ℝ} (μ : MeasureTheory.Measure E)
+  [μ.IsAddHaarMeasure] (hdim : Module.finrank ℝ E = n) (hp : 1 < p) (hn : p < ↑n) (hc : ContDiffOn ℝ 2 f (Set.Ioi 0))
+  (hf : ∀ s > 0, 0 < f s) (hm : MonotoneOn f (Set.Ioi 0))
+  (hg : ∀ s > 0, s * f s ≤ ↑n * p / (↑n - p) * ∫ (t : ℝ) in 0..s, f t)
+  (hng : ¬PLaplace.Scale.DilationGap (fun s => ∫ (t : ℝ) in 0..s, f t) (↑n * p / (↑n - p))) (C : ℝ) :
+  ∃ R > 0,
+    ∃ U,
+      (PLaplace.Euclidean.BallSolution μ p f (2 * R) fun x => U ‖x‖) ∧
+        C / R < PLaplace.Scale.H f p (U 0) ^ (1 / p) ∧
+          ∃ x ∈ Metric.ball 0 R, C / R < ‖PLaplace.Euclidean.grad (fun z => Real.log (U ‖z‖)) x‖
+'PLaplace.Euclidean.criterion_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Euclidean.theorem_1_2_necessity.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {n : ℕ} {p C : ℝ} {f : ℝ → ℝ} (μ : MeasureTheory.Measure E)
+  [μ.IsAddHaarMeasure] (hdim : Module.finrank ℝ E = n) (hp : 1 < p) (hn : p < ↑n) (hc : ContDiffOn ℝ 2 f (Set.Ioi 0))
+  (hf : ∀ s > 0, 0 < f s) (hm : MonotoneOn f (Set.Ioi 0))
+  (hg : ∀ s > 0, s * f s ≤ ↑n * p / (↑n - p) * ∫ (t : ℝ) in 0..s, f t)
+  (hest :
+    ∀ R > 0,
+      ∀ (U : ℝ → ℝ),
+        (PLaplace.Euclidean.BallSolution μ p f (2 * R) fun x => U ‖x‖) →
+          (∀ x ∈ Metric.ball 0 R, ‖PLaplace.Euclidean.grad (fun z => Real.log (U ‖z‖)) x‖ ≤ C / R) ∨
+            PLaplace.Scale.H f p (U 0) ^ (1 / p) ≤ C / R) :
+  ∃ τ θ,
+    1 < τ ∧ 0 < θ ∧ θ < 1 ∧ ∀ s > 0, ∫ (t : ℝ) in 0..τ * s, f t ≤ θ * τ ^ (↑n * p / (↑n - p)) * ∫ (t : ℝ) in 0..s, f t
+'PLaplace.Euclidean.theorem_1_2_necessity' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.select.{u_1} {γ p : ℝ} {r K D : ℕ → ℝ} {f : ℕ → ℝ → ℝ} {X : ℕ → Type u_1}
+  [(j : ℕ) → MetricSpace (X j)] {y : (j : ℕ) → X j} {u : (j : ℕ) → X j → ℝ} [∀ (j : ℕ), ProperSpace (X j)] (hp : 1 < p)
+  (hγ : 0 < γ) (hr : ∀ (j : ℕ), 0 < r j) (hK : ∀ (j : ℕ), 0 ≤ K j) (hD : ∀ (j : ℕ), 0 ≤ D j)
+  (hrb : ∀ (j : ℕ), r j * (K j + D j) ≤ 1) (hu : ∀ (j : ℕ), 0 < u j (y j))
+  (hc : ∀ (j : ℕ), ContinuousOn (u j) (Metric.closedBall (y j) (r j))) (hf : ∀ (j : ℕ), ∀ s > 0, 0 < f j s)
+  (hm : ∀ (j : ℕ), MonotoneOn (f j) (Set.Ioi 0))
+  (hfail : Filter.Tendsto (fun j => r j * PLaplace.Existence.factor (f j) p (u j (y j))) Filter.atTop Filter.atTop) :
+  ∃ x l,
+    (∀ (j : ℕ), PLaplace.Selection.Pick (u j) γ (r j) (y j) (x j) (l j)) ∧
+      have b := fun j => u j (x j);
+      have μ := fun j => PLaplace.Existence.factor (f j) p (b j);
+      have T := fun j => √(l j * μ j);
+      (∃ B > 0,
+          ∃ ψ,
+            StrictMono ψ ∧
+              (∀ (j : ℕ), l (ψ j) * μ (ψ j) ≤ B) ∧
+                ∀ c > 0, ∀ᶠ (j : ℕ) in Filter.atTop, u (ψ j) (y (ψ j)) < c * b (ψ j) * (l (ψ j) / r (ψ j)) ^ γ) ∨
+        Filter.Tendsto (fun j => l j * μ j) Filter.atTop Filter.atTop ∧
+          Filter.Tendsto T Filter.atTop Filter.atTop ∧
+            Filter.Tendsto (fun j => K j / μ j) Filter.atTop (nhds 0) ∧
+              Filter.Tendsto (fun j => D j / μ j) Filter.atTop (nhds 0) ∧
+                (∀ (j : ℕ), u j (x j) / b j = 1) ∧
+                  Filter.Tendsto (fun j => (1 - (T j)⁻¹) ^ (-(2 * γ))) Filter.atTop (nhds 1) ∧
+                    ∀ᶠ (j : ℕ) in Filter.atTop,
+                      ∀ (z : X j),
+                        μ j * dist z (x j) ≤ T j →
+                          z ∈ Metric.ball (y j) (r j) ∧ u j z / b j ≤ (1 - (T j)⁻¹) ^ (-(2 * γ))
+'PLaplace.Selection.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.expanding_sources {p β A L : ℝ} {D l σ b : ℕ → ℝ} {f : ℕ → ℝ → ℝ} (hp : 1 < p) (hβ : 0 < β)
+  (hA : 1 ≤ A) (hl : ∀ (j : ℕ), 0 < l j) (hb : ∀ (j : ℕ), 0 < b j) (hD : ∀ (j : ℕ), 0 ≤ D j)
+  (hB : ∀ (j : ℕ), l j * D j ≤ 1) (h : ∀ (j : ℕ), PLaplace.Existence.TailControl (f j) (σ j) L)
+  (hlo : ∀ (j : ℕ), ∀ s ∈ Set.Ioc 0 (σ j), PLaplace.Existence.factor (f j) p s ≤ D j)
+  (hg : ∀ (j : ℕ), ∀ s > σ j, s ≤ b j → PLaplace.Scale.H (f j) p (b j) / PLaplace.Scale.H (f j) p s ≤ A * (b j / s) ^ β)
+  (hlim : Filter.Tendsto (fun j => l j * PLaplace.Existence.factor (f j) p (b j)) Filter.atTop Filter.atTop) :
+  ∃ ψ,
+    StrictMono ψ ∧
+      Filter.Tendsto (fun j => σ (ψ j) / b (ψ j)) Filter.atTop (nhds 0) ∧
+        ∃ g,
+          ContinuousOn g (Set.Ici 0) ∧
+            MonotoneOn g (Set.Ici 0) ∧
+              PLaplace.SourceLip g ∧
+                g 1 = 1 ∧
+                  (∀ s > 0, 0 < g s) ∧
+                    TendstoLocallyUniformlyOn (fun j => PLaplace.Existence.normalized (f (ψ j)) (b (ψ j))) g
+                      Filter.atTop (Set.Ioi 0)
+'PLaplace.Selection.expanding_sources' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.Pick.weak_normalized.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [MeasurableSpace M] {ν : MeasureTheory.Measure M} {Ω : Set M} {u : M → ℝ} {f : ℝ → ℝ} {p r γ T l : ℝ} {x y : M}
+  (h : PLaplace.Selection.Pick u γ r y x l) (hw : PLaplace.VolumeTransfer.WeakOn I ν Ω p u f) (hs : Metric.ball y r ⊆ Ω)
+  (hp : 1 < p) (hf : ∀ s > 0, 0 < f s) (hγ : 0 < γ) (hT : 1 < T)
+  (he : T ^ 2 = l * PLaplace.Existence.factor f p (u x)) :
+  have b := u x;
+  have μ := PLaplace.Existence.factor f p b;
+  have U := b⁻¹ • u;
+  have A := {z | μ * dist z x < T};
+  A ⊆ Ω ∧
+    U x = 1 ∧
+      (∀ z ∈ A, U z ≤ (1 - T⁻¹) ^ (-(2 * γ))) ∧
+        (PLaplace.VolumeTransfer.WeakOn I ν A p U fun s => μ ^ p * PLaplace.Existence.normalized f b s) ∧
+          ∀ (φ : M → ℝ),
+            PLaplace.Intrinsic.Test I A φ →
+              have F := fun z =>
+                ‖μ⁻¹ • TauCeti.Manifold.mgradient I U z‖ ^ (p - 2) *
+                  inner ℝ (μ⁻¹ • TauCeti.Manifold.mgradient I U z) (μ⁻¹ • TauCeti.Manifold.mgradient I φ z);
+              have G := fun z => PLaplace.Existence.normalized f b (U z) * φ z;
+              MeasureTheory.IntegrableOn F A ν ∧
+                MeasureTheory.IntegrableOn G A ν ∧ ∫ (z : M) in A, F z ∂ν = ∫ (z : M) in A, G z ∂ν
+'PLaplace.Selection.Pick.weak_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked CriterionSource (2 declarations)
+Checked CriticalProfile (13 declarations)
+Checked CriterionTests (2 declarations)
+Checked Criterion (6 declarations)
+Checked Selection (21 declarations)
+Checked SelectionSource (4 declarations)
+Checked SelectionLimit (6 declarations)
+Checked SelectionWeak (11 declarations)
+Axiom audit passed for 8 modules

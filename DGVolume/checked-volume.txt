@@ -1,0 +1,18 @@
+DifferentialGeometry.Geometry.Comparison.Volume.localBishopGromov_absolute_upper.{u_1, u_2, u_3} {E : Type u_1}
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] {H : Type u_2}
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type u_3} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (↑⊤) M] [T2Space M] [SigmaCompactSpace M] [T2Space (TangentBundle I M)]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [PseudoEMetricSpace M] [IsRiemannianManifold I M]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [ConnectedSpace M] [CompleteSpace M]
+  (g : DifferentialGeometry.SmoothRiemannianMetric I M)
+  (hEnorm : DifferentialGeometry.Geometry.Metric.TensorInner.Tangent.IsMetricNorm g) (p : M) (K : ℝ) (R₀ : ↑(Set.Ioi 0))
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn g
+      {y | Manifold.riemannianEDist I p y < ↑R₀} (↑(Module.finrank ℝ E - 1) * K))
+  {R : ℝ} (hRpos : 0 < R)
+  (hR : ENNReal.ofReal R ≤ DifferentialGeometry.Geometry.Comparison.Volume.bishopGromovRadius K ↑R₀) :
+  DifferentialGeometry.Geometry.Comparison.Volume.AsymptoticVolumeRatio.ballVolume g p R ≤
+    ENNReal.ofReal (DifferentialGeometry.Geometry.Comparison.Volume.Model.modelVolume K (Module.finrank ℝ E) R)
+'DifferentialGeometry.Geometry.Comparison.Volume.localBishopGromov_absolute_upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

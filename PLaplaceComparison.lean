@@ -1,10 +1,144 @@
-import PLaplaceComparison.Bochner
-import PLaplaceComparison.Scale
-import PLaplaceComparison.Contact
-import PLaplaceComparison.Flux
-import PLaplaceComparison.Peak
-import PLaplaceComparison.Critical
-import PLaplaceComparison.Conformal
+module
+
+public import PLaplaceComparison.Dirichlet
+public import PLaplaceComparison.Bochner
+public import PLaplaceComparison.Scale
+public import PLaplaceComparison.Contact
+public import PLaplaceComparison.Flux
+public import PLaplaceComparison.Peak
+public import PLaplaceComparison.Critical
+public import PLaplaceComparison.CriticalScaling
+public import PLaplaceComparison.CriticalBubble
+public import PLaplaceComparison.Conformal
+public import PLaplaceComparison.Radial
+public import PLaplaceComparison.Euclidean
+public import PLaplaceComparison.FirstZero
+public import PLaplaceComparison.Pohozaev
+public import PLaplaceComparison.RadialBounds
+public import PLaplaceComparison.Subcritical
+public import PLaplaceComparison.RadialCritical
+public import PLaplaceComparison.Hyperbolic
+public import PLaplaceComparison.Signed
+public import PLaplaceComparison.Phase
+public import PLaplaceComparison.SharpRadial
+public import PLaplaceComparison.Energy
+public import PLaplaceComparison.Riccati
+public import PLaplaceComparison.TailBound
+public import PLaplaceComparison.ExpObstacle
+public import PLaplaceComparison.Dependence
+public import PLaplaceComparison.Uniqueness
+public import PLaplaceComparison.Manuscript
+public import PLaplaceComparison.Branch
+public import PLaplaceComparison.CompactBranch
+public import PLaplaceComparison.CompactSource
+public import PLaplaceComparison.Crossing
+public import PLaplaceComparison.Delay
+public import PLaplaceComparison.Endpoint
+public import PLaplaceComparison.EndpointBarrier
+public import PLaplaceComparison.EuclideanCrossing
+public import PLaplaceComparison.Extremal
+public import PLaplaceComparison.Inheritance
+public import PLaplaceComparison.InitialValue
+public import PLaplaceComparison.IntegralLimit
+public import PLaplaceComparison.InverseLimit
+public import PLaplaceComparison.LargeInitial
+public import PLaplaceComparison.LimitProfile
+public import PLaplaceComparison.MaxHeight
+public import PLaplaceComparison.MaximalSlope
+public import PLaplaceComparison.MovingSpeed
+public import PLaplaceComparison.Nearby
+public import PLaplaceComparison.Normalize
+public import PLaplaceComparison.NormalizedControl
+public import PLaplaceComparison.PositiveSource
+public import PLaplaceComparison.Problem
+public import PLaplaceComparison.ProfileBounds
+public import PLaplaceComparison.ProfileConvergence
+public import PLaplaceComparison.Proposition410
+public import PLaplaceComparison.Rescale
+public import PLaplaceComparison.ScaleLimits
+public import PLaplaceComparison.Shooting
+public import PLaplaceComparison.ShootingLimit
+public import PLaplaceComparison.SourceFamily
+public import PLaplaceComparison.SourceLimit
+public import PLaplaceComparison.SpectralEndpoint
+public import PLaplaceComparison.Stability
+public import PLaplaceComparison.TrialOperator
+public import PLaplaceComparison.TrialSpeed
+public import PLaplaceComparison.Volterra
+public import PLaplaceComparison.Weights
+public import PLaplaceComparison.RadialObstruction
+public import PLaplaceComparison.CriticalPrimitive
+public import PLaplaceComparison.CriticalPohozaev
+public import PLaplaceComparison.CriticalSlope
+public import PLaplaceComparison.FixedRadius
+public import PLaplaceComparison.HeightCases
+public import PLaplaceComparison.MaximalProfile
+public import PLaplaceComparison.SlopeBarrier
+public import PLaplaceComparison.Linearization
+public import PLaplaceComparison.NormalBochner
+public import PLaplaceComparison.NormalChart
+public import PLaplaceComparison.NormalCurves
+public import PLaplaceComparison.NormalData
+public import PLaplaceComparison.NormalDifferential
+public import PLaplaceComparison.NormalFlux
+public import PLaplaceComparison.NormalFrame
+public import PLaplaceComparison.NormalGradient
+public import PLaplaceComparison.NormalIdentities
+public import PLaplaceComparison.NormalInverse
+public import PLaplaceComparison.NormalLaplacian
+public import PLaplaceComparison.NormalOperator
+public import PLaplaceComparison.NormalProduct
+public import PLaplaceComparison.NormalRicci
+public import PLaplaceComparison.NormalTrace
+public import PLaplaceComparison.RegularPoint
+public import PLaplaceComparison.ContactBand
+public import PLaplaceComparison.ContactError
+public import PLaplaceComparison.ContactPoint
+public import PLaplaceComparison.CorrectionPrimitive
+public import PLaplaceComparison.ExpPullback
+public import PLaplaceComparison.FieldCalculus
+public import PLaplaceComparison.FieldChain
+public import PLaplaceComparison.FluxDivergence
+public import PLaplaceComparison.InverseAlgebra
+public import PLaplaceComparison.InverseComparison
+public import PLaplaceComparison.InverseDrift
+public import PLaplaceComparison.JetComposition
+public import PLaplaceComparison.JetDivergence
+public import PLaplaceComparison.JetOperator
+public import PLaplaceComparison.LogCorrection
+public import PLaplaceComparison.MaximumJet
+public import PLaplaceComparison.MetricCompatibility
+public import PLaplaceComparison.OrdinaryDivergence
+public import PLaplaceComparison.ProfilePullback
+public import PLaplaceComparison.RadialRate
+public import PLaplaceComparison.SlopeEquation
+public import PLaplaceComparison.SphereEndpoint
+public import PLaplaceComparison.TangentialBound
+public import PLaplaceComparison.VolumeDerivative
+public import PLaplaceComparison.WeakChart
+public import PLaplaceComparison.WeakDivergence
+public import PLaplaceComparison.WeakIdentities
+public import PLaplaceComparison.Picone
+public import PLaplaceComparison.PiconeEnergy
+public import PLaplaceComparison.PiconeTest
+public import PLaplaceComparison.PiconeYoung
+public import PLaplaceComparison.HeightExtension
+public import PLaplaceComparison.SpectralTest
+public import PLaplaceComparison.GreenFlux
+public import PLaplaceComparison.Intrinsic
+public import PLaplaceComparison.GlobalWeak
+public import PLaplaceComparison.GradientBound
+public import PLaplaceComparison.Segment
+public import PLaplaceComparison.ManifoldSpectrum
+public import PLaplaceComparison.MeasurableApprox
+public import PLaplaceComparison.GradientEnergy
+public import PLaplaceComparison.PolarComparison
+public import PLaplaceComparison.PolarVolume
+public import PLaplaceComparison.WeakTransform
+public import PLaplaceComparison.IntrinsicGreen
+
+@[expose] public section
+
 
 /-! Selected formal arguments from *Sharp gradient bounds and conformal curvature
 comparison for p-Laplace equations*. See VERIFICATION.md for the precise scope. -/

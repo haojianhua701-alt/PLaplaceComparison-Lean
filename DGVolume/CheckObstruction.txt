@@ -1,0 +1,149 @@
+def PLaplace.Euclidean.grad.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] → [inst_1 : InnerProductSpace ℝ E] → [FiniteDimensional ℝ E] → (E → ℝ) → E → E :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] u x =>
+  (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ u x)
+def PLaplace.Euclidean.BallSolution.{u_1} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [FiniteDimensional ℝ E] →
+        [inst : MeasurableSpace E] → MeasureTheory.Measure E → ℝ → (ℝ → ℝ) → ℝ → (E → ℝ) → Prop :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] μ p f r u =>
+  ContDiffOn ℝ 1 u (Metric.ball 0 r) ∧
+    (∀ x ∈ Metric.ball 0 r, 0 < u x) ∧
+      ∀ (φ : E → ℝ),
+        ContDiff ℝ 1 φ →
+          tsupport φ ⊆ Metric.ball 0 r →
+            have L := fun x => (fderiv ℝ φ x) (‖PLaplace.Euclidean.grad u x‖ ^ (p - 2) • PLaplace.Euclidean.grad u x);
+            MeasureTheory.Integrable L μ ∧
+              MeasureTheory.Integrable (fun x => f (u x) * φ x) μ ∧ ∫ (x : E), L x ∂μ = ∫ (x : E), f (u x) * φ x ∂μ
+def PLaplace.Intrinsic.Test.{u_1, u_2, u_3} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : NormedSpace ℝ E] →
+      {H : Type u_2} →
+        [inst_2 : TopologicalSpace H] →
+          ModelWithCorners ℝ E H →
+            {M : Type u_3} → [inst : MetricSpace M] → [ChartedSpace H M] → Set M → (M → ℝ) → Prop :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] {H} [TopologicalSpace H] I {M} [MetricSpace M] [ChartedSpace H M] Ω
+    φ =>
+  HasCompactSupport φ ∧
+    tsupport φ ⊆ Ω ∧
+      ∀ (g : E → M) (z : E),
+        g z ∈ Ω → ContMDiffAt (modelWithCornersSelf ℝ E) I 1 g z → ∃ C, ∃ t ∈ nhds z, LipschitzOnWith C (φ ∘ g) t
+def PLaplace.VolumeTransfer.WeakOn.{u_1, u_2, u_3} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : NormedSpace ℝ E] →
+      [FiniteDimensional ℝ E] →
+        {H : Type u_2} →
+          [inst_3 : TopologicalSpace H] →
+            (I : ModelWithCorners ℝ E H) →
+              {M : Type u_3} →
+                [inst_4 : MetricSpace M] →
+                  [inst_5 : ChartedSpace H M] →
+                    [IsManifold I (↑⊤) M] →
+                      [Bundle.RiemannianBundle fun x => TangentSpace I x] →
+                        [inst : MeasurableSpace M] → MeasureTheory.Measure M → Set M → ℝ → (M → ℝ) → (ℝ → ℝ) → Prop :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {H} [TopologicalSpace H] I {M} [MetricSpace M]
+    [ChartedSpace H M] [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x] [MeasurableSpace M] ν Ω
+    p u f =>
+  ∀ (φ : M → ℝ),
+    PLaplace.Intrinsic.Test I Ω φ →
+      have μ := ν.restrict Ω;
+      have flux := fun x =>
+        ‖TauCeti.Manifold.mgradient I u x‖ ^ (p - 2) *
+          inner ℝ (TauCeti.Manifold.mgradient I u x) (TauCeti.Manifold.mgradient I φ x);
+      MeasureTheory.Integrable flux μ ∧
+        MeasureTheory.Integrable (fun x => f (u x) * φ x) μ ∧ ∫ (x : M), flux x ∂μ = ∫ (x : M), f (u x) * φ x ∂μ
+def PLaplace.VolumeTransfer.dV.{u_1, u_2, u_3} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : InnerProductSpace ℝ E] →
+      [FiniteDimensional ℝ E] →
+        {H : Type u_2} →
+          [inst_3 : TopologicalSpace H] →
+            (I : ModelWithCorners ℝ E H) →
+              [I.Boundaryless] →
+                (M : Type u_3) →
+                  [inst_5 : MetricSpace M] →
+                    [inst_6 : ChartedSpace H M] →
+                      [inst_7 : IsManifold I (↑⊤) M] →
+                        [inst_8 : Bundle.RiemannianBundle fun x => TangentSpace I x] →
+                          [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] →
+                            [IsRiemannianManifold I M] → [CompleteSpace M] → MeasureTheory.Measure M :=
+fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H} [TopologicalSpace H] I
+    [I.Boundaryless] M [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+    [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+    [IsRiemannianManifold I M] [CompleteSpace M] =>
+  have this := ⋯;
+  have this := ⋯;
+  DifferentialGeometry.Analysis.Integration.Measure.Riemannian.riemannianVolumeMeasure I M
+    (PLaplace.VolumeTransfer.bundleMetric I M)
+PLaplace.Euclidean.proposition_3_6_necessary.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m : ℕ} {p C : ℝ} {f : ℝ → ℝ} (μ : MeasureTheory.Measure E)
+  [μ.IsAddHaarMeasure] (hdim : Module.finrank ℝ E = m + 1) (hm : 0 < m) (hp : 1 < p) (hc : ContinuousOn f (Set.Ici 0))
+  (hmf : MonotoneOn f (Set.Ici 0)) (hf : ∀ s > 0, 0 < f s)
+  (hest :
+    ∀ R > 0,
+      ∀ (u : E → ℝ),
+        PLaplace.Euclidean.BallSolution μ p f (2 * R) u →
+          ∀ x ∈ Metric.ball 0 R,
+            ‖PLaplace.Euclidean.grad (fun z => Real.log (u z)) x‖ + PLaplace.Scale.H f p (u x) ^ (1 / p) ≤ C / R)
+  (b : ℝ) : b > 0 → b * f b / ∫ (t : ℝ) in 0..b, f t ≤ 3 ^ p * p * C ^ p / (p - 1)
+'PLaplace.Euclidean.proposition_3_6_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Euclidean.proposition_3_6_exponential.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m : ℕ} {p C : ℝ} (μ : MeasureTheory.Measure E)
+  [μ.IsAddHaarMeasure] (hdim : Module.finrank ℝ E = m + 1) (hm : 0 < m) (hp : 1 < p) (hC : 0 < C) :
+  ∃ R > 0,
+    ∃ u,
+      PLaplace.Euclidean.BallSolution μ p Real.exp (2 * R) u ∧
+        ∃ x ∈ Metric.ball 0 R, C / R < ‖PLaplace.Euclidean.grad (fun z => Real.log (u z)) x‖
+'PLaplace.Euclidean.proposition_3_6_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.proposition_3_6_entire.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [I.Boundaryless] {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {K p : ℝ} [ConnectedSpace M] (hn : 2 ≤ Module.finrank ℝ E) (hk : 0 ≤ K)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.RicciBoundedBelow (PLaplace.VolumeTransfer.bundleMetric I M)
+      (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hp : 1 < p) :
+  ¬∃ u,
+      (∀ (x : M), 0 < u x) ∧
+        ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u ∧
+          PLaplace.VolumeTransfer.WeakOn I (PLaplace.VolumeTransfer.dV I M) Set.univ p u Real.exp
+'PLaplace.VolumeTransfer.proposition_3_6_entire' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.lemma_2_5.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {u η : M → ℝ} {Ω : Set M} {p : ℝ} {f : ℝ → ℝ} {L : NNReal} (hp : 1 < p)
+  (hΩ : IsOpen Ω) (hu : ∀ x ∈ Ω, 0 < u x) (hd : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω)
+  (hw : PLaplace.VolumeTransfer.WeakOn I (PLaplace.VolumeTransfer.dV I M) Ω p u f) (hη : LipschitzWith L η)
+  (ht : ∀ (x : M), 0 ≤ η x) (hc : HasCompactSupport η) (hs : tsupport η ⊆ Ω) :
+  ∫ (x : M) in Ω, f (u x) / u x ^ (p - 1) * η x ^ p ∂PLaplace.VolumeTransfer.dV I M ≤
+    ∫ (x : M) in Ω, ‖TauCeti.Manifold.mgradient I η x‖ ^ p ∂PLaplace.VolumeTransfer.dV I M
+'PLaplace.VolumeTransfer.lemma_2_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.proposition_4_1.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] {u : M → ℝ} {K p : ℝ} {f : ℝ → ℝ} [ConnectedSpace M]
+  (hn : 2 ≤ Module.finrank ℝ E) (hk : 0 ≤ K)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.RicciBoundedBelow (PLaplace.VolumeTransfer.bundleMetric I M)
+      (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hp : 1 < p) (hf : ∀ (s : ℝ), 0 < s → 0 < f s) (hu : ∀ (x : M), 0 < u x)
+  (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hw : PLaplace.VolumeTransfer.WeakOn I (PLaplace.VolumeTransfer.dV I M) Set.univ p u f) :
+  sInf ((fun s => f s / s ^ (p - 1)) '' Set.Ioi 0) ≤ (↑(Module.finrank ℝ E - 1) * K / p) ^ p
+'PLaplace.VolumeTransfer.proposition_4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked EuclideanRegular (10 declarations)
+Checked RadialWeak (8 declarations)
+Checked EuclideanObstruction (15 declarations)
+Checked MetricVolume (11 declarations)
+Checked VolumeAbsolute (7 declarations)
+Checked VolumeSpectral (10 declarations)
+Checked ModelTransfer (8 declarations)
+Checked SpectralRicci (15 declarations)
+Checked ExponentialPair (6 declarations)
+Checked WeightedObstruction (2 declarations)
+Checked ManifoldObstruction (4 declarations)
+Axiom audit passed for 11 modules

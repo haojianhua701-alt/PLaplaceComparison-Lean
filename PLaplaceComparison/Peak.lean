@@ -1,11 +1,16 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Topology.Order.Compact
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
+
 
 /-!
 # Power sources and the maximum of the logarithmic slope
@@ -166,7 +171,7 @@ private theorem overshoot {c : ℝ} (hc : 0 ≤ c) (h : M / a < z c) :
     refine lt_of_le_of_ne hr.1 ?_
     intro he
     rw [← he, P.z_zero] at hb
-    exact (div_pos P.M_pos P.a_pos).not_le hb.le
+    exact not_le_of_gt (div_pos P.M_pos P.a_pos) hb.le
   refine ⟨r, hr', hb, isMaxOn_iff.mpr ?_⟩
   intro x hx
   rcases le_total x R with h' | h'
@@ -187,7 +192,7 @@ theorem subcritical (hd : D ≤ 2 * a) :
     intro t ht
     by_contra! h
     obtain ⟨r, hr, hrz, hmr⟩ := P.overshoot ht h
-    exact hrz.not_le (hmax r hr (hmr.isLocalMax (Ici_mem_nhds hr))).le
+    exact not_le_of_gt hrz (hmax r hr (hmr.isLocalMax (Ici_mem_nhds hr))).le
   constructor
   · intro t ht
     rcases ht.eq_or_lt with he | ht'
@@ -197,7 +202,7 @@ theorem subcritical (hd : D ≤ 2 * a) :
       intro hge
       have hm : IsMaxOn z (Ici 0) t :=
         isMaxOn_iff.mpr fun x hx => (hub x hx).trans hge
-      exact hge.not_lt (hmax t ht' (hm.isLocalMax (Ici_mem_nhds ht')))
+      exact not_lt_of_ge hge (hmax t ht' (hm.isLocalMax (Ici_mem_nhds ht')))
   · constructor
     · rintro _ ⟨x, hx, rfl⟩
       exact hub x hx
@@ -224,7 +229,7 @@ private theorem orderedMaxImpossible {r s : ℝ} (hr : 0 < r) (hrs : r < s)
       isMinOn_iff.mpr fun x hx => hu2.trans (hmin hx)
     have hmx : IsMaxOn z (Ici 0) u :=
       isMaxOn_iff.mpr fun x hx => (hmr hx).trans hu3
-    exact (P.max_sign u hu0 (hmx.isLocalMax (Ici_mem_nhds hu0))).not_le
+    exact not_le_of_gt (P.max_sign u hu0 (hmx.isLocalMax (Ici_mem_nhds hu0)))
       (P.min_sign u hu0 (hmn.isLocalMin (Icc_mem_nhds hu hu')))
   have hts : z t < z s := htr.trans_le (hms (show r ∈ Ici 0 from hr.le))
   have hrt : r < t := lt_of_le_of_ne ht.1 fun he => htr.ne (congrArg z he.symm)
@@ -272,7 +277,7 @@ theorem peakOfTail
     have hsL := hlt.trans_le (hbound T h₀.le)
     obtain ⟨t, ht, hst⟩ := ((eventually_gt_atTop s).and
       (P.z_limit.eventually_const_lt hsL)).exists
-    exact (hd hs.le (hs.trans ht).le ht).not_le
+    exact not_le_of_gt (hd hs.le (hs.trans ht).le ht)
       (Real.rpow_le_rpow (P.z_pos s hs₀).le hst.le P.a_pos.le)
   obtain ⟨c, hc, hzc⟩ := hex
   obtain ⟨r, hr, hz, hm⟩ := P.overshoot hc hzc
@@ -387,7 +392,7 @@ theorem normalizedPeakLimit {dc L C : ℝ} {d E δ : ℕ → ℝ}
       (𝓝 (2 * L / (dc * (1 + dc)))) :=
     tendsto_const_nhds.div (hdlim.mul_const _) (by positivity)
   have h₂ : Tendsto (fun i => (1 + d i) / d i * e i) atTop (𝓝 0) := by
-    simpa only [mul_zero] using (((hdlim.const_add 1).div hdlim hc.ne').mul he)
+    simpa only [mul_zero] using! (((hdlim.const_add 1).div hdlim hc.ne').mul he)
   have hsum := h₁.add h₂
   rw [add_zero] at hsum
   apply hsum.congr'
@@ -402,3 +407,5 @@ theorem normalizedPeakLimit {dc L C : ℝ} {d E δ : ℕ → ℝ}
   ring
 
 end PLaplace.Peak
+
+end

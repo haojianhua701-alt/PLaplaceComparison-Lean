@@ -1,0 +1,6 @@
+module
+
+import DifferentialGeometry.Geometry.Comparison.Volume.BishopGromov
+
+#check DifferentialGeometry.Geometry.Comparison.Volume.localBishopGromov_absolute_upper
+#print axioms DifferentialGeometry.Geometry.Comparison.Volume.localBishopGromov_absolute_upper

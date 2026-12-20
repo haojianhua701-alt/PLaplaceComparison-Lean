@@ -1,10 +1,15 @@
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
+
 
 /-!
 # Pointwise conformal comparison
@@ -137,7 +142,7 @@ theorem negative_power_tangent {x y q : ℝ} (hx : 0 < x) (hy : 0 < y)
     linarith only [he, mul_lt_mul_of_neg_right hlog hq]
   rw [Real.rpow_sub_one hx.ne']
   calc
-    _ = (1 + (y / x - 1) * q) * x ^ q := by field_simp; ring
+    _ = (1 + (y / x - 1) * q) * x ^ q := by field_simp
     _ < _ := (lt_div_iff₀ (Real.rpow_pos_of_pos hx q)).mp hrat
 
 theorem sphere_tangent {p a b x y : ℝ} (hp : 2 < p) (ha : 0 < a)
@@ -173,7 +178,7 @@ theorem center_properties {p a b : ℝ} (hp : 2 < p) (ha : 0 < a)
     linarith
   unfold center
   refine ⟨Real.rpow_pos_of_pos hq _, Real.rpow_lt_one hq.le hlt (by positivity), ?_⟩
-  rw [← Real.rpow_mul hq.le, show 2 / p * -(p / 2) = -1 by field_simp; ring,
+  rw [← Real.rpow_mul hq.le, show 2 / p * -(p / 2) = -1 by field_simp,
     Real.rpow_neg_one, inv_div]
   have hp₂ : p - 2 ≠ 0 := by linarith
   field_simp
@@ -433,7 +438,7 @@ theorem weighted_derivative {n p : ℝ} (hp : 1 < p)
   dsimp only
   convert hw using 1
   unfold radial
-  dsimp only [l]
+  dsimp only [l, Pi.mul_apply]
   field_simp
   ring
 
@@ -491,10 +496,9 @@ theorem transformed_derivative (l : ℝ) {ω : ℝ → ℝ} {x d : ℝ}
   by_cases hl : l = 0
   · subst l
     simpa using hω
-  simp only [if_neg hl]
+  simp only [ite_eq_right hl]
   convert (hω.const_mul l).exp.div_const l using 1
   field_simp
-  ring
 
 private theorem constant_of_zero_derivative {f : ℝ → ℝ}
     (h : ∀ x, 0 < x → HasDerivAt f 0 x) {x : ℝ} (hx : 0 < x) :
@@ -560,7 +564,6 @@ theorem radial_zero_iff_affine {n p : ℝ} (hp : 1 < p)
       change H x * Real.exp (l * ω x) * d x = _
       rw [mul_assoc, h1]
       field_simp
-      ring
     intro x hx
     have he : Filter.EventuallyEq (nhds x) F (fun _ => -b) :=
       Filter.eventually_of_mem (Ioi_mem_nhds hx) (fun y hy => hconst y hy)
@@ -656,3 +659,5 @@ theorem complete_length_metric {X Y : Type*} [MetricSpace X] [MetricSpace Y] [Co
   exact ⟨x, hi.tendsto_nhds_iff.mpr hy⟩
 
 end PLaplace.Conformal
+
+end

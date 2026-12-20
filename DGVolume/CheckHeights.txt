@@ -1,0 +1,42 @@
+def PLaplace.VolumeTransfer.superConstant : ℕ → ℝ → ℝ → (ℝ → ℝ) → ℝ :=
+fun m p R f => Classical.epsilon (PLaplace.VolumeTransfer.HeightData m p R f)
+PLaplace.Manuscript.proposition_3_11_radial {m : ℕ} {p K : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p)
+  (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s) (hmon : MonotoneOn f (Set.Ioi 0))
+  (ht : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop) (hdim : ↑m + 1 ≤ p)
+  (hcrit : p = ↑m + 1 → ∃ α > 0, Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) (a M : ℝ) :
+  ∃ B > 0,
+    ∀ b ≥ B,
+      ∀ k ∈ Set.Icc 0 K,
+        (∃ U Y, PLaplace.InitialBranch m p (PLaplace.Existence.weight k) f U Y ∧ U 0 = b) ∧
+          ∀ (U Y : ℝ → ℝ),
+            PLaplace.InitialBranch m p (PLaplace.Existence.weight k) f U Y →
+              U 0 = b → ∃ R > 0, U R = 0 ∧ (∀ t ∈ Set.Ico 0 R, 0 < U t) ∧ ∀ t ∈ Set.Icc 0 R, U t ≤ a → M < Y t
+'PLaplace.Manuscript.proposition_3_11_radial' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.proposition_3_11_super.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [I.Boundaryless] {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] [ConnectedSpace M] {u : M → ℝ} {K p R : ℝ} {f : ℝ → ℝ} (o : M)
+  (hn : 2 ≤ Module.finrank ℝ E) (hp : ↑(Module.finrank ℝ E) < p) (hk : 0 ≤ K) (hR : 0 < R) (hKR : K * R ≤ 1)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn (PLaplace.VolumeTransfer.bundleMetric I M)
+      (Metric.ball o R) (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hf : ∀ s > 0, 0 < f s) (hmono : MonotoneOn f (Set.Ioi 0))
+  (hH : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop)
+  (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u (Metric.ball o (2 * R)))
+  (hw : PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) (Metric.ball o (2 * R)) p u f)
+  (hpos : ∀ x ∈ Metric.ball o (2 * R), 0 < u x) :
+  u o ≤ PLaplace.VolumeTransfer.superConstant (Module.finrank ℝ E - 1) p R f
+'PLaplace.VolumeTransfer.proposition_3_11_super' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked BallSpheres (4 declarations)
+Checked ConstantBarrier (4 declarations)
+Checked RangedRadius (24 declarations)
+Checked RangedCritical (10 declarations)
+Checked RangedEscape (6 declarations)
+Checked RangedFast (1 declarations)
+Checked RangedSuper (2 declarations)
+Checked RangedProfiles (1 declarations)
+Checked SuperAnnulus (2 declarations)
+Checked SuperFloor (3 declarations)
+Checked SuperBall (9 declarations)
+Axiom audit passed for 11 modules

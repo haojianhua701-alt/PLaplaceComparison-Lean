@@ -1,0 +1,59 @@
+def PLaplace.Phase.Slide.Fast : ℕ → ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun m p k f =>
+  ∀ a > 0,
+    ∀ (M : ℝ),
+      ∃ B,
+        ∀ (U Y : ℝ → ℝ),
+          PLaplace.InitialBranch m p (PLaplace.Flux.S k) f U Y →
+            B ≤ U 0 → ∀ R > 0, U R = 0 → (∀ t ∈ Set.Ico 0 R, 0 < U t) → ∀ t ∈ Set.Icc 0 R, U t ≤ a → M < Y t
+def PLaplace.Phase.Slide.gap : {m : ℕ} → {p : ℝ} → (ℝ → ℝ) → ℝ → PLaplace.Problem m p → ℝ :=
+fun {m} {p} F a d => sInf ((fun s => d.speedAt (PLaplace.Phase.Slide.endTime d) s - F s) '' Set.Icc 0 a)
+PLaplace.Manuscript.corollary_4_2 {m : ℕ} {p K k : ℝ} {f : ℝ → ℝ} {l : ℝ} (hm : 0 < m) (hp : 1 < p) (hK : 0 < K)
+  (hk : K < k) (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s) (hfm : MonotoneOn f (Set.Ioi 0))
+  (hlim : Filter.Tendsto (PLaplace.Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds l)) (hl : 0 ≤ l)
+  (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε)
+  (ht : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop)
+  (hg :
+    (∃ σ L,
+        0 ≤ σ ∧
+          (∀ s > σ, s * deriv f s ≤ L * f s) ∧
+            (p < ↑m + 1 → PLaplace.Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)) ∨
+      (p = ↑m + 1 ∧ ∃ α > 0, Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) ∨ ↑m + 1 < p) :
+  have b := sSup (PLaplace.Existence.admissible m p f K);
+  have c := sSup (PLaplace.Existence.admissible m p f k);
+  IsGreatest (PLaplace.Existence.admissible m p f K) b ∧
+    IsGreatest (PLaplace.Existence.admissible m p f k) c ∧
+      b < c ∧
+        ∀ (U Y V Z : ℝ → ℝ),
+          PLaplace.Radial m p (PLaplace.Flux.S K) f U Y →
+            U 0 = b → PLaplace.Radial m p (PLaplace.Flux.S k) f V Z → V 0 = c → ∀ r ≥ 0, ∀ t ≥ 0, U r = V t → Y r < Z t
+'PLaplace.Manuscript.corollary_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Manuscript.corollary_4_2_power {m : ℕ} {p K d : ℝ} (hm : 0 < m) (hp : 1 < p) (hK : 0 < K) (hd : 0 < d)
+  (hsub : p < ↑m + 1 → d < (↑m + 1) * p / (↑m + 1 - p) - p) :
+  have f := fun s => s ^ (p - 1 + d);
+  have b := sSup (PLaplace.Existence.admissible m p f K);
+  IsGreatest (PLaplace.Existence.admissible m p f K) b ∧
+    ∀ (U Y : ℝ → ℝ),
+      PLaplace.Radial m p (PLaplace.Flux.S K) f U Y →
+        U 0 = b → StrictMonoOn (fun t => Y t / U t ^ (1 + d / p)) (Set.Ici 0)
+'PLaplace.Manuscript.corollary_4_2_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked ShootingGap (18 declarations)
+Checked EntireSpeed (9 declarations)
+Checked PhaseContact (18 declarations)
+Checked GapContact (4 declarations)
+Checked GapPositive (2 declarations)
+Checked BoundaryComparison (1 declarations)
+Checked EqualPole (25 declarations)
+Checked LimitProfiles (1 declarations)
+Checked CompareProfiles (2 declarations)
+Checked CriticalEscape (7 declarations)
+Checked LocalRadius (17 declarations)
+Checked CriticalLocal (10 declarations)
+Checked CriticalFast (1 declarations)
+Checked PowerRescale (18 declarations)
+Checked PowerTail (5 declarations)
+Checked SuperFast (2 declarations)
+Checked StrictCurvature (2 declarations)
+Axiom audit passed for 17 modules

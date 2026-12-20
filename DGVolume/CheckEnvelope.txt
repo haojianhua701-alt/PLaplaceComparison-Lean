@@ -1,0 +1,98 @@
+def PLaplace.Phase.Slide.speed : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ :=
+fun U Y s => if s = 0 then 0 else Y (PLaplace.Phase.radius U s)
+def PLaplace.Phase.Slide.slopes : ℕ → ℝ → ℝ → (ℝ → ℝ) → ℝ → Set ℝ :=
+fun m p K f s => {v | ∃ U Y, PLaplace.Radial m p (PLaplace.Flux.S K) f U Y ∧ ∃ r ≥ 0, U r = s ∧ Y r = v}
+PLaplace.Manuscript.radial_sharp {m : ℕ} {p K : ℝ} {f : ℝ → ℝ} {l : ℝ} (hm : 0 < m) (hp : 1 < p) (hK : 0 < K)
+  (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s) (hfm : MonotoneOn f (Set.Ioi 0))
+  (hlim : Filter.Tendsto (PLaplace.Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds l)) (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε)
+  (ht : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop)
+  (hg :
+    (∃ σ L,
+        0 ≤ σ ∧
+          (∀ s > σ, s * deriv f s ≤ L * f s) ∧
+            (p < ↑m + 1 → PLaplace.Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)) ∨
+      (p = ↑m + 1 ∧ ∃ α > 0, Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) ∨ ↑m + 1 < p) :
+  have b := sSup (PLaplace.Existence.admissible m p f K);
+  ∃ V Z,
+    PLaplace.Radial m p (PLaplace.Flux.S K) f V Z ∧
+      V 0 = b ∧
+        StrictAntiOn V (Set.Ici 0) ∧
+          Filter.Tendsto V Filter.atTop (nhds 0) ∧
+            ∀ (U Y : ℝ → ℝ),
+              PLaplace.Radial m p (PLaplace.Flux.S K) f U Y →
+                (∀ r ≥ 0, U r ≤ b ∧ Y r ≤ PLaplace.Phase.Slide.speed V Z (U r)) ∧
+                  (∀ x ≥ 0,
+                      ∀ y ≥ x,
+                        0 ≤ PLaplace.Phase.radius V (U y) - PLaplace.Phase.radius V (U x) ∧
+                          PLaplace.Phase.radius V (U y) - PLaplace.Phase.radius V (U x) ≤ y - x) ∧
+                    (∀ r ≥ 0, U r = b ↔ r = 0 ∧ Set.EqOn U V (Set.Ici 0)) ∧
+                      ∀ r ≥ 0,
+                        Y r = PLaplace.Phase.Slide.speed V Z (U r) ↔ Set.EqOn U V (Set.Ici 0) ∧ Set.EqOn Y Z (Set.Ici 0)
+'PLaplace.Manuscript.radial_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Manuscript.radial_constants {m : ℕ} {p K : ℝ} {f : ℝ → ℝ} {l : ℝ} (hm : 0 < m) (hp : 1 < p) (hK : 0 < K)
+  (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s) (hfm : MonotoneOn f (Set.Ioi 0))
+  (hlim : Filter.Tendsto (PLaplace.Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds l)) (hl : 0 ≤ l)
+  (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε)
+  (ht : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop)
+  (hg :
+    (∃ σ L,
+        0 ≤ σ ∧
+          (∀ s > σ, s * deriv f s ≤ L * f s) ∧
+            (p < ↑m + 1 → PLaplace.Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)) ∨
+      (p = ↑m + 1 ∧ ∃ α > 0, Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) ∨ ↑m + 1 < p) :
+  have b := sSup (PLaplace.Existence.admissible m p f K);
+  have c := p / ((↑m + 1) * (p - 1));
+  ∃ V Z,
+    PLaplace.Radial m p (PLaplace.Flux.S K) f V Z ∧
+      V 0 = b ∧
+        IsLeast
+            {a |
+              ∀ (U Y : ℝ → ℝ),
+                PLaplace.Radial m p (PLaplace.Flux.S K) f U Y → ∀ r ≥ 0, Y r ^ p ≤ a * ∫ (s : ℝ) in U r..b, f s}
+            c ∧
+          (∀ (U Y : ℝ → ℝ),
+              PLaplace.Radial m p (PLaplace.Flux.S K) f U Y →
+                ∀ r ≥ 0, Y r ^ p = c * ∫ (s : ℝ) in U r..b, f s ↔ U 0 = b ∧ r = 0) ∧
+            IsLeast {a | ∀ (U Y : ℝ → ℝ), PLaplace.Radial m p (PLaplace.Flux.S K) f U Y → ∀ r > 0, Y r / U r ≤ a}
+              (sSup ((fun t => |deriv V t| / V t) '' Set.Ioi 0))
+'PLaplace.Manuscript.radial_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Manuscript.slopes_bounds {m : ℕ} {p K l : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hK : 0 < K)
+  (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s) (hfm : MonotoneOn f (Set.Ioi 0))
+  (hlim : Filter.Tendsto (PLaplace.Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds l)) (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε)
+  (ht : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop)
+  (hg :
+    (∃ σ L,
+        0 ≤ σ ∧
+          (∀ s > σ, s * deriv f s ≤ L * f s) ∧
+            (p < ↑m + 1 → PLaplace.Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)) ∨
+      (p = ↑m + 1 ∧ ∃ α > 0, Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) ∨ ↑m + 1 < p) :
+  have b := sSup (PLaplace.Existence.admissible m p f K);
+  (∀ (V Z : ℝ → ℝ),
+      PLaplace.Radial m p (PLaplace.Flux.S K) f V Z →
+        V 0 = b →
+          ∀ s > 0, s ≤ b → PLaplace.Phase.Slide.slopes m p K f s ⊆ Set.Icc 0 (PLaplace.Phase.Slide.speed V Z s)) ∧
+    ∃ a > 0, ∀ s ∈ Set.Ioo 0 a, ∃ c > 0, Set.Icc 0 c ⊆ PLaplace.Phase.Slide.slopes m p K f s
+'PLaplace.Manuscript.slopes_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Phase.Slide.height_speed_cont {m : ℕ} {p s : ℝ} (d : PLaplace.Problem m p) (hl : PLaplace.SourceLip d.f)
+  (hk : 0 < d.k) (hs : 0 < s) :
+  ContinuousOn
+    (fun b =>
+      PLaplace.Phase.Slide.speed (PLaplace.Phase.Slide.changeHeight d b).U (PLaplace.Phase.Slide.changeHeight d b).Y s)
+    (PLaplace.Existence.admissible m p d.f d.k ∩ Set.Ici s)
+'PLaplace.Phase.Slide.height_speed_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked SpeedDecay (1 declarations)
+Checked HeightSpeed (3 declarations)
+Checked RadialEnvelope (2 declarations)
+Checked RadialOrder (1 declarations)
+Checked MatchedRadius (5 declarations)
+Checked RadialContact (2 declarations)
+Checked RadialSharp (1 declarations)
+Checked RadialConstants (1 declarations)
+Checked SlopeRange (4 declarations)
+Axiom audit passed for 9 modules

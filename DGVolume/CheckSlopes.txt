@@ -1,0 +1,124 @@
+def PLaplace.Phase.elasticity : (ℝ → ℝ) → ℝ → ℝ → ℝ :=
+fun f p s => s * deriv (PLaplace.Scale.H f p) s / PLaplace.Scale.H f p s
+def PLaplace.Existence.admissible : ℕ → ℝ → (ℝ → ℝ) → ℝ → Set ℝ :=
+fun m p f k => {b | ∃ U Y, PLaplace.Radial m p (PLaplace.Existence.weight k) f U Y ∧ U 0 = b}
+def PLaplace.Phase.Slide.slopes : ℕ → ℝ → ℝ → (ℝ → ℝ) → ℝ → Set ℝ :=
+fun m p K f s => {v | ∃ U Y, PLaplace.Radial m p (PLaplace.Flux.S K) f U Y ∧ ∃ r ≥ 0, U r = s ∧ Y r = v}
+PLaplace.Phase.Slide.pole_variation {m : ℕ} {p R b : ℝ} (d : PLaplace.Problem m p) (hl : PLaplace.SourceLip d.f)
+  (hf : ContDiffOn ℝ 2 d.f (Set.Ioi 0)) (hb : 0 < b) (hr : 0 < R)
+  (hu : ∀ t ∈ Set.Icc 0 R, 0 < (PLaplace.Phase.Slide.changeHeight d b).U t) :
+  ∃ φ P,
+    φ 0 = 1 ∧
+      P 0 = 0 ∧
+        ContinuousOn φ (Set.Icc 0 R) ∧
+          ContinuousOn P (Set.Icc 0 R) ∧
+            (∀ t ∈ Set.Icc 0 R, HasDerivAt (fun x => (PLaplace.Phase.Slide.changeHeight d x).U t) (φ t) b) ∧
+              (∀ t ∈ Set.Icc 0 R,
+                  HasDerivAt
+                    (fun x =>
+                      PLaplace.Existence.weight d.k t ^ m * (PLaplace.Phase.Slide.changeHeight d x).Y t ^ (p - 1))
+                    (-P t) b) ∧
+                (∀ t ∈ Set.Ioo 0 R,
+                    HasDerivAt φ
+                      (P t * (PLaplace.Phase.Slide.changeHeight d b).Y t /
+                        ((p - 1) *
+                          (PLaplace.Existence.weight d.k t ^ m *
+                            (PLaplace.Phase.Slide.changeHeight d b).Y t ^ (p - 1))))
+                      t) ∧
+                  ∀ t ∈ Set.Ioo 0 R,
+                    HasDerivAt P
+                      (-(PLaplace.Existence.weight d.k t ^ m * deriv d.f ((PLaplace.Phase.Slide.changeHeight d b).U t) *
+                          φ t))
+                      t
+'PLaplace.Phase.Slide.pole_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Phase.Slide.first_zero_decreases {m : ℕ} {p b : ℝ} (d : PLaplace.Problem m p) (hk : 0 < d.k)
+  (hf : ContDiffOn ℝ 2 d.f (Set.Ioi 0)) (he : ∀ s > 0, 0 < PLaplace.Phase.elasticity d.f p s)
+  (hem : AntitoneOn (PLaplace.Phase.elasticity d.f p) (Set.Ioi 0)) (hb : b ∈ PLaplace.Phase.Slide.crossingHeights d) :
+  ∃ v < 0, HasDerivAt (PLaplace.Phase.Slide.firstZero d) v b
+'PLaplace.Phase.Slide.first_zero_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Manuscript.lemma_5_2 {m : ℕ} {p K l : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hK : 0 < K)
+  (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s) (hfm : MonotoneOn f (Set.Ioi 0))
+  (hlim : Filter.Tendsto (PLaplace.Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds l)) (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε)
+  (ht : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop)
+  (hg :
+    (∃ σ L,
+        0 ≤ σ ∧
+          (∀ s > σ, s * deriv f s ≤ L * f s) ∧
+            (p < ↑m + 1 → PLaplace.Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)) ∨
+      (p = ↑m + 1 ∧ ∃ α > 0, Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) ∨ ↑m + 1 < p)
+  (he : ∀ s > 0, 0 < PLaplace.Phase.elasticity f p s) (hem : AntitoneOn (PLaplace.Phase.elasticity f p) (Set.Ioi 0)) :
+  have b := sSup (PLaplace.Existence.admissible m p f K);
+  IsGreatest (PLaplace.Existence.admissible m p f K) b ∧
+    PLaplace.Existence.admissible m p f K = Set.Ioc 0 b ∧
+      ∀ (V Z : ℝ → ℝ),
+        PLaplace.Radial m p (PLaplace.Flux.S K) f V Z →
+          V 0 = b →
+            ∀ s ∈ Set.Ioc 0 b, PLaplace.Phase.Slide.slopes m p K f s = Set.Icc 0 (PLaplace.Phase.Slide.speed V Z s)
+'PLaplace.Manuscript.lemma_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Manuscript.radial_extrema {m : ℕ} {p K l : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hK : 0 < K)
+  (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s) (hfm : MonotoneOn f (Set.Ioi 0))
+  (hlim : Filter.Tendsto (PLaplace.Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds l)) (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε)
+  (ht : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop)
+  (hg :
+    (∃ σ L,
+        0 ≤ σ ∧
+          (∀ s > σ, s * deriv f s ≤ L * f s) ∧
+            (p < ↑m + 1 → PLaplace.Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)) ∨
+      (p = ↑m + 1 ∧ ∃ α > 0, Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) ∨ ↑m + 1 < p)
+  (he : ∀ s > 0, 0 < PLaplace.Phase.elasticity f p s) (hem : AntitoneOn (PLaplace.Phase.elasticity f p) (Set.Ioi 0))
+  (hp' : 2 < p) {V Z : ℝ → ℝ} (g : PLaplace.Radial m p (PLaplace.Flux.S K) f V Z)
+  (hV : V 0 = sSup (PLaplace.Existence.admissible m p f K)) {t a : ℝ} (ht' : 0 < t) (ha : 0 < a) (b : ℝ) :
+  have X := PLaplace.Phase.Slide.slopes m p K f (V t) ∩ Set.Ioi 0;
+  have w := fun u => (↑u / Z t) ^ 2;
+  Set.range w = Set.Ioc 0 1 ∧
+    IsLeast (Set.range fun u => PLaplace.Conformal.sphere p a b (w u))
+        (PLaplace.Conformal.sphere p a b (PLaplace.Conformal.minimizer p a b)) ∧
+      ((∀ (u : ↑X), 0 ≤ PLaplace.Conformal.sphere p a b (w u)) ↔ 2 * b ≤ p * a) ∧
+        ¬BddBelow (Set.range fun u => PLaplace.Conformal.ball p a b (w u))
+'PLaplace.Manuscript.radial_extrema' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.global_super_height.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [I.Boundaryless] {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] [ConnectedSpace M] {u : M → ℝ} {K p : ℝ} {f : ℝ → ℝ} {l : ℝ}
+  (hn : 2 ≤ Module.finrank ℝ E) (hp : ↑(Module.finrank ℝ E) < p) (hk : 0 < K)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.RicciBoundedBelow (PLaplace.VolumeTransfer.bundleMetric I M)
+      (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hf : ∀ s > 0, 0 < f s) (hmono : MonotoneOn f (Set.Ioi 0))
+  (hH : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop)
+  (hl : Filter.Tendsto (PLaplace.Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds l))
+  (hu : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hw : PLaplace.VolumeTransfer.SmoothWeakOn I (PLaplace.VolumeTransfer.dV I M) Set.univ p u f)
+  (hpos : ∀ (x : M), 0 < u x) :
+  (∀ (x : M), u x ≤ PLaplace.VolumeTransfer.superConstant (Module.finrank ℝ E - 1) p K⁻¹ f) ∧
+    BddAbove (Set.range u) ∧ BddAbove (Set.range fun x => PLaplace.Scale.H f p (u x))
+'PLaplace.VolumeTransfer.global_super_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked HeightInterval (11 declarations)
+Checked HeightDerivative (6 declarations)
+Checked PoleBounds (24 declarations)
+Checked PoleCompact (3 declarations)
+Checked PoleLinear (31 declarations)
+Checked PoleVariation (4 declarations)
+Checked BranchEnergy (14 declarations)
+Checked EnergyBounds (6 declarations)
+Checked TerminalBounds (1 declarations)
+Checked TerminalVariation (4 declarations)
+Checked ExtendParameter (12 declarations)
+Checked InteriorToZero (3 declarations)
+Checked WronskianSign (38 declarations)
+Checked WronskianXi (44 declarations)
+Checked Elasticity (18 declarations)
+Checked WronskianBridge (8 declarations)
+Checked GreenTail (17 declarations)
+Checked GreenShape (19 declarations)
+Checked WronskianModel (18 declarations)
+Checked SlopeCompletion (2 declarations)
+Checked AllSlopes (2 declarations)
+Checked RadialExtrema (1 declarations)
+Checked GlobalSuper (5 declarations)
+Axiom audit passed for 23 modules

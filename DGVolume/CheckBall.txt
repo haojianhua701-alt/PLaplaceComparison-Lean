@@ -1,0 +1,150 @@
+def PLaplace.Existence.weight : ℝ → ℝ → ℝ :=
+fun k t => if k = 0 then t else PLaplace.Flux.S k t
+def PLaplace.WeakRay.barrier : ℕ → ℝ → ℝ → (ℝ → ℝ) → ℝ → ℝ :=
+fun m p K h t => ∫ (x : ℝ) in 0..t, PLaplace.Existence.speed m p (PLaplace.Existence.weight K) h x
+def PLaplace.WeakRay.annulusProfile : ℕ → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun m p K R t => ∫ (x : ℝ) in t..R, PLaplace.WeakRay.annulusSpeed m p K x
+PLaplace.PolarIntegral.ball_integral_polar.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NeZero (Module.finrank ℝ E)] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [I.Boundaryless] {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [SigmaCompactSpace M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsRiemannianManifold I M] [CompleteSpace M]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] (g : DifferentialGeometry.SmoothRiemannianMetric I M)
+  (hg : DifferentialGeometry.Geometry.Metric.TensorInner.Tangent.IsMetricNorm g) (x : M) [ConnectedSpace M] {R : ℝ}
+  [T2Space (TangentBundle I M)] (hR : 0 < R) {f : M → ℝ}
+  (hf :
+    MeasureTheory.IntegrableOn f (Metric.ball x R)
+      (DifferentialGeometry.Analysis.Integration.Measure.Riemannian.riemannianVolumeMeasure I M g)) :
+  ∫ (y : M) in Metric.ball x R,
+      f y ∂DifferentialGeometry.Analysis.Integration.Measure.Riemannian.riemannianVolumeMeasure I M g =
+    ∫ (u : ↑(Metric.sphere 0 1)),
+      ∫ (r : ℝ) in 0..R,
+        (PLaplace.PolarIntegral.radii g hg x ↑u).indicator
+          (fun t =>
+            t ^ (Module.finrank ℝ E - 1) * PLaplace.PolarIntegral.normalDensity g hg x (t • ↑u) *
+              f (PLaplace.PolarIntegral.normalExp g hg x (t • ↑u)))
+          r ∂MeasureTheory.volume.toSphere
+'PLaplace.PolarIntegral.ball_integral_polar' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.PolarIntegral.polar_ratio_on.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M] [NeZero (Module.finrank ℝ E)] [I.Boundaryless]
+  [SigmaCompactSpace M] [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsRiemannianManifold I M] [CompleteSpace M]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] (g : DifferentialGeometry.SmoothRiemannianMetric I M)
+  (hg : DifferentialGeometry.Geometry.Metric.TensorInner.Tangent.IsMetricNorm g) (x : M) (u : E) {K R : ℝ}
+  [T2Space (TangentBundle I M)] [ConnectedSpace M] (hu : ‖u‖ = 1) (hd : 0 < Module.finrank ℝ E - 1) (hk : 0 ≤ K)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn g
+      {y | Manifold.riemannianEDist I x y < ENNReal.ofReal R} (↑(Module.finrank ℝ E - 1) * -K ^ 2)) :
+  have m := Module.finrank ℝ E - 1;
+  have D := fun t => t ^ m * PLaplace.PolarIntegral.normalDensity g hg x (t • u);
+  have s := PLaplace.PolarIntegral.radii g hg x u ∩ Set.Iio R;
+  PLaplace.WeakRay.Initial s ∧
+    (∀ t ∈ s, 0 ≤ D t) ∧
+      AntitoneOn (fun t => D t / PLaplace.Existence.weight K t ^ m) s ∧
+        Filter.Tendsto (fun t => D t / PLaplace.Existence.weight K t ^ m) (nhdsWithin 0 (Set.Ioi 0)) (nhds 1)
+'PLaplace.PolarIntegral.polar_ratio_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.WeakRay.barrier_branch_strict {m : ℕ} {p K k R : ℝ} {f U Y : ℝ → ℝ}
+  (h : PLaplace.InitialBranch m p (PLaplace.Existence.weight k) f U Y) (hK : 0 ≤ K) (hk : K < k) (hR : 0 < R)
+  (hU : ∀ t ∈ Set.Icc 0 R, 0 < U t) : U 0 - U R < PLaplace.WeakRay.barrier m p K (f ∘ U) R
+'PLaplace.WeakRay.barrier_branch_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.WeakRay.barrier_tendsto {p K R : ℝ} {h : ℝ → ℝ} {κ : ℕ → ℝ} {H : ℕ → ℝ → ℝ} (m : ℕ) (hp : 1 < p) (hK : 0 ≤ K)
+  (hR : 0 < R) (hκ : ∀ (j : ℕ), 0 ≤ κ j) (hκlim : Filter.Tendsto κ Filter.atTop (nhds K))
+  (hH : ∀ (j : ℕ), ContinuousOn (H j) (Set.Icc 0 R)) (hH0 : ∀ (j : ℕ), ∀ a ∈ Set.Icc 0 R, 0 ≤ H j a)
+  (hlim : TendstoUniformlyOn H h Filter.atTop (Set.Icc 0 R)) :
+  Filter.Tendsto (fun j => PLaplace.WeakRay.barrier m p (κ j) (H j) R) Filter.atTop
+    (nhds (PLaplace.WeakRay.barrier m p K h R))
+'PLaplace.WeakRay.barrier_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.lemma_2_6.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] [ConnectedSpace M] {u : M → ℝ} {Ω : Set M} {K p R : ℝ} {f h : ℝ → ℝ}
+  (o : M) (hn : 2 ≤ Module.finrank ℝ E) (hp : 1 < p) (hk : 0 ≤ K) (hR : 0 < R)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn (PLaplace.VolumeTransfer.bundleMetric I M)
+      (Metric.ball o R) (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hh : ContinuousOn h (Set.Icc 0 R)) (hnn : ∀ t ∈ Set.Icc 0 R, 0 ≤ h t) (hΩ : IsOpen Ω)
+  (hsub : Metric.closedBall o R ⊆ Ω) (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω)
+  (hw : PLaplace.VolumeTransfer.WeakOn I (PLaplace.VolumeTransfer.dV I M) Ω p u f)
+  (hf : ∀ x ∈ Metric.ball o R, 0 < f (u x)) (hle : ∀ x ∈ Metric.ball o R, h (dist x o) ≤ f (u x))
+  (hs : (Metric.sphere o R).Nonempty) :
+  ∫ (t : ℝ) in 0..R,
+      (∫ (s : ℝ) in 0..t,
+          (PLaplace.Existence.weight K s / PLaplace.Existence.weight K t) ^ (Module.finrank ℝ E - 1) * h s) ^
+        (1 / (p - 1)) ≤
+    u o - sInf (u '' Metric.sphere o R)
+'PLaplace.VolumeTransfer.lemma_2_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.annulus_comparison.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] [ConnectedSpace M] {u : M → ℝ} {Ω : Set M} {K p R : ℝ} {f : ℝ → ℝ}
+  {a : ℝ} (o : M) (hn : 2 ≤ Module.finrank ℝ E) (hp : 1 < p) (hk : 0 ≤ K) (ha : 0 < a) (haR : a < R)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn (PLaplace.VolumeTransfer.bundleMetric I M)
+      (Metric.ball o R) (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hΩ : IsOpen Ω) (hsub : Metric.closedBall o R ⊆ Ω) (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω)
+  (hw : PLaplace.VolumeTransfer.WeakOn I (PLaplace.VolumeTransfer.dV I M) Ω p u f)
+  (hpos : ∀ x ∈ Metric.closedBall o R, 0 < u x) (hf : ∀ x ∈ Metric.ball o R, 0 < f (u x))
+  (hS : (Metric.sphere o a).Nonempty) {x : M} (ha' : a < dist x o) (hR' : dist x o < R) :
+  sInf (u '' Metric.sphere o a) *
+      (PLaplace.WeakRay.annulusProfile (Module.finrank ℝ E - 1) p K R (dist x o) /
+        PLaplace.WeakRay.annulusProfile (Module.finrank ℝ E - 1) p K R a) ≤
+    u x
+'PLaplace.VolumeTransfer.annulus_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.strict_crossing.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] [ConnectedSpace M] {u : M → ℝ} {Ω : Set M} {K p R : ℝ} {f U Y : ℝ → ℝ}
+  {k : ℝ} (o : M) (hn : 2 ≤ Module.finrank ℝ E) (hk : 0 ≤ K) (hkk : K < k) (hR : 0 < R)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.ricciBoundedBelowOn (PLaplace.VolumeTransfer.bundleMetric I M)
+      (Metric.ball o R) (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hΩ : IsOpen Ω) (hsub : Metric.closedBall o R ⊆ Ω) (hu : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω)
+  (hw : PLaplace.VolumeTransfer.WeakOn I (PLaplace.VolumeTransfer.dV I M) Ω p u f) (hs : (Metric.sphere o R).Nonempty)
+  (h : PLaplace.InitialBranch (Module.finrank ℝ E - 1) p (PLaplace.Existence.weight k) f U Y)
+  (hU : ∀ t ∈ Set.Icc 0 R, 0 < U t) (h0 : u o = U 0) : ∃ x ∈ Metric.closedBall o R, u x < U (dist x o)
+'PLaplace.VolumeTransfer.strict_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.ballComparison_of_ricci.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [I.Boundaryless] {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] [ConnectedSpace M] {u : M → ℝ} {K p : ℝ} {f : ℝ → ℝ}
+  (hn : 2 ≤ Module.finrank ℝ E) (hp : 1 < p) (hk : 0 < K)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.RicciBoundedBelow (PLaplace.VolumeTransfer.bundleMetric I M)
+      (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hf : ∀ (x : M), 0 < f (u x)) (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hw : PLaplace.VolumeTransfer.WeakOn I (PLaplace.VolumeTransfer.dV I M) Set.univ p u f) :
+  PLaplace.Segment.BallComparison (Module.finrank ℝ E - 1) p K f u
+'PLaplace.VolumeTransfer.ballComparison_of_ricci' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.VolumeTransfer.regular_contact_of_distance.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [I.Boundaryless] {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] [CompleteSpace M] [ConnectedSpace M] {u : M → ℝ} {K p : ℝ} {f U Y : ℝ → ℝ} {o : M}
+  (hn : 2 ≤ Module.finrank ℝ E) (hk : 0 < K)
+  (hRic :
+    DifferentialGeometry.Geometry.Comparison.BonnetMyers.RicciBoundedBelow (PLaplace.VolumeTransfer.bundleMetric I M)
+      (↑(Module.finrank ℝ E - 1) * -K ^ 2))
+  (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hw : PLaplace.VolumeTransfer.WeakOn I (PLaplace.VolumeTransfer.dV I M) Set.univ p u f)
+  (h : PLaplace.Radial (Module.finrank ℝ E - 1) p (PLaplace.Flux.S K) f U Y) (hrange : ∀ (x : M), u x ∈ Set.Ioc 0 (U 0))
+  (hcomp : ∀ (x y : M), |PLaplace.Phase.radius U (u x) - PLaplace.Phase.radius U (u y)| ≤ dist x y)
+  (he : u o = U 0 ∨ ‖TauCeti.Manifold.mgradient I u o‖ = Y (PLaplace.Phase.radius U (u o))) :
+  ∃ x, 0 < ‖TauCeti.Manifold.mgradient I u x‖ ∧ ‖TauCeti.Manifold.mgradient I (PLaplace.Phase.radius U ∘ u) x‖ = 1
+'PLaplace.VolumeTransfer.regular_contact_of_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked WeakRay (32 declarations)
+Checked PolarIntegral (34 declarations)
+Checked PolarRatio (8 declarations)
+Checked RayComparison (1 declarations)
+Checked PolarExcess (7 declarations)
+Checked ExcessTest (23 declarations)
+Checked StrictBall (2 declarations)
+Checked BallComparison (3 declarations)
+Checked StrictBarrier (8 declarations)
+Checked AnnulusRay (16 declarations)
+Checked AnnulusTest (6 declarations)
+Checked AnnulusComparison (7 declarations)
+Checked ContactBall (5 declarations)
+Axiom audit passed for 13 modules

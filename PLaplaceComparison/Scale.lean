@@ -1,8 +1,14 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
+
 
 /-!
 # The one-variable argument in Theorem 1.2
@@ -49,7 +55,7 @@ theorem Primitive.strictMono (h : Primitive J f m) : StrictMonoOn J (Ici 0) := b
   exact h.pos x hx
 
 theorem Primitive.positive (h : Primitive J f m) {s : ℝ} (hs : 0 < s) : 0 < J s := by
-  have hp : J 0 < J s := h.strictMono left_mem_Ici hs.le hs
+  have hp : J 0 < J s := h.strictMono le_rfl hs.le hs
   rwa [h.at_zero] at hp
 
 /-- Monotonicity of the source bounds the primitive by its endpoint rectangle. -/
@@ -81,7 +87,7 @@ theorem Primitive.normalized (h : Primitive J f m) :
       f x * x ^ m = (x * f x) * x ^ (m - 1) := by
         rw [Real.rpow_sub_one hp.ne']
         field_simp
-        ring
+
       _ ≤ (m * J x) * x ^ (m - 1) :=
         mul_le_mul_of_nonneg_right (h.pohozaev x hp) (Real.rpow_nonneg hp.le _)
       _ = _ := by ring
@@ -167,14 +173,14 @@ theorem growth_of_gap (h : Primitive J f m) (hp : 0 < p) (hpm : p < m)
       unfold H
       rw [Real.rpow_sub_one ht.ne', Real.rpow_sub_one hs.ne']
       field_simp
-      ring
+
     _ ≤ ((m * τ ^ q) * (t / s) ^ q * (s * f s)) / (t ^ p) / (s * f s / s ^ p) :=
       div_le_div_of_nonneg_right (div_le_div_of_nonneg_right hst' htp.le)
         (div_nonneg (mul_nonneg hs.le hfs.le) hsp.le)
     _ = (m * τ ^ q) * (t / s) ^ (q - p) := by
       rw [Real.rpow_sub hr, Real.div_rpow ht.le hs.le p]
       field_simp
-      ring
+
     _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hr.le _)
 
 /-- Failure of a uniform gap forces a near-critical power law on every
@@ -203,7 +209,7 @@ theorem critical_window (h : Primitive J f m) (hgap : ¬ DilationGap J m)
     convert hclose.le using 1
     have hsm := Real.rpow_pos_of_pos hs m
     field_simp
-    ring
+
   refine ⟨b, hb, ?_⟩
   intro t hlt htu
   have ht := (inv_pos.mpr hR0).trans_le hlt
@@ -264,7 +270,7 @@ theorem critical_primitive (h : Primitive J f m) (hgap : ¬ DilationGap J m) :
   have hl : Tendsto (fun R : ℝ => (1 - R⁻¹) * t ^ m) atTop (𝓝 (t ^ m)) := by
     simpa only [one_mul] using hθ.mul_const (t ^ m)
   have hu : Tendsto (fun R : ℝ => t ^ m / (1 - R⁻¹)) atTop (𝓝 (t ^ m)) := by
-    simpa only [div_one] using (tendsto_const_nhds (x := t ^ m)).div hθ one_ne_zero
+    simpa only [div_one] using! (tendsto_const_nhds (x := t ^ m)).div hθ one_ne_zero
   exact (tendsto_of_tendsto_of_tendsto_of_le_of_le' hl hu
     (hwin.mono fun _ hR => hR.1) (hwin.mono fun _ hR => hR.2)).comp
     (tendsto_natCast_atTop_atTop (R := ℝ))
@@ -343,7 +349,7 @@ theorem critical_source (h : Primitive J f m) (hm : 0 < m)
     have hJ := h.positive hp
     have hf := h.pos _ hp
     field_simp
-    ring
+
   have hquot : Tendsto (fun n => D n t / D n 1) atTop (𝓝 (m * t ^ (m - 1) / m)) :=
     (hD t ht).div hD1 hm.ne'
   simpa only [eqn, mul_div_cancel_left₀ _ hm.ne'] using hquot

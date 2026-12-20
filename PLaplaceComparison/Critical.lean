@@ -1,9 +1,14 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
+
 
 /-!
 # Critical growth, Lemma 4.11 and Theorem 1.5
@@ -82,7 +87,7 @@ theorem pohozaev_vanishes {P P' Z Z' E A B : ℝ → ℝ} {α p m C D L : ℝ}
   have h₄ := congrArg (fun x : ℝ => P a * x) (cancel_source (hpo t) (hfl t))
   have he' : P a * α * (p * P a) ≤ W' t * E t := by
     unfold W'
-    dsimp only at h₄
+
     linarith only [h₁, h₃, h₄]
   exact (div_le_div_of_nonneg_left hnum.le (he t).1 (he t).2).trans
     ((div_le_iff₀ (he t).1).mpr he')
@@ -161,7 +166,7 @@ theorem source_of_bounded_trajectory
       (B := fun t => weight t * (V t * f (V t))) ha hp hm hc hd he hz hb
       (fun t => (mul_pos (hw t) (hJ _ (hpos t))).le) _ hP hZ _ hfl
     · intro t
-      dsimp only
+
       rw [mul_left_comm m]
       exact mul_le_mul_of_nonneg_left (hineq t) (hw t).le
     · intro t

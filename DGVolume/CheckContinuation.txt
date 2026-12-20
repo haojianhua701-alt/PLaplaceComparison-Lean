@@ -1,0 +1,792 @@
+structure PLaplace.Continuation.Bounds.{u_1} {X : ℕ → Type u_1} (B : (j : ℕ) → ℕ → Set (X j))
+  (V : (j : ℕ) → X j → ℝ × ℝ) (a p C : ℝ) : Prop
+number of parameters: 6
+fields:
+  PLaplace.Continuation.Bounds.ha : 0 < a
+  PLaplace.Continuation.Bounds.hp : 1 < p
+  PLaplace.Continuation.Bounds.hC : 0 ≤ C
+  PLaplace.Continuation.Bounds.center : ∀ (j r : ℕ), (B j r).Nonempty
+  PLaplace.Continuation.Bounds.local_bound : ∀ (r : ℕ),
+      ∀ e > 0,
+        ∀ᶠ (j : ℕ) in Filter.atTop,
+          ∀ x ∈ B j r, (V j x).1 ∈ Set.Ioc 0 (a + e) ∧ (V j x).2 ∈ Set.Icc 0 (C * (V j x).1 ^ (1 / p))
+constructor:
+  PLaplace.Continuation.Bounds.mk.{u_1} {X : ℕ → Type u_1} {B : (j : ℕ) → ℕ → Set (X j)} {V : (j : ℕ) → X j → ℝ × ℝ}
+    {a p C : ℝ} (ha : 0 < a) (hp : 1 < p) (hC : 0 ≤ C) (center : ∀ (j r : ℕ), (B j r).Nonempty)
+    (local_bound :
+      ∀ (r : ℕ),
+        ∀ e > 0,
+          ∀ᶠ (j : ℕ) in Filter.atTop,
+            ∀ x ∈ B j r, (V j x).1 ∈ Set.Ioc 0 (a + e) ∧ (V j x).2 ∈ Set.Icc 0 (C * (V j x).1 ^ (1 / p))) :
+    PLaplace.Continuation.Bounds B V a p C
+def PLaplace.Continuation.ratio : {p : ℝ} → {m : ℕ} → PLaplace.Problem m p → ℝ → ℝ × ℝ → ℝ :=
+fun {p} {m} d b z => (z.2 / PLaplace.Continuation.atLevel d b z.1) ^ 2
+def PLaplace.Continuation.Q.{u_1} : {X : ℕ → Type u_1} →
+  {p : ℝ} → {m : ℕ} → ((j : ℕ) → ℕ → Set (X j)) → ((j : ℕ) → X j → ℝ × ℝ) → (ℕ → PLaplace.Problem m p) → ℝ → ℝ :=
+fun {X} {p} {m} B V D b =>
+  sSup (Set.range fun r => Filter.limsup (PLaplace.Continuation.ballSup B V D b r) Filter.atTop)
+structure PLaplace.Continuation.ModelBall.{u_1} {X : Type u_1} {m : ℕ} {p : ℝ} (V : X → ℝ × ℝ) (x : X)
+  (d : PLaplace.Problem m p) (t K χ H l u r : ℝ) : Type (max 1 u_1)
+number of parameters: 13
+fields:
+  PLaplace.Continuation.ModelBall.Y : Type
+  PLaplace.Continuation.ModelBall.metric : MetricSpace self.Y
+  PLaplace.Continuation.ModelBall.meas : MeasurableSpace self.Y
+  PLaplace.Continuation.ModelBall.borel : BorelSpace self.Y
+  PLaplace.Continuation.ModelBall.μ : MeasureTheory.Measure self.Y
+  PLaplace.Continuation.ModelBall.prob : MeasureTheory.IsProbabilityMeasure self.μ
+  PLaplace.Continuation.ModelBall.E : Type
+  PLaplace.Continuation.ModelBall.addE : NormedAddCommGroup self.E
+  PLaplace.Continuation.ModelBall.innerE : InnerProductSpace ℝ self.E
+  PLaplace.Continuation.ModelBall.F : Type
+  PLaplace.Continuation.ModelBall.addF : NormedAddCommGroup self.F
+  PLaplace.Continuation.ModelBall.innerF : InnerProductSpace ℝ self.F
+  PLaplace.Continuation.ModelBall.completeF : CompleteSpace self.F
+  PLaplace.Continuation.ModelBall.A : PLaplace.Dirichlet.Drop.Space self.μ self.E self.F
+  PLaplace.Continuation.ModelBall.S : Set self.F
+  PLaplace.Continuation.ModelBall.o : self.Y
+  PLaplace.Continuation.ModelBall.φ : self.Y → X
+  PLaplace.Continuation.ModelBall.center : self.φ self.o = x
+  PLaplace.Continuation.ModelBall.ball : PLaplace.Dirichlet.Drop.Superlevel.Ball self.A self.S self.o χ H l u r
+  PLaplace.Continuation.ModelBall.L : self.Y → ℝ
+  PLaplace.Continuation.ModelBall.D : self.Y → self.E
+  PLaplace.Continuation.ModelBall.g : self.Y → ℝ
+  PLaplace.Continuation.ModelBall.calculus : PLaplace.Dirichlet.Drop.Superlevel.Patch self.A self.S
+      (fun y => PLaplace.Continuation.ratio d t (V (self.φ y))) self.L self.D (1 / 2)
+  PLaplace.Continuation.ModelBall.charts : ∀ᵐ (y : self.Y) ∂self.μ,
+      PLaplace.Continuation.ratio d t (V (self.φ y)) ∈ Set.Icc (1 / 2) (3 / 2) →
+        let q := PLaplace.Phase.Slide.changeHeight d t;
+        ∃ e,
+          ∃ O ∈ nhds e.x,
+            (∀ᶠ (z : PLaplace.Continuation.Coordinates m) in nhds e.x,
+                ∀ (i j : Option (Fin m)), e.G i j z = e.G j i z) ∧
+              e.WeakOn MeasureTheory.volume p (q.U ∘ e.V) q.f O ∧
+                e.V e.x = Function.invFunOn q.U (Set.Icc 0 (PLaplace.Phase.Slide.firstZero d t)) (V (self.φ y)).1 ∧
+                  e.W e.x = PLaplace.Continuation.ratio d t (V (self.φ y)) ∧
+                    self.L y = r ^ 2 * e.Lp p 1 ∧
+                      self.g y = √(∑ i, PLaplace.Normal.part (e.e i) e.W e.x ^ 2) ∧
+                        l * (r ^ 2 * self.g y ^ 2) ≤ ‖self.D y‖ ^ 2 ∧ -↑m * K ^ 2 ≤ PLaplace.Normal.ric00 e.chart.B
+constructor:
+  PLaplace.Continuation.ModelBall.mk.{u_1} {X : Type u_1} {m : ℕ} {p : ℝ} {V : X → ℝ × ℝ} {x : X}
+    {d : PLaplace.Problem m p} {t K χ H l u r : ℝ} (Y : Type) [metric : MetricSpace Y] [meas : MeasurableSpace Y]
+    [borel : BorelSpace Y] (μ : MeasureTheory.Measure Y) [prob : MeasureTheory.IsProbabilityMeasure μ] (E : Type)
+    [addE : NormedAddCommGroup E] [innerE : InnerProductSpace ℝ E] (F : Type) [addF : NormedAddCommGroup F]
+    [innerF : InnerProductSpace ℝ F] [completeF : CompleteSpace F] (A : PLaplace.Dirichlet.Drop.Space μ E F) (S : Set F)
+    (o : Y) (φ : Y → X) (center : φ o = x) (ball : PLaplace.Dirichlet.Drop.Superlevel.Ball A S o χ H l u r) (L : Y → ℝ)
+    (D : Y → E) (g : Y → ℝ)
+    (calculus :
+      PLaplace.Dirichlet.Drop.Superlevel.Patch A S (fun y => PLaplace.Continuation.ratio d t (V (φ y))) L D (1 / 2))
+    (charts :
+      ∀ᵐ (y : Y) ∂μ,
+        PLaplace.Continuation.ratio d t (V (φ y)) ∈ Set.Icc (1 / 2) (3 / 2) →
+          let q := PLaplace.Phase.Slide.changeHeight d t;
+          ∃ e,
+            ∃ O ∈ nhds e.x,
+              (∀ᶠ (z : PLaplace.Continuation.Coordinates m) in nhds e.x,
+                  ∀ (i j : Option (Fin m)), e.G i j z = e.G j i z) ∧
+                e.WeakOn MeasureTheory.volume p (q.U ∘ e.V) q.f O ∧
+                  e.V e.x = Function.invFunOn q.U (Set.Icc 0 (PLaplace.Phase.Slide.firstZero d t)) (V (φ y)).1 ∧
+                    e.W e.x = PLaplace.Continuation.ratio d t (V (φ y)) ∧
+                      L y = r ^ 2 * e.Lp p 1 ∧
+                        g y = √(∑ i, PLaplace.Normal.part (e.e i) e.W e.x ^ 2) ∧
+                          l * (r ^ 2 * g y ^ 2) ≤ ‖D y‖ ^ 2 ∧ -↑m * K ^ 2 ≤ PLaplace.Normal.ric00 e.chart.B) :
+    PLaplace.Continuation.ModelBall V x d t K χ H l u r
+def PLaplace.Continuation.Charts.{u_1, u_2, u_3} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : NormedSpace ℝ E] →
+      [FiniteDimensional ℝ E] →
+        {H : Type u_2} →
+          [inst_3 : TopologicalSpace H] →
+            {M : Type u_3} →
+              [inst_4 : MetricSpace M] →
+                [inst_5 : ChartedSpace H M] →
+                  (I : ModelWithCorners ℝ E H) →
+                    [IsManifold I (↑⊤) M] →
+                      [Bundle.RiemannianBundle fun x => TangentSpace I x] → (M → ℝ) → ℕ → ℝ → ℝ → ℝ → (ℝ → ℝ) → Prop :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {H} [TopologicalSpace H] {M} [MetricSpace M]
+    [ChartedSpace H M] I [IsManifold I (↑⊤) M] [Bundle.RiemannianBundle fun x => TangentSpace I x] u m p K a f =>
+  ∀ (q : PLaplace.Problem m p),
+    q.f = f →
+      K < q.k →
+        ∀ t > a,
+          t ∈ PLaplace.Phase.Slide.crossingHeights q →
+            ∃ l > 0,
+              ∃ v > 0,
+                ∃ χ > 1,
+                  ∃ H_1 > 0,
+                    ∃ r > 0,
+                      ∀ (x : M),
+                        Nonempty (PLaplace.Continuation.ModelBall (PLaplace.Continuation.pair I u) x q t K χ H_1 l v r)
+def PLaplace.Continuation.slopes : {m : ℕ} → {p : ℝ} → (ℕ → PLaplace.Problem m p) → Prop :=
+fun {m} {p} D => ∀ s > 0, ∀ t > s, ∃ L, ∀ (n : ℕ), ∀ y ∈ Set.Icc s t, |deriv (D n).f y| ≤ L
+def PLaplace.Continuation.ExpandingCharts.{u_1} : {m : ℕ} →
+  {p : ℝ} →
+    {X : ℕ → Type u_1} →
+      ((j : ℕ) → ℕ → Set (X j)) → ((j : ℕ) → X j → ℝ × ℝ) → (ℕ → PLaplace.Problem m p) → (ℕ → ℝ) → ℝ → ℝ → Prop :=
+fun {m} {p} {X} B V D κ b c =>
+  ∀ t ∈ Set.Icc b c,
+    ∃ l > 0,
+      ∃ u > 0,
+        ∃ χ > 1,
+          ∃ H > 0,
+            ∃ r > 0,
+              ∀ (N : ℕ),
+                ∀ᶠ (j : ℕ) in Filter.atTop,
+                  ∀ (x : ↑(B j (N + 10))),
+                    ↑x ∈ B j N → Nonempty (PLaplace.Continuation.ModelBall (fun y => V j ↑y) x (D j) t (κ j) χ H l u r)
+structure PLaplace.Dirichlet.Drop.Superlevel.Patch.{u_1, u_2, u_3} {X : Type u_1} {E : Type u_2} {V : Type u_3}
+  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] [TopologicalSpace X] (A : PLaplace.Dirichlet.Drop.Space μ E V)
+  (S : Set V) (Z L : X → ℝ) (D : X → E) (σ : ℝ) : Type (max u_1 u_2)
+number of parameters: 16
+fields:
+  PLaplace.Dirichlet.Drop.Superlevel.Patch.cont : Continuous Z
+  PLaplace.Dirichlet.Drop.Superlevel.Patch.tests : Set ((X → ℝ) × (X → E))
+  PLaplace.Dirichlet.Drop.Superlevel.Patch.product : ∀ v ∈ S,
+      ∀ (q q' : ℝ → ℝ),
+        (∀ (s : ℝ), HasDerivAt q (q' s) s) →
+          Continuous q' →
+            (∃ k > σ, ∀ s ≤ k, q s = 0) →
+              (fun x => q (Z x) * A.val v x, fun x => q (Z x) • A.grad v x + (q' (Z x) * A.val v x) • D x) ∈ self.tests
+  PLaplace.Dirichlet.Drop.Superlevel.Patch.green : ∀ (ψ : X → ℝ) (dψ : X → E),
+      (ψ, dψ) ∈ self.tests →
+        MeasureTheory.Integrable (PLaplace.Dirichlet.Drop.integrand ψ dψ L D) μ ∧
+          ∫ (x : X), PLaplace.Dirichlet.Drop.integrand ψ dψ L D x ∂μ = 0
+  PLaplace.Dirichlet.Drop.Superlevel.Patch.trunc : ∀ (q q' : ℝ → ℝ),
+      (∀ (s : ℝ), HasDerivAt q (q' s) s) →
+        Continuous q' →
+          (∃ k > σ, ∀ s ≤ k, q s ≤ 0) →
+            let W := fun x => max (q (Z x)) 0;
+            let dW := fun x => (if 0 < q (Z x) then q' (Z x) else 0) • D x;
+            A.Local W dW ∧ MeasureTheory.Integrable (fun x => W x ^ 2 + ‖dW x‖ ^ 2) μ
+constructor:
+  PLaplace.Dirichlet.Drop.Superlevel.Patch.mk.{u_1, u_2, u_3} {X : Type u_1} {E : Type u_2} {V : Type u_3}
+    [MeasurableSpace X] {μ : MeasureTheory.Measure X} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [TopologicalSpace X] {A : PLaplace.Dirichlet.Drop.Space μ E V}
+    {S : Set V} {Z L : X → ℝ} {D : X → E} {σ : ℝ} (cont : Continuous Z) (tests : Set ((X → ℝ) × (X → E)))
+    (product :
+      ∀ v ∈ S,
+        ∀ (q q' : ℝ → ℝ),
+          (∀ (s : ℝ), HasDerivAt q (q' s) s) →
+            Continuous q' →
+              (∃ k > σ, ∀ s ≤ k, q s = 0) →
+                (fun x => q (Z x) * A.val v x, fun x => q (Z x) • A.grad v x + (q' (Z x) * A.val v x) • D x) ∈ tests)
+    (green :
+      ∀ (ψ : X → ℝ) (dψ : X → E),
+        (ψ, dψ) ∈ tests →
+          MeasureTheory.Integrable (PLaplace.Dirichlet.Drop.integrand ψ dψ L D) μ ∧
+            ∫ (x : X), PLaplace.Dirichlet.Drop.integrand ψ dψ L D x ∂μ = 0)
+    (trunc :
+      ∀ (q q' : ℝ → ℝ),
+        (∀ (s : ℝ), HasDerivAt q (q' s) s) →
+          Continuous q' →
+            (∃ k > σ, ∀ s ≤ k, q s ≤ 0) →
+              let W := fun x => max (q (Z x)) 0;
+              let dW := fun x => (if 0 < q (Z x) then q' (Z x) else 0) • D x;
+              A.Local W dW ∧ MeasureTheory.Integrable (fun x => W x ^ 2 + ‖dW x‖ ^ 2) μ) :
+    PLaplace.Dirichlet.Drop.Superlevel.Patch A S Z L D σ
+structure PLaplace.Dirichlet.Drop.Superlevel.Ball.{u_1, u_2, u_3} {X : Type u_1} {E : Type u_2} {V : Type u_3}
+  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace X] (A : PLaplace.Dirichlet.Drop.Space μ E V) (S : Set V)
+  (x : X) (χ C a b r : ℝ) : Type (max u_1 u_3)
+number of parameters: 18
+fields:
+  PLaplace.Dirichlet.Drop.Superlevel.Ball.G : V → X → ℝ
+  PLaplace.Dirichlet.Drop.Superlevel.Ball.vol : ∀ (U : Set X), IsOpen U → x ∈ U → 0 < μ.real U
+  PLaplace.Dirichlet.Drop.Superlevel.Ball.sob : A.BallSobolev self.G r χ C
+  PLaplace.Dirichlet.Drop.Superlevel.Ball.lip : A.LipschitzTests self.G x r
+  PLaplace.Dirichlet.Drop.Superlevel.Ball.lo : ∀ (v : V), ∀ᵐ (y : X) ∂μ, a * (r ^ 2 * self.G v y ^ 2) ≤ ‖A.grad v y‖ ^ 2
+  PLaplace.Dirichlet.Drop.Superlevel.Ball.hi : ∀ (v : V), ∀ᵐ (y : X) ∂μ, ‖A.grad v y‖ ^ 2 ≤ b * (r ^ 2 * self.G v y ^ 2)
+  PLaplace.Dirichlet.Drop.Superlevel.Ball.dense : A.DenseTests S
+constructor:
+  PLaplace.Dirichlet.Drop.Superlevel.Ball.mk.{u_1, u_2, u_3} {X : Type u_1} {E : Type u_2} {V : Type u_3}
+    [MeasurableSpace X] {μ : MeasureTheory.Measure X} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace X] {A : PLaplace.Dirichlet.Drop.Space μ E V} {S : Set V}
+    {x : X} {χ C a b r : ℝ} (G : V → X → ℝ) (vol : ∀ (U : Set X), IsOpen U → x ∈ U → 0 < μ.real U)
+    (sob : A.BallSobolev G r χ C) (lip : A.LipschitzTests G x r)
+    (lo : ∀ (v : V), ∀ᵐ (y : X) ∂μ, a * (r ^ 2 * G v y ^ 2) ≤ ‖A.grad v y‖ ^ 2)
+    (hi : ∀ (v : V), ∀ᵐ (y : X) ∂μ, ‖A.grad v y‖ ^ 2 ≤ b * (r ^ 2 * G v y ^ 2)) (dense : A.DenseTests S) :
+    PLaplace.Dirichlet.Drop.Superlevel.Ball A S x χ C a b r
+def PLaplace.Dirichlet.Drop.Superlevel.AtScale.{u_1} : {M : Type u_1} →
+  [MetricSpace M] → (ι : Type) → [Fintype ι] → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → (M → ℝ) → (M → ℝ) → (ℝ → ℝ) → M → Prop :=
+fun {M} [MetricSpace M] ι [Fintype ι] p χ C a b K F v f x =>
+  ∃ Y E V x_1 x_2,
+    ∃ (_ : BorelSpace Y),
+      ∃ μ,
+        ∃ (_ : MeasureTheory.IsProbabilityMeasure μ),
+          ∃ x_5 x_6 x_7 x_8,
+            ∃ (_ : CompleteSpace V),
+              ∃ A S y₀ π L g R d G H,
+                π y₀ = x ∧
+                  (∀ (y : Y), π y ∈ Metric.closedBall x (F x)⁻¹) ∧
+                    Nonempty (PLaplace.Dirichlet.Drop.Superlevel.Ball A S y₀ χ C a b (1 / 10)) ∧
+                      Nonempty
+                          (PLaplace.Dirichlet.Drop.Superlevel.Patch A S
+                            (fun y =>
+                              PLaplace.Dirichlet.Drop.Superlevel.correction p F v
+                                (PLaplace.Normal.LocalData.source p PLaplace.Normal.LocalData.expNeg f) x (π y))
+                            L G (1 / (3 * p))) ∧
+                        ∀ᵐ (y : Y) ∂μ,
+                          1 / (2 * p) <
+                              PLaplace.Dirichlet.Drop.Superlevel.correction p F v
+                                (PLaplace.Normal.LocalData.source p PLaplace.Normal.LocalData.expNeg f) x (π y) →
+                            0 ≤ g y ∧
+                              a * ((1 / 10) ^ 2 * g y ^ 2) ≤ ‖G y‖ ^ 2 ∧
+                                -↑(Fintype.card (Option ι)) * (K / F x) ^ 2 ≤ R y ∧
+                                  PLaplace.Dirichlet.Drop.Superlevel.Frame ι p (v x) (v (π y))
+                                    (PLaplace.Dirichlet.Drop.Superlevel.sqgrad F x (π y)) (L y) (g y) (R y) (d y)
+                                    (fun s => f s / F x ^ p) (H y)
+def PLaplace.Dirichlet.Drop.Superlevel.Frame : (ι : Type) →
+  [Fintype ι] → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → (ℝ → ℝ) → (Option ι → Option ι → ℝ) → Prop :=
+fun ι [Fintype ι] p v₀ v₁ w L g R d f H =>
+  ∃ q,
+    ∃ O ∈ nhds q.x,
+      (∀ᶠ (y : EuclideanSpace ℝ (Option ι)) in nhds q.x, ∀ (i j : Option ι), q.G i j y = q.G j i y) ∧
+        (∀ s ∈ Set.uIcc v₀ (q.V q.x), ContDiffAt ℝ 1 f (PLaplace.Normal.LocalData.expNeg s)) ∧
+          q.WeakOn MeasureTheory.volume p (PLaplace.Normal.LocalData.expNeg ∘ q.V) f O ∧
+            v₁ = q.V q.x ∧
+              w = q.W q.x ∧
+                L = (1 / 10) ^ 2 * q.divLinear p (q.corrected p v₀ f) ∧
+                  R = PLaplace.Normal.ric00 q.chart.B ∧
+                    H = q.chart.H ∧
+                      d = q.c * PLaplace.Normal.part (q.e none) (q.corrected p v₀ f) q.x ∧
+                        |PLaplace.Normal.part (q.e none) (q.corrected p v₀ f) q.x| ≤ g
+PLaplace.Continuation.moving_level {m : ℕ} {p b s : ℝ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f) (hb : b ∈ PLaplace.Phase.Slide.crossingHeights d)
+  {x z : ℕ → ℝ} (hx : Filter.Tendsto x Filter.atTop (nhds b)) (hs : s ∈ Set.Ico 0 b)
+  (hz : Filter.Tendsto z Filter.atTop (nhds s)) (hn : ∀ᶠ (j : ℕ) in Filter.atTop, 0 ≤ z j) :
+  Filter.Tendsto (fun j => PLaplace.Continuation.atLevel (D j) (x j) (z j)) Filter.atTop
+    (nhds (PLaplace.Continuation.atLevel d b s))
+'PLaplace.Continuation.moving_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.level_continuous {m : ℕ} {p : ℝ} {d : PLaplace.Problem m p} (hl : PLaplace.SourceLip d.f) :
+  ContinuousOn (fun z => PLaplace.Continuation.atLevel d z.1 z.2)
+    {z | z.1 ∈ PLaplace.Phase.Slide.crossingHeights d ∧ z.2 ∈ Set.Ico 0 z.1}
+'PLaplace.Continuation.level_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.uniform_level {m : ℕ} {p b a : ℝ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f) (hb : b ∈ PLaplace.Phase.Slide.crossingHeights d)
+  (ha : a < b) :
+  TendstoUniformlyOn (fun j => PLaplace.Continuation.atLevel (D j) b) (PLaplace.Continuation.atLevel d b) Filter.atTop
+    (Set.Icc 0 a)
+'PLaplace.Continuation.uniform_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.Bounds.compact_extract.{u_1} {X : ℕ → Type u_1} {B : (j : ℕ) → ℕ → Set (X j)}
+  {V : (j : ℕ) → X j → ℝ × ℝ} {a p C : ℝ} (h : PLaplace.Continuation.Bounds B V a p C) {r : ℕ}
+  {P : (j : ℕ) → X j → Prop} (hf : ∃ᶠ (j : ℕ) in Filter.atTop, ∃ x ∈ B j r, P j x) :
+  ∃ z ∈ PLaplace.Continuation.traces B V,
+    ∃ φ,
+      ∃ (_ : StrictMono φ),
+        ∃ x,
+          (∀ (i : ℕ), x i ∈ B (φ i) r ∧ P (φ i) (x i)) ∧ Filter.Tendsto (fun i => V (φ i) (x i)) Filter.atTop (nhds z)
+'PLaplace.Continuation.Bounds.compact_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.Bounds.compact.{u_1} {X : ℕ → Type u_1} {B : (j : ℕ) → ℕ → Set (X j)} {V : (j : ℕ) → X j → ℝ × ℝ}
+  {a p C : ℝ} (h : PLaplace.Continuation.Bounds B V a p C) : IsCompact (closure (PLaplace.Continuation.traces B V))
+'PLaplace.Continuation.Bounds.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.Bounds.Q_eq.{u_1} {X : ℕ → Type u_1} {B : (j : ℕ) → ℕ → Set (X j)} {V : (j : ℕ) → X j → ℝ × ℝ}
+  {a p C b : ℝ} {m : ℕ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  (h : PLaplace.Continuation.Bounds B V a p C) (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f)
+  (hb : a < b) (hc : b ∈ PLaplace.Phase.Slide.crossingHeights d) :
+  PLaplace.Continuation.Q B V D b = PLaplace.Continuation.envelope B V d b
+'PLaplace.Continuation.Bounds.Q_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.Bounds.continuous_envelope.{u_1} {X : ℕ → Type u_1} {B : (j : ℕ) → ℕ → Set (X j)}
+  {V : (j : ℕ) → X j → ℝ × ℝ} {a p C : ℝ} {m : ℕ} {d : PLaplace.Problem m p}
+  (h : PLaplace.Continuation.Bounds B V a p C) (hl : PLaplace.SourceLip d.f) {I : Set ℝ} (hI : IsCompact I)
+  (hi : ∀ t ∈ I, a < t ∧ t ∈ PLaplace.Phase.Slide.crossingHeights d) :
+  ContinuousOn (PLaplace.Continuation.envelope B V d) I
+'PLaplace.Continuation.Bounds.continuous_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.Bounds.first_contact.{u_1} {X : ℕ → Type u_1} {B : (j : ℕ) → ℕ → Set (X j)}
+  {V : (j : ℕ) → X j → ℝ × ℝ} {a p C b c : ℝ} {m : ℕ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  (h : PLaplace.Continuation.Bounds B V a p C) (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f)
+  (hb : a < b) (hbc : b ≤ c) (hi : Set.Icc b c ⊆ PLaplace.Phase.Slide.crossingHeights d)
+  (hs : ∀ s ∈ Set.Icc 0 a, C * a ^ (1 / p) < PLaplace.Continuation.atLevel d c s) :
+  PLaplace.Continuation.Q B V D b < 1 ∨
+    ∃ t ∈ Set.Icc b c,
+      ∀ ε > 0,
+        ∃ r,
+          ∃ᶠ (j : ℕ) in Filter.atTop,
+            (∃ x ∈ B j r, 1 - ε < PLaplace.Continuation.ratio (D j) t (V j x)) ∧
+              ∀ y ∈ B j (r + 10), PLaplace.Continuation.ratio (D j) t (V j y) < 1 + ε
+'PLaplace.Continuation.Bounds.first_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.Bounds.approximate_contact.{u_1} {X : ℕ → Type u_1} {B : (j : ℕ) → ℕ → Set (X j)}
+  {V : (j : ℕ) → X j → ℝ × ℝ} {a p C b : ℝ} {m : ℕ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  (h : PLaplace.Continuation.Bounds B V a p C) (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f)
+  (hb : a < b) (hc : b ∈ PLaplace.Phase.Slide.crossingHeights d) (he : PLaplace.Continuation.envelope B V d b = 1)
+  {ε : ℝ} (hε : 0 < ε) :
+  ∃ r,
+    ∃ᶠ (j : ℕ) in Filter.atTop,
+      (∃ x ∈ B j r, 1 - ε < PLaplace.Continuation.ratio (D j) b (V j x)) ∧
+        ∀ y ∈ B j (r + 10), PLaplace.Continuation.ratio (D j) b (V j y) < 1 + ε
+'PLaplace.Continuation.Bounds.approximate_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.finite_regular {m : ℕ} {p R : ℝ} {d : PLaplace.Problem m p} (h : PLaplace.Phase.Slide.hits d R)
+  (hk : 0 < d.k) (hf : ContDiffOn ℝ 1 d.f (Set.Ioi 0)) {t : ℝ} (ht : t ∈ Set.Ioo 0 R) :
+  ContDiffAt ℝ 3 d.U t ∧
+    deriv d.U t < 0 ∧
+      ∀ᶠ (x : ℝ) in nhds t,
+        HasDerivAt (fun r => PLaplace.Existence.weight d.k r ^ m * |deriv d.U r| ^ (p - 1))
+          (PLaplace.Existence.weight d.k x ^ m * d.f (d.U x)) x
+'PLaplace.Continuation.finite_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.inverse_regular {m : ℕ} {p s R : ℝ} {d : PLaplace.Problem m p} (h : PLaplace.Phase.Slide.hits d R)
+  (hs : s ∈ Set.Ioo 0 d.b) :
+  have t := Function.invFunOn d.U (Set.Icc 0 R) s;
+  t ∈ Set.Ioo 0 R ∧ d.U t = s ∧ HasDerivAt (Function.invFunOn d.U (Set.Icc 0 R)) (-d.speedAt R s)⁻¹ s
+'PLaplace.Continuation.inverse_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.gradient_finite.{u_1, u_2, u_3} {m : ℕ} {p R : ℝ} {d : PLaplace.Problem m p} {E : Type u_1}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [FiniteDimensional ℝ E]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] (h : PLaplace.Phase.Slide.hits d R) {u : M → ℝ} {x : M}
+  (hu : MDiffAt u x) (hs : u x ∈ Set.Ioo 0 d.b) :
+  MDiffAt (Function.invFunOn d.U (Set.Icc 0 R) ∘ u) x ∧
+    ‖TauCeti.Manifold.mgradient I (Function.invFunOn d.U (Set.Icc 0 R) ∘ u) x‖ =
+      ‖TauCeti.Manifold.mgradient I u x‖ / d.speedAt R (u x)
+'PLaplace.Continuation.gradient_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.band_coefficients {m : ℕ} {p a R : ℝ} {d : PLaplace.Problem m p}
+  (h : PLaplace.Phase.Slide.hits d R) (ha : a < d.b) (hk : 0 < d.k) (hf : ContDiffOn ℝ 1 d.f (Set.Ioi 0)) (C : ℝ) :
+  ∃ L ≥ d.k,
+    ∀ s ∈ PLaplace.Continuation.band d R a C,
+      PLaplace.Continuation.size p d.U d.f (Function.invFunOn d.U (Set.Icc 0 R) s) ≤ L
+'PLaplace.Continuation.band_coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.escape {m : ℕ} {p : ℝ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f) (h : ∀ t ≥ 0, 0 < d.U t) {ρ : ℕ → ℝ}
+  (hz : ∀ (i : ℕ), PLaplace.Phase.Slide.hits (D i) (ρ i)) : Filter.Tendsto ρ Filter.atTop Filter.atTop
+'PLaplace.Continuation.escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.to_entire {m : ℕ} {p s : ℝ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f) (h : ∀ t ≥ 0, 0 < d.U t) {ρ : ℕ → ℝ}
+  (hz : ∀ (i : ℕ), PLaplace.Phase.Slide.hits (D i) (ρ i)) (hs : s ∈ Set.Ioc 0 d.b)
+  (hi : ∀ (i : ℕ), s ∈ Set.Ioo 0 (D i).b) :
+  Filter.Tendsto (fun i => Function.invFunOn (D i).U (Set.Icc 0 (ρ i)) s) Filter.atTop
+      (nhds (PLaplace.Phase.radius d.U s)) ∧
+    Filter.Tendsto (fun i => (D i).speedAt (ρ i) s) Filter.atTop (nhds (d.Y (PLaplace.Phase.radius d.U s)))
+'PLaplace.Continuation.to_entire' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.translated_drop.{u_1, u_2, u_3} {m : ℕ} {p b : ℝ} {d : PLaplace.Problem m p} {E : Type u_1}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [I.Boundaryless]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsManifold I (↑⊤) M]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M] [CompleteSpace M]
+  {u : M → ℝ} {K : ℝ} (h : PLaplace.Phase.Slide.hits d b) (hK : 0 < K)
+  (hball : PLaplace.Segment.BallComparison m p K d.f u) (hu : Continuous u) (hrange : ∀ (x : M), u x ∈ Set.Ioo 0 d.b)
+  (hv : ∀ (x y : M), |Function.invFunOn d.U (Set.Icc 0 b) (u x) - Function.invFunOn d.U (Set.Icc 0 b) (u y)| ≤ dist x y)
+  (o : M) {r : ℝ} (hr : 0 < r) (hs : (Metric.sphere o r).Nonempty)
+  (ht : Function.invFunOn d.U (Set.Icc 0 b) (u o) + r < b) :
+  have τ := Function.invFunOn d.U (Set.Icc 0 b) (u o);
+  PLaplace.WeakRay.barrier m p K (fun y => d.f (d.U (τ + y))) r ≤ u o - d.U (τ + r)
+'PLaplace.Continuation.translated_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.shift_to_zero {m : ℕ} {p R : ℝ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  {ρ z : ℕ → ℝ} (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f) (h : PLaplace.Phase.Slide.hits d R)
+  (hz : ∀ (n : ℕ), PLaplace.Phase.Slide.hits (D n) (ρ n)) (hi : ∀ (n : ℕ), z n ∈ Set.Ioo 0 (D n).b)
+  (ht : Filter.Tendsto z Filter.atTop (nhds d.b)) :
+  Filter.Tendsto ρ Filter.atTop (nhds R) ∧
+    Filter.Tendsto (fun n => Function.invFunOn (D n).U (Set.Icc 0 (ρ n)) (z n)) Filter.atTop (nhds 0)
+'PLaplace.Continuation.shift_to_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.shifted_gap {m : ℕ} {p R : ℝ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p} {K : ℝ}
+  {ρ κ z : ℕ → ℝ} (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f)
+  (h : PLaplace.Phase.Slide.hits d R) (hz : ∀ (n : ℕ), PLaplace.Phase.Slide.hits (D n) (ρ n))
+  (hi : ∀ (n : ℕ), z n ∈ Set.Ioo 0 (D n).b) (ht : Filter.Tendsto z Filter.atTop (nhds d.b)) (hK : 0 ≤ K) (hk : K < d.k)
+  (hκ : ∀ (n : ℕ), 0 ≤ κ n) (hlim : Filter.Tendsto κ Filter.atTop (nhds K)) {r : ℝ} (hr : r ∈ Set.Ioo 0 R) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    have τ := Function.invFunOn (D n).U (Set.Icc 0 (ρ n)) (z n);
+    τ + r < ρ n ∧ z n - (D n).U (τ + r) < PLaplace.WeakRay.barrier m p (κ n) (fun y => (D n).f ((D n).U (τ + y))) r
+'PLaplace.Continuation.shifted_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.strict_at_centers.{u_1} {X : Type u_1} {m : ℕ} {p a C K : ℝ} {d : PLaplace.Problem m p}
+  {V : X → ℝ × ℝ} {t χ H l u r : ℝ} (hK : 0 ≤ K) (hk : K < d.k) (hf : ContDiffOn ℝ 1 d.f (Set.Ioi 0)) (hat : a < t)
+  (ht : t ∈ PLaplace.Phase.Slide.crossingHeights d)
+  (hv : ∀ (x : X), (V x).1 ∈ Set.Ioc 0 a ∧ (V x).2 ∈ Set.Icc 0 (C * (V x).1 ^ (1 / p))) (hl : 0 < l) (hu : 0 < u)
+  (hχ : 1 < χ) (hH : 0 < H) (hr : 0 < r)
+  (hballs : ∀ (x : X), Nonempty (PLaplace.Continuation.ModelBall V x d t K χ H l u r)) :
+  ∃ ε > 0,
+    (∀ (y : X), PLaplace.Continuation.ratio d t (V y) ≤ 1 + ε) →
+      ∀ (x : X), PLaplace.Continuation.ratio d t (V x) < 1 - ε
+'PLaplace.Continuation.strict_at_centers' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.strict_fixed.{u_1} {X : Type u_1} {m : ℕ} {p a C b c K : ℝ} {d : PLaplace.Problem m p}
+  [Nonempty X] {V : X → ℝ × ℝ} (hK : 0 ≤ K) (hk : K < d.k) (hf : ContDiffOn ℝ 1 d.f (Set.Ioi 0))
+  (hlip : PLaplace.SourceLip d.f) (ha : 0 < a) (hC : 0 ≤ C)
+  (hv : ∀ (x : X), (V x).1 ∈ Set.Ioc 0 a ∧ (V x).2 ∈ Set.Icc 0 (C * (V x).1 ^ (1 / p))) (hb : a < b) (hbc : b ≤ c)
+  (hi : Set.Icc b c ⊆ PLaplace.Phase.Slide.crossingHeights d)
+  (hs : ∀ s ∈ Set.Icc 0 a, C * a ^ (1 / p) < PLaplace.Continuation.atLevel d c s)
+  (hballs :
+    ∀ t ∈ Set.Icc b c,
+      ∃ l > 0,
+        ∃ u > 0, ∃ χ > 1, ∃ H > 0, ∃ r > 0, ∀ (x : X), Nonempty (PLaplace.Continuation.ModelBall V x d t K χ H l u r)) :
+  ∃ δ > 0, ∀ (x : X), PLaplace.Continuation.ratio d b (V x) ≤ 1 - δ
+'PLaplace.Continuation.strict_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.strict_branch.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [I.Boundaryless] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsManifold I (↑⊤) M] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M]
+  [CompleteSpace M] {u : M → ℝ} {m : ℕ} {p a b C K : ℝ} {d : PLaplace.Problem m p} [Nonempty M] (hu : MDiff u)
+  (hK : 0 ≤ K) (hk : K < d.k) (hf : ContDiffOn ℝ 1 d.f (Set.Ioi 0)) (hlip : PLaplace.SourceLip d.f) (ha : 0 < a)
+  (hC : 0 ≤ C) (hv : ∀ (x : M), u x ∈ Set.Ioc 0 a ∧ ‖TauCeti.Manifold.mgradient I u x‖ ≤ C * u x ^ (1 / p))
+  (hchart : PLaplace.Continuation.Charts I u m p K a d.f)
+  (hmax : IsGreatest (PLaplace.Existence.admissible m p d.f d.k) (sSup (PLaplace.Existence.admissible m p d.f d.k)))
+  (hfast : PLaplace.Phase.Slide.Fast m p d.k d.f) (hb : a < b)
+  (hbig : sSup (PLaplace.Existence.admissible m p d.f d.k) < b) :
+  have q := PLaplace.Phase.Slide.changeHeight d b;
+  have v := Function.invFunOn q.U (Set.Icc 0 (PLaplace.Phase.Slide.firstZero d b)) ∘ u;
+  PLaplace.Phase.Slide.hits q (PLaplace.Phase.Slide.firstZero d b) ∧
+    (∀ (x : M), ‖TauCeti.Manifold.mgradient I u x‖ ≤ q.speedAt (PLaplace.Phase.Slide.firstZero d b) (u x)) ∧
+      ∀ (x y : M), |v x - v y| ≤ dist x y
+'PLaplace.Continuation.strict_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.height_strict.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [I.Boundaryless] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsManifold I (↑⊤) M] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M]
+  [CompleteSpace M] {u : M → ℝ} {m : ℕ} {p C K : ℝ} {d : PLaplace.Problem m p} [Nonempty M] (hu : MDiff u) (hK : 0 < K)
+  (hk : K < d.k) (hf : ContDiffOn ℝ 1 d.f (Set.Ioi 0)) (hlip : PLaplace.SourceLip d.f) (hC : 0 ≤ C)
+  (hv : ∀ (x : M), u x ∈ Set.Ioc 0 d.b ∧ ‖TauCeti.Manifold.mgradient I u x‖ ≤ C * u x ^ (1 / p))
+  (hsup : sSup (Set.range u) = d.b) (hchart : PLaplace.Continuation.Charts I u m p K d.b d.f)
+  (hmax : IsGreatest (PLaplace.Existence.admissible m p d.f d.k) (sSup (PLaplace.Existence.admissible m p d.f d.k)))
+  (hfast : PLaplace.Phase.Slide.Fast m p d.k d.f) (hball : PLaplace.Segment.BallComparison m p K d.f u)
+  (hsph : ∀ (x : M), ∀ r > 0, (Metric.sphere x r).Nonempty) : d.b ≤ sSup (PLaplace.Existence.admissible m p d.f d.k)
+'PLaplace.Continuation.height_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.sharp_from_charts.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [I.Boundaryless] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsManifold I (↑⊤) M] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M]
+  [CompleteSpace M] {u : M → ℝ} {m : ℕ} {p C K : ℝ} [Nonempty M] {f : ℝ → ℝ} {l : ℝ} (hm : 0 < m) (hp : 1 < p)
+  (hK : 0 < K) (hc : ContinuousOn f (Set.Ici 0)) (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s)
+  (hfm : MonotoneOn f (Set.Ici 0)) (hlim : Filter.Tendsto (PLaplace.Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds l))
+  (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε)
+  (ht : Filter.Tendsto (PLaplace.Scale.H f p) Filter.atTop Filter.atTop)
+  (hg :
+    (∃ σ L,
+        0 ≤ σ ∧
+          (∀ s > σ, s * deriv f s ≤ L * f s) ∧
+            (p < ↑m + 1 → PLaplace.Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)) ∨
+      (p = ↑m + 1 ∧ ∃ α > 0, Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) ∨ ↑m + 1 < p)
+  (hu : MDiff u) (hu0 : ∀ (x : M), 0 < u x) (hbd : BddAbove (Set.range u)) (hC : 0 ≤ C)
+  (hgrad : ∀ (x : M), ‖TauCeti.Manifold.mgradient I u x‖ ≤ C * u x ^ (1 / p))
+  (hchart : PLaplace.Continuation.Charts I u m p K (sSup (Set.range u)) f)
+  (hball : PLaplace.Segment.BallComparison m p K f u) (hsph : ∀ (x : M), ∀ r > 0, (Metric.sphere x r).Nonempty) :
+  have B := sSup (PLaplace.Existence.admissible m p f K);
+  IsGreatest (PLaplace.Existence.admissible m p f K) B ∧
+    ∃ q,
+      q.f = f ∧
+        q.k = K ∧
+          q.b = B ∧
+            (∀ r ≥ 0, 0 < q.U r) ∧
+              (∀ (x : M), u x ≤ B ∧ ‖TauCeti.Manifold.mgradient I u x‖ ≤ q.Y (PLaplace.Phase.radius q.U (u x))) ∧
+                ∀ (x y : M), |PLaplace.Phase.radius q.U (u x) - PLaplace.Phase.radius q.U (u y)| ≤ dist x y
+'PLaplace.Continuation.sharp_from_charts' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.source_deriv {U f : ℝ → ℝ} {t : ℝ} (p : ℝ) (hu : ContDiffAt ℝ 3 U t) (ha : deriv U t < 0)
+  (hf : ContDiffAt ℝ 1 f (U t)) :
+  deriv (PLaplace.Normal.LocalData.source p U f) t =
+    deriv f (U t) * deriv U t / |deriv U t| ^ (p - 1) -
+      PLaplace.Normal.LocalData.source p U f t *
+        (PLaplace.Normal.LocalData.source p U f t - PLaplace.Normal.LocalData.rate p U f t)
+'PLaplace.Continuation.source_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.size_estimate {m : ℕ} {p R s : ℝ} {d : PLaplace.Problem m p} (h : PLaplace.Phase.Slide.hits d R)
+  (hk : 0 < d.k) (hf : ContDiffOn ℝ 1 d.f (Set.Ioi 0)) (hs : s ∈ Set.Ioo 0 d.b) {L : ℝ} (hL : |deriv d.f s| ≤ L) :
+  have t := Function.invFunOn d.U (Set.Icc 0 R) s;
+  have y := d.speedAt R s;
+  have A := ↑m * (PLaplace.Flux.C d.k t / PLaplace.Existence.weight d.k t);
+  have B := d.f s / y ^ (p - 1);
+  PLaplace.Continuation.size p d.U d.f t ≤
+    |A| + |↑m * d.k ^ 2 - A ^ 2 / ↑m| + |B| + (L * y / y ^ (p - 1) + |B * (B - A)|)
+'PLaplace.Continuation.size_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.moving_size {m : ℕ} {p a C R s : ℝ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  {ρ z : ℕ → ℝ} (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f) (h : PLaplace.Phase.Slide.hits d R)
+  (hz : ∀ (n : ℕ), PLaplace.Phase.Slide.hits (D n) (ρ n)) (hk : ∀ (n : ℕ), 0 < (D n).k)
+  (hf : ∀ (n : ℕ), ContDiffOn ℝ 1 (D n).f (Set.Ioi 0)) (hslope : PLaplace.Continuation.slopes D) (ha : a < d.b)
+  (ha' : ∀ (n : ℕ), a < (D n).b) (hi : ∀ (n : ℕ), z n ∈ PLaplace.Continuation.band (D n) (ρ n) a C)
+  (hs : s ∈ Set.Icc 0 a) (ht : Filter.Tendsto z Filter.atTop (nhds s)) :
+  ∃ M,
+    ∀ᶠ (n : ℕ) in Filter.atTop,
+      PLaplace.Continuation.size p (D n).U (D n).f (Function.invFunOn (D n).U (Set.Icc 0 (ρ n)) (z n)) ≤ M
+'PLaplace.Continuation.moving_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.uniform_size {m : ℕ} {p a R : ℝ} {d : PLaplace.Problem m p} {D : ℕ → PLaplace.Problem m p}
+  (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f) (h : PLaplace.Phase.Slide.hits d R)
+  (hk : ∀ (n : ℕ), 0 < (D n).k) (hf : ∀ (n : ℕ), ContDiffOn ℝ 1 (D n).f (Set.Ioi 0))
+  (hslope : PLaplace.Continuation.slopes D) (ha : a < d.b) (C : ℝ) :
+  ∃ M,
+    ∀ᶠ (n : ℕ) in Filter.atTop,
+      PLaplace.Phase.Slide.hits (D n) (PLaplace.Phase.Slide.endTime (D n)) ∧
+        a < (D n).b ∧
+          ∀ y ∈ PLaplace.Continuation.band (D n) (PLaplace.Phase.Slide.endTime (D n)) a C,
+            PLaplace.Continuation.size p (D n).U (D n).f
+                (Function.invFunOn (D n).U (Set.Icc 0 (PLaplace.Phase.Slide.endTime (D n))) y) ≤
+              M
+'PLaplace.Continuation.uniform_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.uniform_drop.{u_1} {m : ℕ} {p χ H l u r M gap : ℝ} (hm : 0 < m) (hp : 1 < p) (hM0 : 0 ≤ M)
+  (hgap : 0 < gap) (hl : 0 < l) (hu : 0 < u) (hχ : 1 < χ) (hH : 0 < H) (hr : 0 < r) :
+  ∃ ε > 0,
+    ∀ {X : Type u_1} {V : X → ℝ × ℝ} {d : PLaplace.Problem m p} {t K a C : ℝ},
+      0 ≤ K →
+        K < d.k →
+          d.k ≤ M →
+            gap ≤ ↑m * (d.k ^ 2 - K ^ 2) →
+              ContDiffOn ℝ 1 d.f (Set.Ioi 0) →
+                PLaplace.Phase.Slide.hits (PLaplace.Phase.Slide.changeHeight d t) (PLaplace.Phase.Slide.firstZero d t) →
+                  a < (PLaplace.Phase.Slide.changeHeight d t).b →
+                    (∀
+                        s ∈
+                          PLaplace.Continuation.band (PLaplace.Phase.Slide.changeHeight d t)
+                            (PLaplace.Phase.Slide.firstZero d t) a C,
+                        PLaplace.Continuation.size p (PLaplace.Phase.Slide.changeHeight d t).U d.f
+                            (Function.invFunOn (PLaplace.Phase.Slide.changeHeight d t).U
+                              (Set.Icc 0 (PLaplace.Phase.Slide.firstZero d t)) s) ≤
+                          M) →
+                      (∀ (x : X), (V x).1 ∈ Set.Ioc 0 a ∧ (V x).2 ∈ Set.Icc 0 (C * (V x).1 ^ (1 / p))) →
+                        (∀ (y : X), PLaplace.Continuation.ratio d t (V y) ≤ 1 + ε) →
+                          ∀ (x : X),
+                            Nonempty (PLaplace.Continuation.ModelBall V x d t K χ H l u r) →
+                              PLaplace.Continuation.ratio d t (V x) < 1 - ε
+'PLaplace.Continuation.uniform_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.expanding_comparison.{u_1} {m : ℕ} {p a b c C K : ℝ} {d : PLaplace.Problem m p}
+  {D : ℕ → PLaplace.Problem m p} {X : ℕ → Type u_1} {B : (j : ℕ) → ℕ → Set (X j)} {V : (j : ℕ) → X j → ℝ × ℝ}
+  {κ : ℕ → ℝ} (h : PLaplace.Continuation.Bounds B V a p C) (hsub : ∀ (j N : ℕ), B j N ⊆ B j (N + 10))
+  (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f)
+  (hf : ∀ (n : ℕ), ContDiffOn ℝ 1 (D n).f (Set.Ioi 0)) (hslope : PLaplace.Continuation.slopes D) (hK : 0 ≤ K)
+  (hk : K < d.k) (he : ∀ (n : ℕ), (D n).k = d.k) (hκ : ∀ (n : ℕ), 0 ≤ κ n)
+  (htop : Filter.Tendsto κ Filter.atTop (nhds K)) (hb : a < b) (hbc : b ≤ c)
+  (hi : Set.Icc b c ⊆ PLaplace.Phase.Slide.crossingHeights d)
+  (hs : ∀ s ∈ Set.Icc 0 a, C * a ^ (1 / p) < PLaplace.Continuation.atLevel d c s)
+  (hj : PLaplace.Continuation.ExpandingCharts B V D κ b c) : PLaplace.Continuation.Q B V D b < 1
+'PLaplace.Continuation.expanding_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.diagonal_gap.{u_1} {m : ℕ} {p c C K R : ℝ} {d : PLaplace.Problem m p}
+  {D : ℕ → PLaplace.Problem m p} {X : ℕ → Type u_1} {B : (j : ℕ) → ℕ → Set (X j)} {V : (j : ℕ) → X j → ℝ × ℝ}
+  {κ : ℕ → ℝ} (h : PLaplace.Continuation.Bounds B V d.b p C) (hsub : ∀ (j N : ℕ), B j N ⊆ B j (N + 10))
+  (hd : PLaplace.Problem.Converges D d) (hl : PLaplace.SourceLip d.f)
+  (hf : ∀ (n : ℕ), ContDiffOn ℝ 1 (D n).f (Set.Ioi 0)) (hslope : PLaplace.Continuation.slopes D) (hK : 0 ≤ K)
+  (hk : K < d.k) (he : ∀ (n : ℕ), (D n).k = d.k) (hκ : ∀ (n : ℕ), 0 ≤ κ n)
+  (htop : Filter.Tendsto κ Filter.atTop (nhds K)) (hbc : d.b < c)
+  (hi : Set.Ioc d.b c ⊆ PLaplace.Phase.Slide.crossingHeights d)
+  (hs : ∀ s ∈ Set.Icc 0 d.b, C * d.b ^ (1 / p) < PLaplace.Continuation.atLevel d c s)
+  (hj : ∀ b ∈ Set.Ioc d.b c, PLaplace.Continuation.ExpandingCharts B V D κ b c) {o : (j : ℕ) → X j}
+  (hz : Filter.Tendsto (fun j => (V j (o j)).1) Filter.atTop (nhds d.b)) (hR : PLaplace.Phase.Slide.hits d R) {r : ℝ}
+  (hr : r ∈ Set.Ioo 0 R) (N J : ℕ) (ho : ∀ j ≥ J, o j ∈ B j N) :
+  ∃ j ≥ J,
+    ∃ t ∈ Set.Ioc d.b c,
+      have q := PLaplace.Phase.Slide.changeHeight (D j) t;
+      have ρ := PLaplace.Phase.Slide.firstZero (D j) t;
+      have τ := Function.invFunOn q.U (Set.Icc 0 ρ) (V j (o j)).1;
+      PLaplace.Phase.Slide.hits q ρ ∧
+        (∀ x ∈ B j N, (V j x).1 ∈ Set.Ioo 0 q.b ∧ PLaplace.Continuation.ratio (D j) t (V j x) < 1) ∧
+          τ + r < ρ ∧ (V j (o j)).1 - q.U (τ + r) < PLaplace.WeakRay.barrier m p (κ j) (fun s => q.f (q.U (τ + s))) r
+'PLaplace.Continuation.diagonal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.perturb_window {m : ℕ} {p a b c : ℝ} {d : PLaplace.Problem m p} (hl : PLaplace.SourceLip d.f)
+  (ha : 0 < a) (hac : a < c) (hi : Set.Icc a c ⊆ PLaplace.Phase.Slide.crossingHeights d)
+  (hs : ∀ s ∈ Set.Icc 0 a, b < PLaplace.Continuation.atLevel d c s) :
+  ∃ k,
+    ∃ (hk : d.k < k),
+      Set.Icc a c ⊆ PLaplace.Phase.Slide.crossingHeights (PLaplace.Continuation.recurve d k ⋯) ∧
+        ∀ s ∈ Set.Icc 0 a, b < PLaplace.Continuation.atLevel (PLaplace.Continuation.recurve d k ⋯) c s
+'PLaplace.Continuation.perturb_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Continuation.subcritical_window {m : ℕ} {p a L : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p)
+  (hf : ContinuousOn f (Set.Ici 0)) (hpos : ∀ s > 0, 0 < f s) (hmon : MonotoneOn f (Set.Ici 0))
+  (hl : PLaplace.SourceLip f) (hg : ∀ x > 0, ∀ y ≥ x, f y / f x ≤ (y / x) ^ L)
+  (hsub : p < ↑m + 1 → PLaplace.Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) 0) (ha : 0 < a) (M : ℝ) :
+  ∃ d,
+    d.b = a ∧
+      d.f = f ∧
+        0 < d.k ∧
+          ∃ c > a,
+            Set.Icc a c ⊆ PLaplace.Phase.Slide.crossingHeights d ∧
+              ∀ s ∈ Set.Icc 0 a, M < PLaplace.Continuation.atLevel d c s
+'PLaplace.Continuation.subcritical_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.limit_growth {L : ℝ} {b σ : ℕ → ℝ} {f : ℕ → ℝ → ℝ} {g : ℝ → ℝ}
+  (h : ∀ (j : ℕ), PLaplace.Existence.TailControl (f j) (σ j) L) (hb : ∀ (j : ℕ), 0 < b j)
+  (hσ : Filter.Tendsto (fun j => σ j / b j) Filter.atTop (nhds 0)) (hg : ∀ x > 0, 0 < g x)
+  (ht : ∀ s > 0, Filter.Tendsto (fun n => PLaplace.Existence.normalized (f n) (b n) s) Filter.atTop (nhds (g s)))
+  (x : ℝ) : x > 0 → ∀ y ≥ x, g y / g x ≤ (y / x) ^ L
+'PLaplace.Selection.limit_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.limit_subcritical {p L β A q : ℝ} {b σ : ℕ → ℝ} {f : ℕ → ℝ → ℝ} {g : ℝ → ℝ}
+  (h : ∀ (j : ℕ), PLaplace.Existence.TailControl (f j) (σ j) L) (hb : ∀ (j : ℕ), 0 < b j)
+  (hσ : Filter.Tendsto (fun j => σ j / b j) Filter.atTop (nhds 0)) (hg : ∀ x > 0, 0 < g x)
+  (ht : ∀ s > 0, Filter.Tendsto (fun n => PLaplace.Existence.normalized (f n) (b n) s) Filter.atTop (nhds (g s)))
+  (hβ : 0 < β) (hβ' : β < q - p) (hA : 1 ≤ A) (hpo : ∀ (j : ℕ), ∀ s > σ j, s * f j s ≤ q * ∫ (x : ℝ) in 0..s, f j x)
+  (hr :
+    ∀ (j : ℕ) (s t : ℝ), σ j < s → s ≤ t → PLaplace.Scale.H (f j) p t / PLaplace.Scale.H (f j) p s ≤ A * (t / s) ^ β) :
+  PLaplace.Existence.Subcritical g p q 0
+'PLaplace.Selection.limit_subcritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.normalize_c1 {b : ℕ → ℝ} {f : ℕ → ℝ → ℝ} (hb : ∀ (j : ℕ), 0 < b j)
+  (hf : ∀ (j : ℕ), ContDiffOn ℝ 1 (f j) (Set.Ioi 0)) (j : ℕ) :
+  ContDiffOn ℝ 1 (PLaplace.Existence.normalized (f j) (b j)) (Set.Ioi 0)
+'PLaplace.Selection.normalize_c1' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Selection.bound_derivatives {L : ℝ} {b σ : ℕ → ℝ} {f : ℕ → ℝ → ℝ}
+  (h : ∀ (j : ℕ), PLaplace.Existence.TailControl (f j) (σ j) L) (hb : ∀ (j : ℕ), 0 < b j)
+  (hσ : Filter.Tendsto (fun j => σ j / b j) Filter.atTop (nhds 0)) (hf : ∀ (j : ℕ), ContDiffOn ℝ 1 (f j) (Set.Ioi 0))
+  (s : ℝ) :
+  s > 0 → ∀ t > s, ∃ C, ∀ (n : ℕ), ∀ y ∈ Set.Icc s t, |deriv (PLaplace.Existence.normalized (f n) (b n)) y| ≤ C
+'PLaplace.Selection.bound_derivatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.absorb {c a r : ℝ} (ha : 0 < a) (hc : 0 < c) (hr : 0 < r) (C : ℝ) :
+  ∃ α > 0, ∀ (g L e : ℝ), r ^ 2 * (c - C * g) ≤ L → a * (r ^ 2 * g ^ 2) ≤ e → 1 ≤ α * (L + α * e)
+'PLaplace.Dirichlet.Drop.Superlevel.absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.localized.{u_1, u_2, u_3} {X : Type u_1} {E : Type u_2} {V : Type u_3}
+  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] {Z L : X → ℝ} {D : X → E} {S : Set V}
+  {A : PLaplace.Dirichlet.Drop.Space μ E V} {α τ σ : ℝ} [TopologicalSpace X]
+  (P : PLaplace.Dirichlet.Drop.Superlevel.Patch A S Z L D σ) (hα : 0 < α) (hτ : σ < τ) :
+  A.Local (PLaplace.Dirichlet.Drop.Superlevel.W α τ Z) (PLaplace.Dirichlet.Drop.Superlevel.dW α τ Z D) ∧
+    MeasureTheory.Integrable
+      (fun x =>
+        PLaplace.Dirichlet.Drop.Superlevel.W α τ Z x ^ 2 + ‖PLaplace.Dirichlet.Drop.Superlevel.dW α τ Z D x‖ ^ 2)
+      μ
+'PLaplace.Dirichlet.Drop.Superlevel.localized' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.weak_exp.{u_1, u_2, u_3} {X : Type u_1} {E : Type u_2} {V : Type u_3}
+  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] {Z L : X → ℝ} {D : X → E} {S : Set V}
+  {A : PLaplace.Dirichlet.Drop.Space μ E V} {α τ σ : ℝ} [TopologicalSpace X] [BorelSpace X]
+  (P : PLaplace.Dirichlet.Drop.Superlevel.Patch A S Z L D σ) (hα : 0 < α) (hτ : σ < τ)
+  (hL : ∀ᵐ (x : X) ∂μ, τ < Z x → 1 ≤ α * (L x + α * ‖D x‖ ^ 2)) (v : V) (hv : v ∈ S) (hn : 0 ≤ᵐ[μ] A.val v) :
+  ∫ (x : X),
+      PLaplace.Dirichlet.Drop.integrand (A.val v) (A.grad v) (PLaplace.Dirichlet.Drop.Superlevel.W α τ Z)
+        (PLaplace.Dirichlet.Drop.Superlevel.dW α τ Z D) x ∂μ ≤
+    0
+'PLaplace.Dirichlet.Drop.Superlevel.weak_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.uniform.{u_4, u_5, u_6} {τ c C a b r χ m : ℝ} (ha : 0 < a) (hb : 0 < b) (hχ : 1 < χ)
+  (hC : 0 < C) (hr : 0 < r) (hc : 0 < c) (B : ℝ) (ht : τ < m) :
+  ∃ ε > 0,
+    ∀ {X : Type u_4} {E : Type u_5} {V : Type u_6} [inst : MeasurableSpace X] [inst_1 : MetricSpace X] [BorelSpace X]
+      {μ : MeasureTheory.Measure X} [MeasureTheory.IsProbabilityMeasure μ] [inst_4 : NormedAddCommGroup E]
+      [inst_5 : InnerProductSpace ℝ E] [inst_6 : NormedAddCommGroup V] [inst_7 : InnerProductSpace ℝ V]
+      [CompleteSpace V] {A : PLaplace.Dirichlet.Drop.Space μ E V} {S : Set V} {x : X}
+      (a_1 : PLaplace.Dirichlet.Drop.Superlevel.Ball A S x χ C a b r) {Z L : X → ℝ} {D : X → E} {σ : ℝ}
+      (a_2 : PLaplace.Dirichlet.Drop.Superlevel.Patch A S Z L D σ),
+      σ < τ →
+        ∀ (g : X → ℝ),
+          (∀ᵐ (y : X) ∂μ, τ < Z y → r ^ 2 * (c - B * g y) ≤ L y ∧ a * (r ^ 2 * g y ^ 2) ≤ ‖D y‖ ^ 2) →
+            (∀ (y : X), Z y ≤ m + ε) → Z x < m - ε
+'PLaplace.Dirichlet.Drop.Superlevel.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.contact.{u_4, u_5, u_6} {c C a b r χ B : ℝ} (ha : 0 < a) (hb : 0 < b) (hχ : 1 < χ)
+  (hC : 0 < C) (hr : 0 < r) (hc : 0 < c) (p : ℝ) (hB : 0 ≤ B) :
+  ∃ ε > 0,
+    ∀ {X : Type u_4} {E : Type u_5} {V : Type u_6} [inst : MeasurableSpace X] [inst_1 : MetricSpace X] [BorelSpace X]
+      {μ : MeasureTheory.Measure X} [MeasureTheory.IsProbabilityMeasure μ] [inst_4 : NormedAddCommGroup E]
+      [inst_5 : InnerProductSpace ℝ E] [inst_6 : NormedAddCommGroup V] [inst_7 : InnerProductSpace ℝ V]
+      [CompleteSpace V] {A : PLaplace.Dirichlet.Drop.Space μ E V} {S : Set V} {x : X}
+      (a_1 : PLaplace.Dirichlet.Drop.Superlevel.Ball A S x χ C a b r) {Z L : X → ℝ} {D : X → E}
+      (a_2 : PLaplace.Dirichlet.Drop.Superlevel.Patch A S Z L D (1 / 2)) (g : X → ℝ),
+      (∀ᵐ (y : X) ∂μ,
+          Z y ∈ Set.Icc (1 / 2) (3 / 2) →
+            0 ≤ g y ∧
+              a * (r ^ 2 * g y ^ 2) ≤ ‖D y‖ ^ 2 ∧
+                r ^ 2 * (c - B * (|Z y - 1| + g y)) ≤ 1 / 2 * Z y ^ (1 - p / 2) * L y) →
+        (∀ (y : X), Z y ≤ 1 + ε) → Z x < 1 - ε
+'PLaplace.Dirichlet.Drop.Superlevel.contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.traceZ.{u_4} {ι : Type u_4} [Fintype ι] {p w h : ℝ} (hp : 1 < p) (hw : 0 < w)
+  (H : Option ι → Option ι → ℝ)
+  (htr : w ^ (p / 2 - 1) * PLaplace.Dirichlet.Drop.Superlevel.weightedTrace p H = (p - 1) * w ^ (p / 2) + h) :
+  ((p - 1) * w ^ (p / 2) + h) ^ 2 / ↑(Fintype.card (Option ι)) ≤ w ^ (p - 2) * PLaplace.Normal.weightedEnergy p H
+'PLaplace.Dirichlet.Drop.Superlevel.traceZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.log_exclusion.{u_5, u_6, u_7, u_8} {C a b r χ : ℝ} (ι : Type u_5) [Fintype ι] {p : ℝ}
+  (ha : 0 < a) (hb : 0 < b) (hχ : 1 < χ) (hC : 0 < C) (hr : 0 < r) (hp : 1 < p) :
+  have n := ↑(Fintype.card (Option ι));
+  ∃ δ > 0,
+    ∀ {X : Type u_6} {E : Type u_7} {V : Type u_8} [inst : MeasurableSpace X] [inst_1 : MetricSpace X] [BorelSpace X]
+      {μ : MeasureTheory.Measure X} [MeasureTheory.IsProbabilityMeasure μ] [inst_4 : NormedAddCommGroup E]
+      [inst_5 : InnerProductSpace ℝ E] [inst_6 : NormedAddCommGroup V] [inst_7 : InnerProductSpace ℝ V]
+      [CompleteSpace V] {A : PLaplace.Dirichlet.Drop.Space μ E V} {S : Set V} {x : X}
+      (a_1 : PLaplace.Dirichlet.Drop.Superlevel.Ball A S x χ C a b r) {Z L : X → ℝ} {D : X → E}
+      (a_2 : PLaplace.Dirichlet.Drop.Superlevel.Patch A S Z L D (1 / (3 * p))) (w h g R d : X → ℝ)
+      (H : X → Option ι → Option ι → ℝ) (K : ℝ),
+      K ^ 2 ≤ δ →
+        (∀ (y : X), w y ^ (p / 2) ≤ 1 + δ) →
+          (∀ (y : X), |Z y - w y ^ (p / 2) / p| ≤ δ) →
+            (∀ᵐ (y : X) ∂μ,
+                1 / (2 * p) < Z y →
+                  0 < w y ∧
+                    |h y| ≤ δ ∧
+                      0 ≤ g y ∧
+                        |d y| ≤ w y ^ (1 / 2) * g y ∧
+                          -n * K ^ 2 ≤ R y ∧
+                            a * (r ^ 2 * g y ^ 2) ≤ ‖D y‖ ^ 2 ∧
+                              w y ^ (p / 2 - 1) * PLaplace.Dirichlet.Drop.Superlevel.weightedTrace p (H y) =
+                                  (p - 1) * w y ^ (p / 2) + h y ∧
+                                L y =
+                                  r ^ 2 *
+                                    (w y ^ (p - 2) * (PLaplace.Normal.weightedEnergy p (H y) + w y * R y) +
+                                          p * (p - 1) * w y ^ (p / 2 - 1) * d y +
+                                        h y * w y ^ (p / 2) -
+                                      h y ^ 2)) →
+              Z x < 1 / p
+'PLaplace.Dirichlet.Drop.Superlevel.log_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.select_gradient.{u_1} {K D R t : ℝ} {M : Type u_1} [MetricSpace M] {F : M → ℝ}
+  {o y : M} [ProperSpace M] (hR : 0 < R) (hK : 0 ≤ K) (hD : 0 ≤ D) (ht : t ∈ Set.Ioo 0 (1 / 2))
+  (hy : y ∈ Metric.ball o R) (hF : ContinuousOn F (Metric.ball o (2 * R))) (hbad : 8 / t * (R⁻¹ + K + D) < F y) :
+  ∃ x,
+    0 < F x ∧
+      K / F x ≤ t ∧
+        D / F x ≤ t ∧
+          Metric.closedBall x (F x)⁻¹ ⊆ Metric.ball o (2 * R) ∧ ∀ z ∈ Metric.closedBall x (F x)⁻¹, F z / F x ≤ (1 - t)⁻¹
+'PLaplace.Dirichlet.Drop.Superlevel.select_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.Frame.identities {p : ℝ} {ι : Type} [Fintype ι] {v₀ v₁ w L g R d : ℝ}
+  {H : Option ι → Option ι → ℝ} {f : ℝ → ℝ} (P : PLaplace.Dirichlet.Drop.Superlevel.Frame ι p v₀ v₁ w L g R d f H)
+  (hp : 1 < p) :
+  have h := PLaplace.Normal.LocalData.source p PLaplace.Normal.LocalData.expNeg f v₁;
+  0 < w ∧
+    |d| ≤ w ^ (1 / 2) * g ∧
+      w ^ (p / 2 - 1) * PLaplace.Dirichlet.Drop.Superlevel.weightedTrace p H = (p - 1) * w ^ (p / 2) + h ∧
+        L =
+          (1 / 10) ^ 2 *
+            (w ^ (p - 2) * (PLaplace.Normal.weightedEnergy p H + w * R) + p * (p - 1) * w ^ (p / 2 - 1) * d +
+                h * w ^ (p / 2) -
+              h ^ 2)
+'PLaplace.Dirichlet.Drop.Superlevel.Frame.identities' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.logarithmic.{u_2} {p χ C a b : ℝ} (ι : Type) [Fintype ι] (hp : 1 < p) (ha : 0 < a)
+  (hb : 0 < b) (hχ : 1 < χ) (hC : 0 < C) :
+  ∃ B > 0,
+    ∀ {M : Type u_2} [inst : MetricSpace M] [ProperSpace M] {o : M} {R K D : ℝ},
+      0 < R →
+        0 ≤ K →
+          0 ≤ D →
+            IsPreconnected (Metric.ball o (2 * R)) →
+              ∀ (F v : M → ℝ) (f : ℝ → ℝ),
+                ContinuousOn F (Metric.ball o (2 * R)) →
+                  ContinuousOn v (Metric.ball o (2 * R)) →
+                    (∀ y ∈ Metric.ball o (2 * R), 0 ≤ F y) →
+                      (∀ y ∈ Metric.ball o (2 * R),
+                          |PLaplace.Normal.LocalData.source p PLaplace.Normal.LocalData.expNeg f (v y)| ≤ D ^ p) →
+                        (∀ (x : M) (s L : ℝ),
+                            0 < s →
+                              Metric.closedBall x s ⊆ Metric.ball o (2 * R) →
+                                (∀ z ∈ Metric.closedBall x s, F z ≤ L) →
+                                  ∀ z ∈ Metric.closedBall x s, |v z - v x| ≤ s * L) →
+                          (∀ (x : M),
+                              0 < F x →
+                                K ≤ F x →
+                                  Metric.closedBall x (F x)⁻¹ ⊆ Metric.ball o (2 * R) →
+                                    (∀ z ∈ Metric.closedBall x (F x)⁻¹, F z ≤ 2 * F x) →
+                                      (∀ z ∈ Metric.closedBall x (F x)⁻¹,
+                                          1 / (3 * p) <
+                                              PLaplace.Dirichlet.Drop.Superlevel.correction p F v
+                                                (PLaplace.Normal.LocalData.source p PLaplace.Normal.LocalData.expNeg f)
+                                                x z →
+                                            F x / 12 < F z) →
+                                        PLaplace.Dirichlet.Drop.Superlevel.AtScale ι p χ C a b K F v f x) →
+                            ∀ y ∈ Metric.ball o R, F y ≤ B * (R⁻¹ + K + D)
+'PLaplace.Dirichlet.Drop.Superlevel.logarithmic' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.Drop.Superlevel.shifted.{u_2} {p χ C a b : ℝ} (ι : Type) [Fintype ι] (hp : 1 < p) (ha : 0 < a)
+  (hb : 0 < b) (hχ : 1 < χ) (hC : 0 < C) :
+  ∃ A > 0,
+    ∀ {M : Type u_2} [inst : MetricSpace M] [ProperSpace M] {o : M} {R K B : ℝ},
+      0 < R →
+        0 ≤ K →
+          0 ≤ B →
+            IsPreconnected (Metric.ball o (2 * R)) →
+              ∀ (G u : M → ℝ) (f : ℝ → ℝ),
+                ContinuousOn G (Metric.ball o (2 * R)) →
+                  ContinuousOn u (Metric.ball o (2 * R)) →
+                    (∀ y ∈ Metric.ball o (2 * R), 0 ≤ G y) →
+                      (∀ y ∈ Metric.ball o (2 * R), 0 < u y) →
+                        (∀ y ∈ Metric.ball o (2 * R), |f (u y)| ≤ B) →
+                          (∀ s > 0,
+                              PLaplace.Dirichlet.Drop.Superlevel.Geometry ι p χ C a b K R o (fun z => G z / (u z + s))
+                                (fun z => -Real.log (u z + s)) fun t => f (t - s)) →
+                            ∀ y ∈ Metric.ball o R, G y ≤ A * ((R⁻¹ + K) * u y + B ^ (1 / p) * u y ^ (1 / p))
+'PLaplace.Dirichlet.Drop.Superlevel.shifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked ContinuationSpeed (6 declarations)
+Checked ContinuationPairs (13 declarations)
+Checked ContinuationEnvelope (18 declarations)
+Checked ContinuationBand (10 declarations)
+Checked ContinuationRegular (3 declarations)
+Checked ContinuationShift (2 declarations)
+Checked LocalDropTest (45 declarations)
+Checked LocalDropBound (32 declarations)
+Checked ContinuationPatch (39 declarations)
+Checked ContinuationSharp (9 declarations)
+Checked ContinuationUniform (13 declarations)
+Checked ExpandingComparison (3 declarations)
+Checked ExpandingGap (1 declarations)
+Checked PerturbWindow (9 declarations)
+Checked NormalizedLimit (5 declarations)
+Checked LocalDropEstimate (28 declarations)
+Axiom audit passed for 16 modules

@@ -1,17 +1,424 @@
-7 source modules, 87 public theorem/lemma declarations.
-+ lake build
-Build completed successfully.
-+ lake env lean Audit.lean
-PLaplaceComparison.Bochner checked (14 theorem declarations, including generated proofs)
-PLaplaceComparison.Scale checked (21 theorem declarations, including generated proofs)
-PLaplaceComparison.Contact checked (6 theorem declarations, including generated proofs)
-PLaplaceComparison.Flux checked (10 theorem declarations, including generated proofs)
-PLaplaceComparison.Peak checked (28 theorem declarations, including generated proofs)
-PLaplaceComparison.Critical checked (6 theorem declarations, including generated proofs)
-PLaplaceComparison.Conformal checked (42 theorem declarations, including generated proofs)
-Transitive theorem dependencies [propext, Quot.sound, Classical.choice]
-Audit passed for 7 modules. Axiom dependencies [propext, Quot.sound, Classical.choice]
-+ lake env lean paper/Numbered.lean
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Verified 1009 vendored Tau Ceti files.
+136 source modules, 618 public theorem/lemma declarations.
+PLaplaceCombined: 122 bodies. SHA-256 cc6b59c1b3dcd0e3678f45c9f78c01d6a6c8acb252215663fbd78fc522756d01
+PLaplaceApplications: 14 bodies. SHA-256 0ee20232591b87910e038ce7110180ec5f9836e607fbae0e4ff2db626ccde0e6
++ lake build PLaplaceApplications
+✔ [7031/7033] Built PLaplaceApplications (110s)
+Build completed successfully (7033 jobs).
++ lake env lean .lake\combined\Audit.lean
+PLaplaceCombined checked (799 theorem declarations, including generated proofs)
+PLaplaceApplications checked (177 theorem declarations, including generated proofs)
+Audit passed for both combined modules. Axiom dependencies [propext, Classical.choice, Quot.sound]
++ lake env lean .lake\combined\Numbered.lean
+PLaplace.Manuscript.lemma_4_8 {m : ℕ} {p K : ℝ} {f U D : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hu : ∀ r ≥ 0, 0 < U r)
+  (h0 : D 0 = 0) (hc : ContinuousOn U (Set.Ici 0)) (hd : ContinuousOn D (Set.Ici 0))
+  (hdu : ∀ r > 0, HasDerivAt U (D r) r) (hf : ∀ s > 0, 0 < f s) (hmf : MonotoneOn f (Set.Ioi 0)) (hk : 0 < K)
+  (hcf : ContinuousOn f (Set.Ioi 0))
+  (hode : ∀ r > 0, HasDerivAt (fun t => Flux.S K t ^ m * (|D t| ^ (p - 2) * -D t)) (Flux.S K r ^ m * f (U r)) r)
+  (hdf : ∀ s > 0, DifferentiableAt ℝ f s) :
+  have P := fun s => |D (Function.invFunOn U (Set.Ici 0) s)| ^ p;
+  ContDiffOn ℝ 1 P (Set.Ioc 0 (U 0)) ∧
+    P (U 0) = 0 ∧
+      HasDerivWithinAt P (-(p / ((↑m + 1) * (p - 1))) * f (U 0)) (Set.Iic (U 0)) (U 0) ∧
+        ∀ s ∈ Set.Ioo 0 (U 0),
+          DifferentiableAt ℝ (deriv P) s ∧
+            ↑m * P s * ((p - 1) / p * deriv (deriv P) s + deriv f s) + ↑m ^ 2 * K ^ 2 * P s ^ (2 - 2 / p) =
+              ((p - 1) / p * deriv P s + f s) * ((↑m + 1) * (p - 1) / p * deriv P s + f s)
+PLaplace.Manuscript.lemma_4_9 {m : ℕ} {p K : ℝ} {f U D : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hu : ∀ r ≥ 0, 0 < U r)
+  (h0 : D 0 = 0) (hc : ContinuousOn U (Set.Ici 0)) (hd : ContinuousOn D (Set.Ici 0))
+  (hdu : ∀ r > 0, HasDerivAt U (D r) r) (hf : ∀ s > 0, 0 < f s) (hmf : MonotoneOn f (Set.Ioi 0)) (hk : 0 < K)
+  (hcf : ContinuousOn f (Set.Ioi 0))
+  (hode : ∀ r > 0, HasDerivAt (fun t => Flux.S K t ^ m * (|D t| ^ (p - 2) * -D t)) (Flux.S K r ^ m * f (U r)) r) {r : ℝ}
+  (hr : 0 < r) :
+  f (U r) / |deriv U r| ^ (p - 1) ≤ Flux.S K r ^ m / ∫ (t : ℝ) in 0..r, Flux.S K t ^ m ∧
+    Flux.S K r ^ m / ∫ (t : ℝ) in 0..r, Flux.S K t ^ m < (↑m + 1) * K / Real.tanh (K * r)
+PLaplace.Manuscript.lemma_4_11 {m : ℕ} {p : ℝ} {f U D : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hu : ∀ r ≥ 0, 0 < U r)
+  (h0 : D 0 = 0) (hc : ContinuousOn U (Set.Ici 0)) (hd : ContinuousOn D (Set.Ici 0))
+  (hdu : ∀ r > 0, HasDerivAt U (D r) r) (hf : ∀ s > 0, 0 < f s) (hmf : MonotoneOn f (Set.Ioi 0))
+  (hcf : ContinuousOn f (Set.Ici 0))
+  (hode : ∀ r > 0, HasDerivAt (fun t => t ^ m * (|D t| ^ (p - 2) * -D t)) (r ^ m * f (U r)) r)
+  (hs : ∀ s ∈ Set.Ioc 0 (U 0), s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x) :
+  ∃ c > 0, ∀ s ∈ Set.Ioc 0 (U 0), f s = c * s ^ ((↑m + 1) * p / (↑m + 1 - p) - 1)
+PLaplace.Manuscript.lemma_4_11_positive {m : ℕ} {p : ℝ} {f U D : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p)
+  (hu : ∀ r ≥ 0, 0 < U r) (h0 : D 0 = 0) (hc : ContinuousOn U (Set.Ici 0)) (hd : ContinuousOn D (Set.Ici 0))
+  (hdu : ∀ r > 0, HasDerivAt U (D r) r) (hf : ∀ s > 0, 0 < f s) (hmf : MonotoneOn f (Set.Ioi 0))
+  (hcf : ContinuousOn f (Set.Ioi 0))
+  (hode : ∀ r > 0, HasDerivAt (fun t => t ^ m * (|D t| ^ (p - 2) * -D t)) (r ^ m * f (U r)) r)
+  (hs : ∀ s ∈ Set.Ioc 0 (U 0), s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x) :
+  ∃ c > 0, ∀ s ∈ Set.Ioc 0 (U 0), f s = c * s ^ ((↑m + 1) * p / (↑m + 1 - p) - 1)
+'PLaplace.Manuscript.lemma_4_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.Manuscript.lemma_4_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.Manuscript.lemma_4_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.Manuscript.lemma_4_11_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure PLaplace.Existence.Data (m : ℕ) (p b : ℝ) (S f : ℝ → ℝ) : Prop
+number of parameters: 5
+fields:
+  PLaplace.Existence.Data.dim : 0 < m
+  PLaplace.Existence.Data.hp : 1 < p
+  PLaplace.Existence.Data.hb : 0 < b
+  PLaplace.Existence.Data.hc : ContinuousOn S (Set.Ici 0)
+  PLaplace.Existence.Data.hz : S 0 = 0
+  PLaplace.Existence.Data.hs : ∀ t > 0, 0 < S t
+  PLaplace.Existence.Data.hm : MonotoneOn S (Set.Ici 0)
+  PLaplace.Existence.Data.hf : ContinuousOn f (Set.Ici 0)
+  PLaplace.Existence.Data.hfpos : ∀ x > 0, 0 < f x
+  PLaplace.Existence.Data.hfm : MonotoneOn f (Set.Ici 0)
+constructor:
+  PLaplace.Existence.Data.mk {m : ℕ} {p b : ℝ} {S f : ℝ → ℝ} (dim : 0 < m) (hp : 1 < p) (hb : 0 < b)
+    (hc : ContinuousOn S (Set.Ici 0)) (hz : S 0 = 0) (hs : ∀ t > 0, 0 < S t) (hm : MonotoneOn S (Set.Ici 0))
+    (hf : ContinuousOn f (Set.Ici 0)) (hfpos : ∀ x > 0, 0 < f x) (hfm : MonotoneOn f (Set.Ici 0)) :
+    Existence.Data m p b S f
+structure PLaplace.Problem (m : ℕ) (p : ℝ) : Type
+number of parameters: 2
+fields:
+  PLaplace.Problem.k : ℝ
+  PLaplace.Problem.b : ℝ
+  PLaplace.Problem.f : ℝ → ℝ
+  PLaplace.Problem.hk : 0 ≤ self.k
+  PLaplace.Problem.data : Existence.Data m p self.b (Existence.weight self.k) self.f
+constructor:
+  PLaplace.Problem.mk {m : ℕ} {p : ℝ} (k b : ℝ) (f : ℝ → ℝ) (hk : 0 ≤ k)
+    (data : Existence.Data m p b (Existence.weight k) f) : Problem m p
+structure PLaplace.Problem.Converges {m : ℕ} {p : ℝ} (D : ℕ → Problem m p) (d : Problem m p) : Prop
+number of parameters: 4
+fields:
+  PLaplace.Problem.Converges.k : Filter.Tendsto (fun n => (D n).k) Filter.atTop (nhds d.k)
+  PLaplace.Problem.Converges.b : Filter.Tendsto (fun n => (D n).b) Filter.atTop (nhds d.b)
+  PLaplace.Problem.Converges.f : ∀ x > 0, Filter.Tendsto (fun n => (D n).f x) Filter.atTop (nhds (d.f x))
+constructor:
+  PLaplace.Problem.Converges.mk {m : ℕ} {p : ℝ} {D : ℕ → Problem m p} {d : Problem m p}
+    (k : Filter.Tendsto (fun n => (D n).k) Filter.atTop (nhds d.k))
+    (b : Filter.Tendsto (fun n => (D n).b) Filter.atTop (nhds d.b))
+    (f : ∀ x > 0, Filter.Tendsto (fun n => (D n).f x) Filter.atTop (nhds (d.f x))) : Problem.Converges D d
+def PLaplace.SourceLip : (ℝ → ℝ) → Prop :=
+fun f => ∀ (a b : ℝ), 0 < a → a ≤ b → ∃ C ≥ 0, ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc a b, |f x - f y| ≤ C * |x - y|
+def PLaplace.Problem.U : {m : ℕ} → {p : ℝ} → Problem m p → ℝ → ℝ :=
+fun {m} {p} d => ⋯.choose
+def PLaplace.Problem.Y : {m : ℕ} → {p : ℝ} → Problem m p → ℝ → ℝ :=
+fun {m} {p} d => Existence.velocity m p d.b (Existence.weight d.k) d.f d.U
+def PLaplace.Problem.speedAt : {m : ℕ} → {p : ℝ} → Problem m p → ℝ → ℝ → ℝ :=
+fun {m} {p} d R s => d.Y (Function.invFunOn d.U (Set.Icc 0 R) s)
+def PLaplace.Existence.Subcritical : (ℝ → ℝ) → ℝ → ℝ → ℝ → Prop :=
+fun f p q σ =>
+  (∀ s > σ, s * f s ≤ q * ∫ (x : ℝ) in 0..s, f x) ∧
+    ∃ β A, 0 < β ∧ β < q - p ∧ 1 ≤ A ∧ ∀ (s t : ℝ), σ < s → s ≤ t → Scale.H f p t / Scale.H f p s ≤ A * (t / s) ^ β
+def PLaplace.Existence.admissible : ℕ → ℝ → (ℝ → ℝ) → ℝ → Set ℝ :=
+fun m p f k => {b | ∃ U Y, Radial m p (Existence.weight k) f U Y ∧ U 0 = b}
+PLaplace.Manuscript.lemma_3_3 {m : ℕ} {p : ℝ} (d : Problem m p) (hl : SourceLip d.f) :
+  d.U 0 = d.b ∧
+    HasDerivWithinAt d.U 0 (Set.Ici 0) 0 ∧
+      d.Y 0 = 0 ∧
+        ContinuousOn d.U (Set.Ici 0) ∧
+          ContinuousOn d.Y (Set.Ici 0) ∧
+            (∀ r > 0,
+                (∀ s ∈ Set.Icc 0 r, 0 < d.U s) →
+                  0 < d.Y r ∧
+                    HasDerivAt d.U (-d.Y r) r ∧
+                      HasDerivAt (fun t => Existence.weight d.k t ^ m * d.Y t ^ (p - 1))
+                        (Existence.weight d.k r ^ m * d.f (d.U r)) r) ∧
+              (∀ R > 0,
+                  (∀ t ∈ Set.Ico 0 R, 0 < d.U t) →
+                    StrictAntiOn d.U (Set.Icc 0 R) ∧
+                      ∀ (V D : ℝ → ℝ),
+                        SignedBranch m p (Existence.weight d.k) d.f V D →
+                          V 0 = d.b → Set.EqOn d.U V (Set.Icc 0 R) ∧ Set.EqOn d.Y (fun t => |D t|) (Set.Icc 0 R)) ∧
+                ((∀ r ≥ 0, 0 < d.U r) ∧ Filter.Tendsto d.U Filter.atTop (nhds 0) ∧ StrictAntiOn d.U (Set.Ici 0) ∨
+                    ∃ R > 0,
+                      d.U R = 0 ∧
+                        (∀ t ∈ Set.Ico 0 R, 0 < d.U t) ∧ 0 < d.Y R ∧ HasDerivWithinAt d.U (-d.Y R) (Set.Iic R) R) ∧
+                  ∀ (D : ℕ → Problem m p),
+                    Problem.Converges D d →
+                      ∀ R > 0,
+                        (∀ t ∈ Set.Ico 0 R, 0 < d.U t) →
+                          TendstoUniformlyOn (fun n => (D n).U) d.U Filter.atTop (Set.Icc 0 R) ∧
+                            TendstoUniformlyOn (fun n => (D n).Y) d.Y Filter.atTop (Set.Icc 0 R) ∧
+                              (d.U R = 0 →
+                                ∃ ρ,
+                                  Filter.Tendsto ρ Filter.atTop (nhds R) ∧
+                                    (∀ᶠ (n : ℕ) in Filter.atTop,
+                                        0 < ρ n ∧ (D n).U (ρ n) = 0 ∧ ∀ t ∈ Set.Ico 0 (ρ n), 0 < (D n).U t) ∧
+                                      Filter.Tendsto (fun n => (D n).Y (ρ n)) Filter.atTop (nhds (d.Y R)) ∧
+                                        (∀ a < d.b,
+                                            TendstoUniformlyOn (fun n => (D n).speedAt (ρ n)) (d.speedAt R) Filter.atTop
+                                              (Set.Icc 0 a)) ∧
+                                          TendstoUniformlyOn (fun n t => (D n).speedAt (ρ n) ((D n).b * t))
+                                            (fun t => d.speedAt R (d.b * t)) Filter.atTop (Set.Icc 0 1))
+PLaplace.Manuscript.lemma_3_4 {m : ℕ} {p b : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hb : 0 < b)
+  (hf : ContinuousOn f (Set.Ici 0)) (hpos : ∀ s > 0, 0 < f s) (hmono : MonotoneOn f (Set.Ici 0)) (hl : SourceLip f)
+  (hs : p < ↑m + 1 → ∀ s > 0, s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x)
+  (hratio :
+    p < ↑m + 1 →
+      ∃ β A,
+        0 < β ∧
+          β < (↑m + 1) * p / (↑m + 1 - p) - p ∧
+            1 ≤ A ∧ ∀ (s t : ℝ), 0 < s → s ≤ t → f t / t ^ (p - 1) / (f s / s ^ (p - 1)) ≤ A * (t / s) ^ β) :
+  ∃ U Y,
+    ∃ R > 0,
+      U 0 = b ∧
+        Y 0 = 0 ∧
+          HasDerivWithinAt U 0 (Set.Ici 0) 0 ∧
+            ContinuousOn U (Set.Icc 0 R) ∧
+              ContinuousOn Y (Set.Icc 0 R) ∧
+                (∀ r ∈ Set.Ico 0 R, 0 < U r) ∧
+                  U R = 0 ∧
+                    0 < Y R ∧
+                      HasDerivWithinAt U (-Y R) (Set.Iic R) R ∧
+                        (∀ r ∈ Set.Ioo 0 R,
+                            0 < Y r ∧
+                              HasDerivAt U (-Y r) r ∧ HasDerivAt (fun t => t ^ m * Y t ^ (p - 1)) (r ^ m * f (U r)) r) ∧
+                          ∀ (V Z : ℝ → ℝ),
+                            InitialBranch m p id f V Z →
+                              V 0 = b → Set.EqOn U V (Set.Icc 0 R) ∧ Set.EqOn Y Z (Set.Icc 0 R)
+PLaplace.Manuscript.lemma_3_5 {m : ℕ} {p σ L K : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hs : 0 ≤ σ)
+  (hf : ∀ t > 0, 0 < f t) (hmon : MonotoneOn f (Set.Ioi 0))
+  (ha :
+    ContDiffOn ℝ 2 f (Set.Ioi 0) ∧
+        (∀ t > σ, t * deriv f t ≤ L * f t) ∧ Filter.Tendsto (Scale.H f p) Filter.atTop Filter.atTop ∨
+      K = 0 ∧ σ = 0 ∧ ContinuousOn f (Set.Ioi 0) ∧ SourceLip f ∧ ∀ x > 0, ∀ y ≥ x, f y / f x ≤ (y / x) ^ L)
+  (hsub : p < ↑m + 1 → Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ) (a : ℝ) (_ha : 0 < a) (M : ℝ) :
+  ∃ B > 0,
+    ∀ b ≥ B,
+      ∀ k ∈ Set.Icc 0 K,
+        (∃ U Y, InitialBranch m p (Existence.weight k) f U Y ∧ U 0 = b) ∧
+          ∀ (U Y : ℝ → ℝ),
+            InitialBranch m p (Existence.weight k) f U Y →
+              U 0 = b → ∃ R > 0, U R = 0 ∧ (∀ t ∈ Set.Ico 0 R, 0 < U t) ∧ ∀ t ∈ Set.Icc 0 R, U t ≤ a → M < Y t
+PLaplace.Manuscript.lemma_4_2 {m : ℕ} {p K l : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hk : 0 < K)
+  (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s) (hfm : MonotoneOn f (Set.Ioi 0))
+  (hlim : Filter.Tendsto (fun s => f s / s ^ (p - 1)) (nhdsWithin 0 (Set.Ioi 0)) (nhds l)) (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε)
+  (ht : Filter.Tendsto (Scale.H f p) Filter.atTop Filter.atTop)
+  (hg :
+    (∃ σ L,
+        0 ≤ σ ∧
+          (∀ s > σ, s * deriv f s ≤ L * f s) ∧
+            (p < ↑m + 1 → Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)) ∨
+      (p = ↑m + 1 ∧ ∃ α > 0, Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) ∨ ↑m + 1 < p)
+  (k : ℝ) :
+  k ≥ K →
+    (∃ b > 0, Set.Ioo 0 b ⊆ Existence.admissible m p f k) ∧
+      IsGreatest (Existence.admissible m p f k) (sSup (Existence.admissible m p f k)) ∧
+        ∀ ε > 0,
+          ∀ᶠ (t : ℝ) in nhdsWithin k (Set.Ici K),
+            sSup (Existence.admissible m p f t) < sSup (Existence.admissible m p f k) + ε
+'PLaplace.Manuscript.lemma_3_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.Manuscript.lemma_3_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.Manuscript.lemma_3_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.Manuscript.lemma_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Existence.volterra (T : (ℝ → ℝ) → ℝ → ℝ) (b : ℝ)
+  (hc : ∀ (U : ℝ → ℝ), ContinuousOn U (Set.Ici 0) → ContinuousOn (T U) (Set.Ici 0))
+  (h0 : ∀ (U : ℝ → ℝ), ContinuousOn U (Set.Ici 0) → T U 0 = b)
+  (hloc :
+    ∀ (U V : ℝ → ℝ),
+      ContinuousOn U (Set.Ici 0) →
+        ContinuousOn V (Set.Ici 0) → ∀ r ≥ 0, Set.EqOn U V (Set.Icc 0 r) → Set.EqOn (T U) (T V) (Set.Icc 0 r))
+  (hlip :
+    ∀ R > 0,
+      ∃ L ≥ 0,
+        ∀ (U : ℝ → ℝ), ContinuousOn U (Set.Ici 0) → ∀ x ∈ Set.Icc 0 R, ∀ y ∈ Set.Icc 0 R, |T U x - T U y| ≤ L * |x - y|)
+  (hlim :
+    ∀ (u : ℕ → ℝ → ℝ) (U : ℝ → ℝ),
+      (∀ (n : ℕ), ContinuousOn (u n) (Set.Ici 0)) →
+        ContinuousOn U (Set.Ici 0) →
+          (∀ t ≥ 0, Filter.Tendsto (fun n => u n t) Filter.atTop (nhds (U t))) →
+            ∀ t ≥ 0, Filter.Tendsto (fun n => T (u n) t) Filter.atTop (nhds (T U t))) :
+  ∃ U, ContinuousOn U (Set.Ici 0) ∧ U 0 = b ∧ ∀ t ≥ 0, U t = T U t
+PLaplace.Existence.Data.solve {m : ℕ} {p b : ℝ} {S f : ℝ → ℝ} (d : Existence.Data m p b S f) :
+  ∃ U, ContinuousOn U (Set.Ici 0) ∧ U 0 = b ∧ ∀ t ≥ 0, U t = Existence.trial m p b S (Existence.clip b f) U t
+PLaplace.InitialBranch.unique_to_endpoint {m : ℕ} {p R : ℝ} {S f U V Y Z : ℝ → ℝ} (h : InitialBranch m p S f U Y)
+  (k : InitialBranch m p S f V Z) (hc : ContinuousOn S (Set.Ici 0)) (hs : ∀ r > 0, 0 < S r) (hL : SourceLip f)
+  (h0 : U 0 = V 0) (hr : 0 < R) (hu : ∀ t ∈ Set.Ico 0 R, 0 < U t) :
+  Set.EqOn U V (Set.Icc 0 R) ∧ Set.EqOn Y Z (Set.Icc 0 R)
+PLaplace.Problem.Converges.finite_stability {m : ℕ} {p R : ℝ} {D : ℕ → Problem m p} {d : Problem m p}
+  (h : Problem.Converges D d) (hL : SourceLip d.f) (hr : 0 < R) (hz : d.U R = 0) (hp : ∀ t ∈ Set.Ico 0 R, 0 < d.U t) :
+  ∃ ρ,
+    Filter.Tendsto ρ Filter.atTop (nhds R) ∧
+      (∀ᶠ (n : ℕ) in Filter.atTop, 0 < ρ n ∧ (D n).U (ρ n) = 0 ∧ ∀ t ∈ Set.Ico 0 (ρ n), 0 < (D n).U t) ∧
+        Filter.Tendsto (fun n => (D n).Y (ρ n)) Filter.atTop (nhds (d.Y R)) ∧
+          (∀ a < d.b, TendstoUniformlyOn (fun n => (D n).speedAt (ρ n)) (d.speedAt R) Filter.atTop (Set.Icc 0 a)) ∧
+            TendstoUniformlyOn (fun n t => (D n).speedAt (ρ n) ((D n).b * t)) (fun t => d.speedAt R (d.b * t))
+              Filter.atTop (Set.Icc 0 1)
+PLaplace.Existence.compact_source (F : ℕ → ℝ → ℝ) (hm : ∀ (n : ℕ), MonotoneOn (F n) (Set.Ici 0))
+  (hp : ∀ (n : ℕ), ∀ x ≥ 0, 0 ≤ F n x) (hb : ∀ x > 0, ∃ B, ∀ᶠ (n : ℕ) in Filter.atTop, F n x ≤ B)
+  (hl :
+    ∀ (a b : ℝ),
+      0 < a →
+        a ≤ b →
+          ∃ L ≥ 0, ∀ᶠ (n : ℕ) in Filter.atTop, ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc a b, |F n x - F n y| ≤ L * |x - y|) :
+  ∃ φ,
+    StrictMono φ ∧
+      ∃ f,
+        ContinuousOn f (Set.Ici 0) ∧
+          MonotoneOn f (Set.Ici 0) ∧
+            SourceLip f ∧ ∀ x > 0, Filter.Tendsto (fun n => F (φ n) x) Filter.atTop (nhds (f x))
+PLaplace.Existence.inherit_subcritical {p σ q : ℝ} {f g : ℝ → ℝ} {b : ℕ → ℝ} (hc : ContinuousOn f (Set.Ici 0))
+  (hf : ∀ x > 0, 0 < f x) (hm : MonotoneOn f (Set.Ici 0)) (hb : ∀ (n : ℕ), 0 < b n)
+  (ht : Filter.Tendsto b Filter.atTop Filter.atTop) (hg : ∀ x > 0, 0 < g x)
+  (hl : ∀ s > 0, Filter.Tendsto (fun n => Existence.normalized f (b n) s) Filter.atTop (nhds (g s)))
+  (h : Existence.Subcritical f p q σ) : Existence.Subcritical g p q 0
+PLaplace.Existence.fast_subsequence {m : ℕ} {p σ L K : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p)
+  (h : Existence.TailControl f σ L) (hsub : p < ↑m + 1 → Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)
+  {b k : ℕ → ℝ} (hb : ∀ (n : ℕ), 0 < b n) (ht : Filter.Tendsto b Filter.atTop Filter.atTop)
+  (hk : ∀ (n : ℕ), k n ∈ Set.Icc 0 K) (ha : Filter.Tendsto (Scale.H f p) Filter.atTop Filter.atTop ∨ ∀ (n : ℕ), k n = 0)
+  (a M : ℝ) : ∃ n, Existence.FastCrossing m p f a M (b n) (k n)
+PLaplace.Hyperbolic.small_height_interval {m : ℕ} {p K : ℝ} {f : ℝ → ℝ} {l : ℝ} (hm : 0 < m) (hp : 1 < p) (hk : 0 < K)
+  (hc : ContinuousOn f (Set.Ioi 0)) (hf : ∀ s > 0, 0 < f s) (hfm : MonotoneOn f (Set.Ioi 0))
+  (hlim : Filter.Tendsto (fun s => f s / s ^ (p - 1)) (nhdsWithin 0 (Set.Ioi 0)) (nhds l)) (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε) :
+  ∃ b > 0, ∀ x ∈ Set.Ioo 0 b, ∃ U Y, Radial m p (Flux.S K) f U Y ∧ U 0 = x ∧ ∀ t ≥ 0, Y t / U t < ↑m * K / p
+PLaplace.Hyperbolic.critical_pohozaev {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K)
+  (hp : p = ↑m + 1) {J : ℝ → ℝ} (hj : ∀ x > 0, HasDerivAt J (f x) x) {c r : ℝ} (hc : 0 < c) (hr : 0 < r)
+  (hl : ∀ x ≥ U r, c * f x ≤ J x) : p * c * Y r ^ m ≤ ↑m / p * (Flux.S K r * Y r) * Y r ^ m + Flux.S K r * J (U r)
+PLaplace.Hyperbolic.small_slope_bound {m : ℕ} {p T α B : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : p = ↑m + 1) (hT : 0 < T)
+  (ha : 0 < α) (hB : p / α < B) (hg : Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α))
+  (hc : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hf : ∀ s > 0, 0 < f s)
+  (hupper :
+    ∃ C,
+      ∀ {K : ℝ} {U Y : ℝ → ℝ}, Radial m p (Flux.S K) f U Y → 0 < K → K ≤ T → ∀ t ∈ Set.Ioc 0 1, t ^ p * f (U t) ≤ C) :
+  ∃ r > 0,
+    ∀ {K : ℝ} {U Y : ℝ → ℝ}, Radial m p (Flux.S K) f U Y → 0 < K → K ≤ T → ∀ t ∈ Set.Ioc 0 r, Flux.S K t * Y t ≤ B
+PLaplace.Hyperbolic.critical_height_bound {m : ℕ} {p K α : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hk : 0 < K) (hp : p = ↑m + 1)
+  (hH : Filter.Tendsto (Scale.H f p) Filter.atTop Filter.atTop) (ha : 0 < α)
+  (hg : Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) (hf : ContDiffOn ℝ 2 f (Set.Ioi 0))
+  (hpos : ∀ s > 0, 0 < f s) (T : ℝ) : T ≥ K → ∃ B, ∀ k ∈ Set.Icc K T, ∀ b ∈ Existence.admissible m p f k, b ≤ B
+PLaplace.Hyperbolic.super_height_bound {m : ℕ} {p K : ℝ} {f : ℝ → ℝ} (hk : 0 < K) (hp : ↑m + 1 < p)
+  (hH : Filter.Tendsto (Scale.H f p) Filter.atTop Filter.atTop) (T : ℝ) :
+  T ≥ K → ∃ B, ∀ k ∈ Set.Icc K T, ∀ b ∈ Existence.admissible m p f k, b ≤ B
+PLaplace.Manuscript.extremal_limits {m : ℕ} {p K l : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (hk : 0 < K)
+  (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s) (hfm : MonotoneOn f (Set.Ioi 0))
+  (hlim : Filter.Tendsto (fun s => f s / s ^ (p - 1)) (nhdsWithin 0 (Set.Ioi 0)) (nhds l)) (hl : 0 ≤ l)
+  (hle : l ≤ (↑m * K / p) ^ p)
+  (hO :
+    l = (↑m * K / p) ^ p → ∃ ε, 0 < ε ∧ (fun s => f s / s ^ (p - 1) - l) =O[nhdsWithin 0 (Set.Ioi 0)] fun s => s ^ ε)
+  (ht : Filter.Tendsto (Scale.H f p) Filter.atTop Filter.atTop)
+  (hg :
+    (∃ σ L,
+        0 ≤ σ ∧
+          (∀ s > σ, s * deriv f s ≤ L * f s) ∧
+            (p < ↑m + 1 → Existence.Subcritical f p ((↑m + 1) * p / (↑m + 1 - p)) σ)) ∨
+      (p = ↑m + 1 ∧ ∃ α > 0, Filter.Tendsto (fun s => deriv f s / f s) Filter.atTop (nhds α)) ∨ ↑m + 1 < p) :
+  ∃ U Y,
+    Radial m p (Flux.S K) f U Y ∧
+      U 0 = sSup (Existence.admissible m p f K) ∧
+        ∃ α,
+          IsGreatest {x | 0 ≤ x ∧ l + (p - 1) * x ^ p - ↑m * K * x ^ (p - 1) = 0} α ∧
+            Filter.Tendsto (fun t => |deriv U t| / U t) Filter.atTop (nhds α) ∧
+              Filter.Tendsto (fun r => |deriv U r| ^ p / (U 0 - U r)) (nhdsWithin 0 (Set.Ioi 0))
+                  (nhds (p * f (U 0) / ((↑m + 1) * (p - 1)))) ∧
+                IsLeast {B | ∀ t > 0, |deriv U t| / U t ≤ B} (sSup ((fun t => |deriv U t| / U t) '' Set.Ioi 0))
+'PLaplace.Manuscript.extremal_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure PLaplace.Normal.LocalData.{u_3, u_4} (ι : Type u_3) (E : Type u_4) [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] : Type (max u_3 u_4)
+number of parameters: 5
+fields:
+  PLaplace.Normal.LocalData.x : E
+  PLaplace.Normal.LocalData.e : Option ι → E
+  PLaplace.Normal.LocalData.V : E → ℝ
+  PLaplace.Normal.LocalData.G : Option ι → Option ι → E → ℝ
+  PLaplace.Normal.LocalData.g : Option ι → Option ι → E → ℝ
+  PLaplace.Normal.LocalData.c : ℝ
+  PLaplace.Normal.LocalData.hc : 0 < self.c
+  PLaplace.Normal.LocalData.hv : ContDiffAt ℝ 3 self.V self.x
+  PLaplace.Normal.LocalData.hG : ∀ (i j : Option ι), ContDiffAt ℝ 2 (self.G i j) self.x
+  PLaplace.Normal.LocalData.hg : ∀ (i j : Option ι), ContDiffAt ℝ 2 (self.g i j) self.x
+  PLaplace.Normal.LocalData.symm : ∀ (i j : Option ι), self.g i j = self.g j i
+  PLaplace.Normal.LocalData.inv : ∀ᶠ (y : E) in nhds self.x,
+      ∀ (i j : Option ι), ∑ k, self.G i k y * self.g k j y = if i = j then 1 else 0
+  PLaplace.Normal.LocalData.hG0 : ∀ (i j : Option ι), self.G i j self.x = if i = j then 1 else 0
+  PLaplace.Normal.LocalData.dG : ∀ (i j k : Option ι), Normal.part (self.e i) (self.G j k) self.x = 0
+  PLaplace.Normal.LocalData.dv : ∀ (i : Option ι), Normal.part (self.e i) self.V self.x = if i = none then self.c else 0
+constructor:
+  PLaplace.Normal.LocalData.mk.{u_3, u_4} {ι : Type u_3} {E : Type u_4} [Fintype ι] [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (x : E) (e : Option ι → E) (V : E → ℝ) (G g : Option ι → Option ι → E → ℝ) (c : ℝ) (hc : 0 < c)
+    (hv : ContDiffAt ℝ 3 V x) (hG : ∀ (i j : Option ι), ContDiffAt ℝ 2 (G i j) x)
+    (hg : ∀ (i j : Option ι), ContDiffAt ℝ 2 (g i j) x) (symm : ∀ (i j : Option ι), g i j = g j i)
+    (inv : ∀ᶠ (y : E) in nhds x, ∀ (i j : Option ι), ∑ k, G i k y * g k j y = if i = j then 1 else 0)
+    (hG0 : ∀ (i j : Option ι), G i j x = if i = j then 1 else 0)
+    (dG : ∀ (i j k : Option ι), Normal.part (e i) (G j k) x = 0)
+    (dv : ∀ (i : Option ι), Normal.part (e i) V x = if i = none then c else 0) : Normal.LocalData ι E
+def PLaplace.Normal.LocalData.W.{u_1, u_2} : {ι : Type u_1} →
+  {E : Type u_2} →
+    [inst : Fintype ι] → [inst_1 : NormedAddCommGroup E] → [inst_2 : NormedSpace ℝ E] → Normal.LocalData ι E → E → ℝ :=
+fun {ι} {E} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E] d y =>
+  ∑ i, ∑ j, d.g i j y * Normal.part (d.e i) d.V y * Normal.part (d.e j) d.V y
+def PLaplace.Normal.LocalData.linearFlux.{u_1, u_2} : {ι : Type u_1} →
+  {E : Type u_2} →
+    [inst : Fintype ι] →
+      [inst_1 : NormedAddCommGroup E] → [inst_2 : NormedSpace ℝ E] → Normal.LocalData ι E → ℝ → ℝ → Option ι → ℝ → ℝ :=
+fun {ι} {E} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E] d p l i t =>
+  d.W (d.x + t • d.e i) ^ (p / 2 - 1) * d.chart.raise (d.P l) i i t +
+    (p - 2) * d.W (d.x + t • d.e i) ^ (p / 2 - 2) *
+      (d.chart.raise d.chart.v i i t * ∑ j, d.chart.raise d.chart.v i j t * d.P l i j t)
+def PLaplace.Normal.LocalData.Lp.{u_1, u_2} : {ι : Type u_1} →
+  {E : Type u_2} →
+    [inst : Fintype ι] →
+      [inst_1 : NormedAddCommGroup E] → [inst_2 : NormedSpace ℝ E] → Normal.LocalData ι E → ℝ → ℝ → ℝ :=
+fun {ι} {E} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E] d p l => ∑ i, deriv (d.linearFlux p l i) 0
+def PLaplace.Normal.LocalData.pLaplacian.{u_1, u_2} : {ι : Type u_1} →
+  {E : Type u_2} →
+    [inst : Fintype ι] →
+      [inst_1 : NormedAddCommGroup E] → [inst_2 : NormedSpace ℝ E] → Normal.LocalData ι E → ℝ → ℝ → ℝ :=
+fun {ι} {E} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E] d p t =>
+  d.W (d.x + t • d.e none) ^ (p / 2 - 1) *
+      Normal.laplacian (d.chart.g none) (Normal.christoffel (d.chart.g none) d.chart.A) (d.chart.v none) d.chart.u t +
+    (p - 2) * d.W (d.x + t • d.e none) ^ (p / 2 - 2) * ((∑ j, d.chart.raise d.chart.v none j t * d.P 1 none j t) / 2)
+def PLaplace.Normal.ric00.{u_1} : {ι : Type u_1} → [Fintype ι] → (Option ι → Option ι → Option ι → Option ι → ℝ) → ℝ :=
+fun {ι} [Fintype ι] B => ∑ i, (Normal.gammaD B i none none i - Normal.gammaD B none i none i)
+PLaplace.Normal.flux_linearization.{u_1} {ι : Type u_1} [Fintype ι] (p : ℝ) (g z : ι → ℝ) (hw : 0 < ∑ j, g j ^ 2)
+  (i : ι) :
+  HasDerivAt (fun t => (∑ j, (g j + t * z j) ^ 2) ^ (p / 2 - 1) * (g i + t * z i))
+    ((∑ j, g j ^ 2) ^ (p / 2 - 1) * (z i + (((p - 2) * ∑ j, g j * z j) / ∑ j, g j ^ 2) * g i)) 0
+PLaplace.Normal.adapted_linearization.{u_1} {ι : Type u_1} [Fintype ι] (p : ℝ) (g z : Option ι → ℝ) {c : ℝ} (hc : 0 < c)
+  (h0 : g none = c) (ht : ∀ (j : ι), g (some j) = 0) (i : Option ι) :
+  HasDerivAt (fun t => (∑ j, (g j + t * z j) ^ 2) ^ (p / 2 - 1) * (g i + t * z i))
+    (c ^ (p - 2) * ((if i.isNone = true then p - 1 else 1) * z i)) 0
+PLaplace.Normal.inverse_part.{u_1, u_2} {ι : Type u_1} [Fintype ι] {E : Type u_2} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {x : E} {G g : ι → ι → E → ℝ} [DecidableEq ι] (hG : ∀ (i j : ι), ContDiffAt ℝ 2 (G i j) x)
+  (hg : ∀ (i j : ι), ContDiffAt ℝ 2 (g i j) x)
+  (hi : ∀ᶠ (y : E) in nhds x, ∀ (i j : ι), ∑ k, G i k y * g k j y = if i = j then 1 else 0)
+  (hG0 : ∀ (i j : ι), G i j x = if i = j then 1 else 0) (hg0 : ∀ (i j : ι), g i j x = if i = j then 1 else 0) (a b : E)
+  (hGa : ∀ (i j : ι), Normal.part a (G i j) x = 0) (hGb : ∀ (i j : ι), Normal.part b (G i j) x = 0) (i j : ι) :
+  Normal.part a (Normal.part b (G i j)) x = -Normal.part a (Normal.part b (g i j)) x
+PLaplace.Normal.part_thirdAt.{u_1} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] {v : E → ℝ} {x : E}
+  (hv : ContDiffAt ℝ 3 v x) (a b : E) :
+  Normal.part a (Normal.part a (Normal.part b v)) x = Normal.part b (Normal.part a (Normal.part a v)) x
+PLaplace.Normal.ricci_trace.{u_1} {ι : Type u_1} [Fintype ι] (B : Option ι → Option ι → Option ι → Option ι → ℝ)
+  (hB : ∀ (a b i j : Option ι), B a b i j = B b a i j) (hs : ∀ (a b i j : Option ι), B a b i j = B a b j i) :
+  (∑ i, B i i none none) / 2 = Normal.ric00 B + Normal.driftD B
+PLaplace.Normal.gradientSq_power.{u_1} {ι : Type u_1} [Fintype ι] {g : Option ι → Option ι → ℝ → ℝ}
+  {v : Option ι → ℝ → ℝ} {B : Option ι → Option ι → ℝ} {H T : Option ι → ℝ} {c : ℝ}
+  (hreg :
+    ∀ᶠ (t : ℝ) in nhds 0,
+      (∀ (k l : Option ι), DifferentiableAt ℝ (g k l) t) ∧ ∀ (k : Option ι), DifferentiableAt ℝ (v k) t)
+  (hg : ∀ (k l : Option ι), g k l 0 = if k = l then 1 else 0) (hg' : ∀ (k l : Option ι), HasDerivAt (g k l) 0 0)
+  (hg'' : ∀ (k l : Option ι), HasDerivAt (deriv (g k l)) (B k l) 0)
+  (hv : ∀ (k : Option ι), v k 0 = if k = none then c else 0) (hv' : ∀ (k : Option ι), HasDerivAt (v k) (H k) 0)
+  (hv'' : ∀ (k : Option ι), HasDerivAt (deriv (v k)) (T k) 0) (hc : c ≠ 0) (ℓ : ℝ) :
+  HasDerivAt (fun t => Normal.gradientSq g v t ^ ℓ) (ℓ * (c ^ 2) ^ (ℓ - 1) * (2 * c * H none)) 0 ∧
+    HasDerivAt (deriv fun t => Normal.gradientSq g v t ^ ℓ)
+      (ℓ * (c ^ 2) ^ (ℓ - 1) * (2 * ∑ j, H j ^ 2 + 2 * c * T none + c ^ 2 * B none none) +
+        ℓ * (ℓ - 1) * (c ^ 2) ^ (ℓ - 2) * (2 * c * H none) ^ 2)
+      0
+PLaplace.Normal.LocalData.lemma_2_1.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] (d : Normal.LocalData ι E) (p : ℝ) (hp : 1 < p) :
+  d.Lp p 1 / 2 =
+      d.W d.x ^ (p / 2 - 1) * (Bochner.energy d.chart.H + d.c ^ 2 * Normal.ric00 d.chart.B) +
+          (p - 2) / 4 * d.W d.x ^ (p / 2 - 2) * ∑ i, Normal.part (d.e i) d.W d.x ^ 2 +
+        d.c * deriv (d.pLaplacian p) 0 ∧
+    d.Lp p (p / 2) / p =
+        d.W d.x ^ (p - 2) * (Normal.weightedEnergy p d.chart.H + d.c ^ 2 * Normal.ric00 d.chart.B) +
+          d.W d.x ^ (p / 2 - 1) * (d.c * deriv (d.pLaplacian p) 0) ∧
+      ∀ (l : ℝ),
+        0 < l →
+          d.Lp p l / (2 * l * d.W d.x ^ (l + p / 2 - 2)) =
+            ((p - 1) * (2 * l - 1) * d.chart.H none none ^ 2 + (2 * l + p - 2) * ∑ i, d.chart.H none (some i) ^ 2 +
+                  Bochner.energy fun i j => d.chart.H (some i) (some j)) +
+                d.c ^ 2 * Normal.ric00 d.chart.B +
+              d.W d.x ^ (1 - p / 2) * (d.c * deriv (d.pLaplacian p) 0)
+'PLaplace.Normal.LocalData.lemma_2_1' depends on axioms: [propext, Classical.choice, Quot.sound]
 PLaplace.Scale.Primitive (J f : ℝ → ℝ) (m : ℝ) : Prop
 PLaplace.Scale.gap_iff_growth {J f : ℝ → ℝ} {p m : ℝ} (h : Scale.Primitive J f m) (hp : 0 < p) (hpm : p < m) :
   Scale.DilationGap J m ↔
@@ -36,6 +443,19 @@ PLaplace.Flux.lemma_4_9 {K r : ℝ} (hk : 0 < K) (hr : 0 < r) (m : ℕ) {g V Z :
   0 < y ∧ g r / y ≤ Flux.S K r ^ m / V r ∧ Flux.S K r ^ m / V r < (↑m + 1) * Flux.C K r / Flux.S K r
 PLaplace.Flux.radial_derivative_lt {n y B f q : ℝ} (hn : 1 < n) (hy : 0 < y) (hflux : f / y < n * B)
   (hode : q = f - (n - 1) * B * y) : q < f / n
+PLaplace.Hyperbolic.radial_integral {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K)
+  {r : ℝ} (hr : 0 ≤ r) :
+  Y r ^ p ≤ p / ((↑m + 1) * (p - 1)) * ∫ (s : ℝ) in U r..U 0, f s ∧
+    (Y r ^ p = p / ((↑m + 1) * (p - 1)) * ∫ (s : ℝ) in U r..U 0, f s ↔ U r = U 0)
+PLaplace.Hyperbolic.phase_integral {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K)
+  {s : ℝ} (hs : s ∈ Set.Ioc 0 (U 0)) :
+  Phase.P U Y p s ≤ p / ((↑m + 1) * (p - 1)) * ∫ (x : ℝ) in s..U 0, f x ∧
+    (Phase.P U Y p s = p / ((↑m + 1) * (p - 1)) * ∫ (x : ℝ) in s..U 0, f x ↔ s = U 0)
+PLaplace.Hyperbolic.smaller_coefficient_fails {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y)
+  (hk : 0 < K) {a : ℝ} (ha : a < p / ((↑m + 1) * (p - 1))) :
+  ∀ᶠ (r : ℝ) in nhdsWithin 0 (Set.Ioi 0), a * ∫ (s : ℝ) in U r..U 0, f s < |deriv U r| ^ p
+PLaplace.Hyperbolic.optimal_integral_coefficient {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y)
+  (hk : 0 < K) : IsLeast {a | ∀ r > 0, |deriv U r| ^ p ≤ a * ∫ (s : ℝ) in U r..U 0, f s} (p / ((↑m + 1) * (p - 1)))
 structure PLaplace.Peak.Profile (a D M : ℝ) (m h z : ℝ → ℝ) : Prop
 number of parameters: 6
 fields:
@@ -98,6 +518,216 @@ PLaplace.Critical.source_of_bounded_trajectory {P P' Z Z' E weight V J f : ℝ �
   (hpo : ∀ (t : ℝ), P' t = α * weight t * (m * J (V t) - V t * f (V t)))
   (hfl : ∀ (t : ℝ), E t * Z' t = p * P t + weight t * (V t * f (V t)) - p * (weight t * J (V t))) :
   ∃ c > 0, ∀ s ∈ Set.Ioc 0 b, f s = c * s ^ (m - 1)
+structure PLaplace.SignedBranch (m : ℕ) (p : ℝ) (S f U D : ℝ → ℝ) : Prop
+number of parameters: 6
+fields:
+  PLaplace.SignedBranch.hm : 0 < m
+  PLaplace.SignedBranch.hp : 1 < p
+  PLaplace.SignedBranch.initial : 0 < U 0
+  PLaplace.SignedBranch.pole : D 0 = 0
+  PLaplace.SignedBranch.cu : ContinuousOn U (Set.Ici 0)
+  PLaplace.SignedBranch.cd : ContinuousOn D (Set.Ici 0)
+  PLaplace.SignedBranch.du : ∀ r > 0, (∀ t ∈ Set.Icc 0 r, 0 < U t) → HasDerivAt U (D r) r
+  PLaplace.SignedBranch.flux : ∀ r > 0,
+      (∀ t ∈ Set.Icc 0 r, 0 < U t) → HasDerivAt (fun t => S t ^ m * (|D t| ^ (p - 2) * -D t)) (S r ^ m * f (U r)) r
+  PLaplace.SignedBranch.fpos : ∀ s > 0, 0 < f s
+  PLaplace.SignedBranch.fmono : MonotoneOn f (Set.Ioi 0)
+  PLaplace.SignedBranch.fc : ContinuousOn f (Set.Ioi 0)
+constructor:
+  PLaplace.SignedBranch.mk {m : ℕ} {p : ℝ} {S f U D : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (initial : 0 < U 0)
+    (pole : D 0 = 0) (cu : ContinuousOn U (Set.Ici 0)) (cd : ContinuousOn D (Set.Ici 0))
+    (du : ∀ r > 0, (∀ t ∈ Set.Icc 0 r, 0 < U t) → HasDerivAt U (D r) r)
+    (flux :
+      ∀ r > 0,
+        (∀ t ∈ Set.Icc 0 r, 0 < U t) → HasDerivAt (fun t => S t ^ m * (|D t| ^ (p - 2) * -D t)) (S r ^ m * f (U r)) r)
+    (fpos : ∀ s > 0, 0 < f s) (fmono : MonotoneOn f (Set.Ioi 0)) (fc : ContinuousOn f (Set.Ioi 0)) :
+    SignedBranch m p S f U D
+structure PLaplace.InitialBranch (m : ℕ) (p : ℝ) (S f U Y : ℝ → ℝ) : Prop
+number of parameters: 6
+fields:
+  PLaplace.InitialBranch.hm : 0 < m
+  PLaplace.InitialBranch.hp : 1 < p
+  PLaplace.InitialBranch.initial : 0 < U 0
+  PLaplace.InitialBranch.nonneg : ∀ r ≥ 0, 0 ≤ Y r
+  PLaplace.InitialBranch.pole : Y 0 = 0
+  PLaplace.InitialBranch.cu : ContinuousOn U (Set.Ici 0)
+  PLaplace.InitialBranch.cy : ContinuousOn Y (Set.Ici 0)
+  PLaplace.InitialBranch.du : ∀ r > 0, (∀ t ∈ Set.Icc 0 r, 0 < U t) → HasDerivAt U (-Y r) r
+  PLaplace.InitialBranch.flux : ∀ r > 0,
+      (∀ t ∈ Set.Icc 0 r, 0 < U t) → HasDerivAt (fun t => S t ^ m * Y t ^ (p - 1)) (S r ^ m * f (U r)) r
+  PLaplace.InitialBranch.fpos : ∀ s > 0, 0 < f s
+  PLaplace.InitialBranch.fmono : MonotoneOn f (Set.Ioi 0)
+  PLaplace.InitialBranch.fc : ContinuousOn f (Set.Ioi 0)
+constructor:
+  PLaplace.InitialBranch.mk {m : ℕ} {p : ℝ} {S f U Y : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (initial : 0 < U 0)
+    (nonneg : ∀ r ≥ 0, 0 ≤ Y r) (pole : Y 0 = 0) (cu : ContinuousOn U (Set.Ici 0)) (cy : ContinuousOn Y (Set.Ici 0))
+    (du : ∀ r > 0, (∀ t ∈ Set.Icc 0 r, 0 < U t) → HasDerivAt U (-Y r) r)
+    (flux : ∀ r > 0, (∀ t ∈ Set.Icc 0 r, 0 < U t) → HasDerivAt (fun t => S t ^ m * Y t ^ (p - 1)) (S r ^ m * f (U r)) r)
+    (fpos : ∀ s > 0, 0 < f s) (fmono : MonotoneOn f (Set.Ioi 0)) (fc : ContinuousOn f (Set.Ioi 0)) :
+    InitialBranch m p S f U Y
+structure PLaplace.Radial (m : ℕ) (p : ℝ) (S f U Y : ℝ → ℝ) : Prop
+number of parameters: 6
+fields:
+  PLaplace.Radial.hm : 0 < m
+  PLaplace.Radial.hp : 1 < p
+  PLaplace.Radial.pos : ∀ r ≥ 0, 0 < U r
+  PLaplace.Radial.nonneg : ∀ r ≥ 0, 0 ≤ Y r
+  PLaplace.Radial.pole : Y 0 = 0
+  PLaplace.Radial.cu : ContinuousOn U (Set.Ici 0)
+  PLaplace.Radial.cy : ContinuousOn Y (Set.Ici 0)
+  PLaplace.Radial.du : ∀ r > 0, HasDerivAt U (-Y r) r
+  PLaplace.Radial.flux : ∀ r > 0, HasDerivAt (fun t => S t ^ m * Y t ^ (p - 1)) (S r ^ m * f (U r)) r
+  PLaplace.Radial.fpos : ∀ s > 0, 0 < f s
+  PLaplace.Radial.fmono : MonotoneOn f (Set.Ioi 0)
+  PLaplace.Radial.fc : ContinuousOn f (Set.Ioi 0)
+constructor:
+  PLaplace.Radial.mk {m : ℕ} {p : ℝ} {S f U Y : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p) (pos : ∀ r ≥ 0, 0 < U r)
+    (nonneg : ∀ r ≥ 0, 0 ≤ Y r) (pole : Y 0 = 0) (cu : ContinuousOn U (Set.Ici 0)) (cy : ContinuousOn Y (Set.Ici 0))
+    (du : ∀ r > 0, HasDerivAt U (-Y r) r)
+    (flux : ∀ r > 0, HasDerivAt (fun t => S t ^ m * Y t ^ (p - 1)) (S r ^ m * f (U r)) r) (fpos : ∀ s > 0, 0 < f s)
+    (fmono : MonotoneOn f (Set.Ioi 0)) (fc : ContinuousOn f (Set.Ioi 0)) : Radial m p S f U Y
+PLaplace.SignedBranch.negative {m : ℕ} {p : ℝ} {S f U D : ℝ → ℝ} (h : SignedBranch m p S f U D)
+  (hc : ContinuousOn S (Set.Ici 0)) (hs : ∀ r > 0, 0 < S r) {R : ℝ} (hR : 0 < R) (hu : ∀ t ∈ Set.Icc 0 R, 0 < U t) :
+  D R < 0
+PLaplace.SignedBranch.branch {m : ℕ} {p : ℝ} {S f U D : ℝ → ℝ} (h : SignedBranch m p S f U D)
+  (hc : ContinuousOn S (Set.Ici 0)) (hs : ∀ r > 0, 0 < S r) : InitialBranch m p S f U fun r => |D r|
+PLaplace.SignedBranch.hyperbolic {m : ℕ} {p : ℝ} {f U D : ℝ → ℝ} {K : ℝ} (h : SignedBranch m p (Flux.S K) f U D)
+  (hk : 0 < K) (hu : ∀ r ≥ 0, 0 < U r) : Radial m p (Flux.S K) f U fun r => |D r|
+PLaplace.InitialBranch.alternative {m : ℕ} {p : ℝ} {S f U Y : ℝ → ℝ} (h : InitialBranch m p S f U Y)
+  (hc : ContinuousOn S (Set.Ici 0)) (hs : ∀ r > 0, 0 < S r) :
+  Radial m p S f U Y ∨
+    ∃ R > 0, U R = 0 ∧ (∀ r ∈ Set.Ico 0 R, 0 < U r) ∧ 0 < Y R ∧ HasDerivWithinAt U (-Y R) (Set.Iic R) R
+PLaplace.InitialBranch.speed_difference {m : ℕ} {p R : ℝ} {S f g U V Y Z : ℝ → ℝ} (h : InitialBranch m p S f U Y)
+  (k : InitialBranch m p S g V Z) (hc : ContinuousOn S (Set.Ici 0)) (hs : ∀ r > 0, 0 < S r)
+  (hu : ∀ t ∈ Set.Icc 0 R, 0 < U t) (hv : ∀ t ∈ Set.Icc 0 R, 0 < V t) {d : ℝ}
+  (hf : ∀ t ∈ Set.Icc 0 R, f (U t) ≤ Real.exp (d * (p - 1)) * g (V t)) (hr : 0 ≤ R) : Y R - Z R ≤ Y R * d
+PLaplace.InitialBranch.height_control {m : ℕ} {p R : ℝ} {S f U V Y Z : ℝ → ℝ} (h : InitialBranch m p S f U Y)
+  (k : InitialBranch m p S f V Z) (hc : ContinuousOn S (Set.Ici 0)) (hs : ∀ r > 0, 0 < S r)
+  (hu : ∀ t ∈ Set.Icc 0 R, 0 < U t) (hv : ∀ t ∈ Set.Icc 0 R, 0 < V t) {L B : ℝ} (hl : 0 ≤ L) (hb : 0 ≤ B)
+  (hY : ∀ t ∈ Set.Icc 0 R, Y t ≤ B) (hZ : ∀ t ∈ Set.Icc 0 R, Z t ≤ B)
+  (hf : ∀ t ∈ Set.Icc 0 R, f (U t) ≤ Real.exp (L * |U t - V t| * (p - 1)) * f (V t))
+  (hg : ∀ t ∈ Set.Icc 0 R, f (V t) ≤ Real.exp (L * |V t - U t| * (p - 1)) * f (U t)) {r : ℝ} (hr : r ∈ Set.Icc 0 R) :
+  |U r - V r| ≤ |U 0 - V 0| * Real.exp (B * L * r)
+PLaplace.InitialBranch.uniqueness {m : ℕ} {p R : ℝ} {S f U V Y Z : ℝ → ℝ} (h : InitialBranch m p S f U Y)
+  (k : InitialBranch m p S f V Z) (hc : ContinuousOn S (Set.Ici 0)) (hs : ∀ r > 0, 0 < S r)
+  (hL : ∀ (a b : ℝ), 0 < a → a ≤ b → ∃ C ≥ 0, ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc a b, |f x - f y| ≤ C * |x - y|)
+  (h0 : U 0 = V 0) (hu : ∀ t ∈ Set.Icc 0 R, 0 < U t) (hv : ∀ t ∈ Set.Icc 0 R, 0 < V t) :
+  Set.EqOn U V (Set.Icc 0 R) ∧ Set.EqOn Y Z (Set.Icc 0 R)
+PLaplace.Radial.euclidean_decay {m : ℕ} {p : ℝ} {U Y f : ℝ → ℝ} (h : Radial m p id f U Y) :
+  Filter.Tendsto U Filter.atTop (nhds 0)
+PLaplace.Hyperbolic.tendsto_zero {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K) :
+  Filter.Tendsto U Filter.atTop (nhds 0)
+PLaplace.InitialBranch.lemma_3_4 {m : ℕ} {p : ℝ} {f U Y : ℝ → ℝ} (h : InitialBranch m p id f U Y)
+  (hf : ContinuousOn f (Set.Ici 0))
+  (hs : p < ↑m + 1 → ∀ s > 0, s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x)
+  (hratio :
+    p < ↑m + 1 →
+      ∃ β A,
+        0 < β ∧
+          β < (↑m + 1) * p / (↑m + 1 - p) - p ∧
+            1 ≤ A ∧ ∀ (s t : ℝ), 0 < s → s ≤ t → Scale.H f p t / Scale.H f p s ≤ A * (t / s) ^ β) :
+  ∃ R > 0, U R = 0 ∧ (∀ r ∈ Set.Ico 0 R, 0 < U r) ∧ 0 < Y R ∧ HasDerivWithinAt U (-Y R) (Set.Iic R) R
+PLaplace.SignedBranch.first_zero {m : ℕ} {p : ℝ} {f U D : ℝ → ℝ} (h : SignedBranch m p id f U D)
+  (hf : ContinuousOn f (Set.Ici 0))
+  (hs : p < ↑m + 1 → ∀ s > 0, s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x)
+  (hratio :
+    p < ↑m + 1 →
+      ∃ β A,
+        0 < β ∧
+          β < (↑m + 1) * p / (↑m + 1 - p) - p ∧
+            1 ≤ A ∧ ∀ (s t : ℝ), 0 < s → s ≤ t → Scale.H f p t / Scale.H f p s ≤ A * (t / s) ^ β) :
+  ∃ R > 0, U R = 0 ∧ (∀ r ∈ Set.Ico 0 R, 0 < U r) ∧ 0 < |D R| ∧ HasDerivWithinAt U (-|D R|) (Set.Iic R) R
+PLaplace.InitialBranch.center_obstruction {m : ℕ} {p : ℝ} {f U Y J : ℝ → ℝ} (h : InitialBranch m p id f U Y) {C : ℝ}
+  (h0 : J 0 = 0) (hc : ContinuousOn J (Set.Ici 0)) (hJ : ∀ s > 0, HasDerivAt J (f s) s)
+  (hest : ∀ R > 0, (∀ t ∈ Set.Icc 0 (2 * R), 0 < U t) → R ^ p * Scale.H f p (U 0) ≤ C ^ p) :
+  U 0 * f (U 0) / J (U 0) ≤ 3 ^ p * p * C ^ p / (p - 1)
+PLaplace.InitialBranch.exp_log_obstruction {p : ℝ} (m : ℕ) (hp : 1 < p) {C : ℝ} (hC : 0 < C) :
+  ∃ B > 0,
+    ∀ {U Y : ℝ → ℝ},
+      InitialBranch m p id Real.exp U Y →
+        B < U 0 →
+          ∃ R > 0, (∀ t ∈ Set.Icc 0 (2 * R), 0 < U t) ∧ ∃ r ∈ Set.Ioo 0 R, C < R * |deriv (fun x => Real.log (U x)) r|
+PLaplace.Manuscript.radial_necessary {m : ℕ} {p C : ℝ} {f : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p)
+  (hc : ContinuousOn f (Set.Ici 0)) (hmf : MonotoneOn f (Set.Ici 0)) (hf : ∀ s > 0, 0 < f s)
+  (hest :
+    ∀ (U Y : ℝ → ℝ),
+      InitialBranch m p id f U Y → ∀ R > 0, (∀ t ∈ Set.Icc 0 (2 * R), 0 < U t) → R ^ p * Scale.H f p (U 0) ≤ C ^ p)
+  (b : ℝ) : b > 0 → b * f b / ∫ (t : ℝ) in 0..b, f t ≤ 3 ^ p * p * C ^ p / (p - 1)
+PLaplace.Manuscript.radial_exponential_test {m : ℕ} {p C : ℝ} (hm : 0 < m) (hp : 1 < p) (hC : 0 < C) :
+  ∃ U Y,
+    InitialBranch m p id Real.exp U Y ∧
+      HasDerivWithinAt U 0 (Set.Ici 0) 0 ∧
+        (∃ R > 0, (∀ t ∈ Set.Icc 0 (2 * R), 0 < U t) ∧ ∃ r ∈ Set.Ioo 0 R, C < R * |deriv (fun x => Real.log (U x)) r|) ∧
+          ∃ T > 0, U T = 0 ∧ (∀ t ∈ Set.Ico 0 T, 0 < U t) ∧ 0 < Y T ∧ HasDerivWithinAt U (-Y T) (Set.Iic T) T
+PLaplace.Riccati.equation {m : ℕ} {p K r : ℝ} {f U Y : ℝ → ℝ} (h : InitialBranch m p (Flux.S K) f U Y) (hk : 0 < K)
+  (hr : 0 < r) (hu : ∀ t ∈ Set.Icc 0 r, 0 < U t) :
+  HasDerivAt (fun t => (Y t / U t) ^ (p - 1))
+    (f (U r) / U r ^ (p - 1) + (p - 1) * (Y r / U r) ^ p - ↑m * (Flux.C K r / Flux.S K r) * (Y r / U r) ^ (p - 1)) r
+PLaplace.Riccati.constant_barrier {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : InitialBranch m p (Flux.S K) f U Y)
+  (hk : 0 < K) (hf : ∀ s ∈ Set.Ioc 0 (U 0), f s / s ^ (p - 1) ≤ (↑m * K / p) ^ p) :
+  Radial m p (Flux.S K) f U Y ∧ ∀ t ≥ 0, Y t / U t < ↑m * K / p ∧ U 0 * Real.exp (-(↑m * K / p) * t) ≤ U t
+PLaplace.Riccati.small_initial_values {m : ℕ} {p K : ℝ} {f : ℝ → ℝ} (hk : 0 < K) {L : ℝ}
+  (hlim : Filter.Tendsto (fun s => f s / s ^ (p - 1)) (nhdsWithin 0 (Set.Ioi 0)) (nhds L)) (hL : L < (↑m * K / p) ^ p) :
+  ∃ ε > 0,
+    ∀ (U Y : ℝ → ℝ),
+      InitialBranch m p (Flux.S K) f U Y →
+        U 0 < ε →
+          Radial m p (Flux.S K) f U Y ∧ ∀ t ≥ 0, Y t / U t < ↑m * K / p ∧ U 0 * Real.exp (-(↑m * K / p) * t) ≤ U t
+def PLaplace.Phase.P : (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ → ℝ :=
+fun U Y p s => Y (Phase.radius U s) ^ p
+PLaplace.Phase.lemma_4_8 {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K)
+  (hf : ∀ s > 0, DifferentiableAt ℝ f s) :
+  ContDiffOn ℝ 1 (Phase.P U Y p) (Set.Ioc 0 (U 0)) ∧
+    Phase.P U Y p (U 0) = 0 ∧
+      HasDerivWithinAt (Phase.P U Y p) (-(p / ((↑m + 1) * (p - 1))) * f (U 0)) (Set.Iic (U 0)) (U 0) ∧
+        ∀ s ∈ Set.Ioo 0 (U 0),
+          DifferentiableAt ℝ (deriv (Phase.P U Y p)) s ∧
+            ↑m * Phase.P U Y p s * ((p - 1) / p * deriv (deriv (Phase.P U Y p)) s + deriv f s) +
+                ↑m ^ 2 * K ^ 2 * Phase.P U Y p s ^ (2 - 2 / p) =
+              ((p - 1) / p * deriv (Phase.P U Y p) s + f s) * ((↑m + 1) * (p - 1) / p * deriv (Phase.P U Y p) s + f s)
+PLaplace.Hyperbolic.lemma_4_9 {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K) {r : ℝ}
+  (hr : 0 < r) :
+  f (U r) / |deriv U r| ^ (p - 1) ≤ Flux.S K r ^ m / ∫ (t : ℝ) in 0..r, Flux.S K t ^ m ∧
+    Flux.S K r ^ m / ∫ (t : ℝ) in 0..r, Flux.S K t ^ m < (↑m + 1) * K / Real.tanh (K * r)
+PLaplace.Phase.speed_asymptotic {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K) :
+  Filter.Tendsto (fun r => Y r ^ (p - 1) / Flux.S K r) (nhdsWithin 0 (Set.Ioi 0)) (nhds (f (U 0) / (↑m + 1)))
+PLaplace.Phase.pole_ratio {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K) :
+  Filter.Tendsto (fun r => Y r ^ p / (U 0 - U r)) (nhdsWithin 0 (Set.Ioi 0)) (nhds (p / ((↑m + 1) * (p - 1)) * f (U 0)))
+PLaplace.Hyperbolic.log_gradient_bound {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K)
+  {r : ℝ} (hr : 0 < r) : Y r / U r < ↑m * (Flux.C K r / Flux.S K r) / (p - 1)
+PLaplace.Hyperbolic.eventual_log_gradient_lt {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y)
+  (hk : 0 < K) {c : ℝ} (hc : ↑m * K / (p - 1) < c) : ∀ᶠ (t : ℝ) in Filter.atTop, Y t / U t < c
+PLaplace.Hyperbolic.upper_at_infinity {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K)
+  {l α : ℝ} (hl : 0 ≤ l) (hlim : Filter.Tendsto (fun s => f s / s ^ (p - 1)) (nhdsWithin 0 (Set.Ioi 0)) (nhds l))
+  (hα : IsGreatest {x | 0 ≤ x ∧ l + (p - 1) * x ^ p - ↑m * K * x ^ (p - 1) = 0} α) {c : ℝ} (hc : α < c) :
+  ∀ᶠ (t : ℝ) in Filter.atTop, Y t / U t < c
+PLaplace.Pohozaev.energy_deriv {m : ℕ} {p a r : ℝ} {f U Y J : ℝ → ℝ} (h : Radial m p id f U Y) (hr : 0 < r)
+  (hy : 0 < Y r) (hJ : HasDerivAt J (f (U r)) (U r)) (ha : a * p = ↑m + 1 - p) :
+  HasDerivAt (Pohozaev.P m p a J U Y) (r ^ m * ((↑m + 1) * J (U r) - a * (U r * f (U r)))) r
+PLaplace.Pohozaev.quotient_deriv {m : ℕ} {p a r : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p id f U Y) (hr : 0 < r)
+  (hy : 0 < Y r) (J : ℝ → ℝ) (ha : a * p = ↑m + 1 - p) :
+  HasDerivAt (Pohozaev.Z m p U Y)
+    ((p * Pohozaev.P m p a J U Y r + r ^ (m + 1) * (U r * f (U r)) - p * (r ^ (m + 1) * J (U r))) /
+      (Pohozaev.E m p U r * r))
+    r
+PLaplace.Pohozaev.P_nonneg {m : ℕ} {p a q : ℝ} {f U Y J : ℝ → ℝ} (h : Radial m p id f U Y) (ha : 0 < a)
+  (hap : a * p = ↑m + 1 - p) (haq : a * q = ↑m + 1) (hc : Continuous J) (hJ : ∀ s > 0, HasDerivAt J (f s) s)
+  (hs : ∀ s ∈ Set.Ioc 0 (U 0), s * f s ≤ q * J s) (r : ℝ) (hr : 0 < r) : 0 ≤ Pohozaev.P m p a J U Y r
+PLaplace.Pohozaev.uniform_E {m : ℕ} {p q : ℝ} {f U Y J : ℝ → ℝ} (h : Radial m p id f U Y) (hpq : p < q)
+  (hcrit : (↑m + 1 - p) * q = (↑m + 1) * p) (hj : 0 < J (U 0))
+  (hratio : AntitoneOn (fun s => J s / s ^ q) (Set.Ioc 0 (U 0))) {C : ℝ} (hc : 0 < C)
+  (hA : ∀ r > 0, r ^ (m + 1) * J (U r) ≤ C * Pohozaev.E m p U r) : ∃ D > 0, ∀ r > 0, Pohozaev.E m p U r ≤ D
+PLaplace.Radial.euclidean_bounds {m : ℕ} {p : ℝ} {U Y f : ℝ → ℝ} (h : Radial m p id f U Y) :
+  ∃ C, 0 < C ∧ ∀ r > 0, r * Y r ≤ C * U r ∧ r ^ p * f (U r) ≤ C * U r ^ (p - 1)
+PLaplace.Radial.euclidean_range {m : ℕ} {p : ℝ} {U Y f : ℝ → ℝ} (h : Radial m p id f U Y) (s : ℝ) :
+  s ∈ Set.Ioo 0 (U 0) → ∃ r > 0, U r = s
+PLaplace.Radial.lemma_4_11 {m : ℕ} {p : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p id f U Y) (hf : ContinuousOn f (Set.Ici 0))
+  (hs : ∀ s ∈ Set.Ioc 0 (U 0), s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x) :
+  ∃ c > 0, ∀ s ∈ Set.Ioc 0 (U 0), f s = c * s ^ ((↑m + 1) * p / (↑m + 1 - p) - 1)
+PLaplace.SignedBranch.critical_source {m : ℕ} {p : ℝ} {f U D : ℝ → ℝ} (h : SignedBranch m p id f U D)
+  (hu : ∀ r ≥ 0, 0 < U r) (hf : ContinuousOn f (Set.Ici 0))
+  (hs : ∀ s ∈ Set.Ioc 0 (U 0), s * f s ≤ (↑m + 1) * p / (↑m + 1 - p) * ∫ (x : ℝ) in 0..s, f x) :
+  ∃ c > 0, ∀ s ∈ Set.Ioc 0 (U 0), f s = c * s ^ ((↑m + 1) * p / (↑m + 1 - p) - 1)
 PLaplace.Conformal.normal_identity (n p h d dd B w L N : ℝ) (hw : 0 < w)
   (htrace : L + (p - 2) * N = w ^ (1 - p / 2) * (h * w ^ (p / 2) + B * (1 - w ^ (p / 2)))) :
   -(p - 2) * (dd * w + d * N) - (dd * w + d * L) + (p - 2) * d ^ 2 * w - (n + p - 4) / 2 * d ^ 2 * w =
@@ -135,7 +765,7 @@ PLaplace.Conformal.complete_length_metric.{u_1, u_2} {X : Type u_1} {Y : Type u_
 PLaplace.Conformal.sphere_threshold {p a b : ℝ} (hp : 2 < p) (ha : 0 < a) :
   (∀ (y : ℝ), 0 < y → y ≤ 1 → 0 ≤ Conformal.sphere p a b y) ↔ 2 * b ≤ p * a
 PLaplace.Conformal.sphere_minimum {p a b : ℝ} (hp : 2 < p) (ha : 0 < a) :
-  let x := Conformal.minimizer p a b;
+  have x := Conformal.minimizer p a b;
   0 < x ∧
     x ≤ 1 ∧
       ∀ (y : ℝ),
@@ -146,14 +776,14 @@ PLaplace.Conformal.sphere_minimum {p a b : ℝ} (hp : 2 < p) (ha : 0 < a) :
 PLaplace.Conformal.hemisphere_bound {n p q d B w k r A A' : ℝ} (hp : 2 < p) (hd : 0 < d) (hB : 0 < B) (hw : 0 < w)
   (hw' : w ≤ 1) (hq : q * d = k) (hr : k * (1 + r) = 2 * k - d ^ 2) (hA : 0 ≤ A + (n + p - 2) / 2 * k)
   (hchange : r * A' - A = Conformal.change n p ((n - 1) * q) (-d) (q * -d + (-d) ^ 2) B w) :
-  let κ := (n + p - 2) / 2 * k;
-  let x := Conformal.minimizer p (d * B) (κ * (1 + r));
-  let m := Conformal.sphere p (d * B) (κ * (1 + r)) x;
+  have κ := (n + p - 2) / 2 * k;
+  have x := Conformal.minimizer p (d * B) (κ * (1 + r));
+  have m := Conformal.sphere p (d * B) (κ * (1 + r)) x;
   m ≤ r * (A' - κ) ∧ (r * (A' - κ) = m ↔ A = -κ ∧ w = x)
 PLaplace.Conformal.hyperbolic_ball_bound {n p q d B w k r A A' : ℝ} (hn : 2 < n) (hp : 0 < p) (hp' : p ≤ 2) (hq : 0 < q)
   (hd : 0 < d) (hB : 0 < B) (hflux : B < n * q) (hw : 0 < w) (hw' : w ≤ 1) (hr : k * (r - 1) = 2 * q * d + d ^ 2)
   (hchange : r * A' - A = Conformal.change n p ((n - 1) * q) d (q * d + d ^ 2) B w) :
-  let κ := (n + p - 2) / 2 * k;
+  have κ := (n + p - 2) / 2 * k;
   A + κ ≤ r * (A' + κ) ∧ (r * (A' + κ) = A + κ ↔ w = 1)
 PLaplace.Conformal.attained_hemisphere_bound.{u_1} {X : Type u_1} {p a b : ℝ} (hp : 2 < p) (ha : 0 < a) (w E : X → ℝ)
   (hw : ∀ (x : X), 0 < w x ∧ w x ≤ 1) (hE : ∀ (x : X), 0 ≤ E x)
@@ -193,4 +823,742 @@ PLaplace.Peak.noValley {a D M m₁ m₂ m₃ z₁ z₂ z₃ : ℝ} (ha : 0 < a) 
   (hq1 : 0 < Peak.Q a D M m₁ z₁) (hq2 : Peak.Q a D M m₂ z₂ ≤ 0) (hq3 : 0 < Peak.Q a D M m₃ z₃) : False
 PLaplace.Critical.cancel_source {α p m A B P P' E Z' : ℝ} (hp : P' = α * (m * A - B))
   (hz : E * Z' = p * P + B - p * A) : α * E * Z' + P' = α * (p * P + (m - p) * A)
+def PLaplace.Normal.LocalData.WeakOn.{u_1, u_2} : {ι : Type u_1} →
+  {E : Type u_2} →
+    [inst : Fintype ι] →
+      [inst_1 : NormedAddCommGroup E] →
+        [inst_2 : NormedSpace ℝ E] →
+          Normal.LocalData ι E →
+            [inst : MeasurableSpace E] → MeasureTheory.Measure E → ℝ → (E → ℝ) → (ℝ → ℝ) → Set E → Prop :=
+fun {ι} {E} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E] d [MeasurableSpace E] μ p v f O =>
+  ∀ (φ : E → ℝ),
+    ContDiff ℝ (↑⊤) φ →
+      HasCompactSupport φ →
+        tsupport φ ⊆ O →
+          ∫ (x : E), ∑ i, d.weightedFlux p (Normal.density d.G) v i x * Normal.part (d.e i) φ x ∂μ =
+            ∫ (x : E), Normal.density d.G x * f (v x) * φ x ∂μ
+def PLaplace.Normal.LocalData.weightedFlux.{u_1, u_2} : {ι : Type u_1} →
+  {E : Type u_2} →
+    [inst : Fintype ι] →
+      [inst_1 : NormedAddCommGroup E] →
+        [inst_2 : NormedSpace ℝ E] → Normal.LocalData ι E → ℝ → (E → ℝ) → (E → ℝ) → Option ι → E → ℝ :=
+fun {ι} {E} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E] d p ρ v i z =>
+  d.Q v z ^ (p / 2 - 1) * d.raisedFlux ρ v i z
+def PLaplace.Normal.density.{u_1, u_2} : {ι : Type u_1} →
+  {E : Type u_2} → [Fintype ι] → [DecidableEq ι] → (ι → ι → E → ℝ) → E → ℝ :=
+fun {ι} {E} [Fintype ι] [DecidableEq ι] G x => √(Matrix.of fun i j => G i j x).det
+PLaplace.Normal.density_deriv.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [DecidableEq ι]
+  [NormedAddCommGroup E] [NormedSpace ℝ E] {G g : ι → ι → E → ℝ} {x : E} (a : E)
+  (hG : ∀ (i j : ι), ContDiffAt ℝ 1 (G i j) x) (hg : ∀ (i j : ι), g i j = g j i)
+  (hi : ∀ (i j : ι), ∑ k, g i k x * G k j x = if i = j then 1 else 0) (hd : 0 < (Matrix.of fun i j => G i j x).det) :
+  ContDiffAt ℝ 1 (Normal.density G) x ∧
+    Normal.part a (Normal.density G) x = Normal.density G x / 2 * ∑ b, ∑ c, g b c x * Normal.part a (G b c) x
+PLaplace.Normal.weak_to_pointwise.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : MeasureTheory.Measure E}
+  [μ.IsAddHaarMeasure] {U : Set E} {e : ι → E} {F : ι → E → ℝ} {f : E → ℝ} (hU : IsOpen U)
+  (hF : ∀ (i : ι), ∀ y ∈ U, ContDiffAt ℝ 1 (F i) y) (hf : ContinuousOn f U)
+  (hw :
+    ∀ (φ : E → ℝ),
+      ContDiff ℝ (↑⊤) φ →
+        HasCompactSupport φ →
+          tsupport φ ⊆ U → ∫ (x : E), ∑ i, F i x * Normal.part (e i) φ x ∂μ = ∫ (x : E), f x * φ x ∂μ)
+  (x : E) : x ∈ U → -∑ i, Normal.part (e i) (F i) x = f x
+PLaplace.Normal.LocalData.weak_comp.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] (d : Normal.LocalData ι E) [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+  {μ : MeasureTheory.Measure E} [μ.IsAddHaarMeasure] {O : Set E} {p : ℝ} {U f : ℝ → ℝ} (hO : O ∈ nhds d.x)
+  (hsy : ∀ᶠ (y : E) in nhds d.x, ∀ (i j : Option ι), d.G i j y = d.G j i y) (hu : ContDiffAt ℝ 3 U (d.V d.x))
+  (ha : deriv U (d.V d.x) < 0) (hf : ContDiffAt ℝ 1 f (U (d.V d.x))) (he : d.WeakOn μ p (U ∘ d.V) f O) :
+  ∀ᶠ (y : E) in nhds d.x, -d.pOp p (U ∘ d.V) y = f (U (d.V y))
+def PLaplace.Normal.LocalData.source : ℝ → (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ :=
+fun p U f s => f (U s) / |deriv U s| ^ (p - 1)
+def PLaplace.Normal.LocalData.rate : ℝ → (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ :=
+fun p U f s => Normal.LocalData.source p U f s - (p - 1) * deriv (deriv U) s / deriv U s
+def PLaplace.Normal.LocalData.corrected.{u_1, u_2} : {ι : Type u_1} →
+  {E : Type u_2} →
+    [inst : Fintype ι] →
+      [inst_1 : NormedAddCommGroup E] → [inst_2 : NormedSpace ℝ E] → Normal.LocalData ι E → ℝ → ℝ → (ℝ → ℝ) → E → ℝ :=
+fun {ι} {E} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E] d p a f y =>
+  d.W y ^ (p / 2) / p - (∫ (t : ℝ) in a..d.V y, Normal.LocalData.source p Normal.LocalData.expNeg f t) / (p - 1)
+PLaplace.Normal.LocalData.weak_lemma_2_3.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] (d : Normal.LocalData ι E) [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+  {μ : MeasureTheory.Measure E} [μ.IsAddHaarMeasure] {O : Set E} {p a : ℝ} {f : ℝ → ℝ} (hp : 1 < p)
+  (hf : ∀ s ∈ Set.uIcc a (d.V d.x), ContDiffAt ℝ 1 f (Normal.LocalData.expNeg s)) (hO : O ∈ nhds d.x)
+  (hsy : ∀ᶠ (y : E) in nhds d.x, ∀ (i j : Option ι), d.G i j y = d.G j i y)
+  (he : d.WeakOn μ p (Normal.LocalData.expNeg ∘ d.V) f O) :
+  d.divLinear p (d.corrected p a f) =
+    d.W d.x ^ (p - 2) * (Normal.weightedEnergy p d.chart.H + d.c ^ 2 * Normal.ric00 d.chart.B) +
+          p * (p - 1) * d.W d.x ^ (p / 2 - 1) * (d.c * Normal.part (d.e none) (d.corrected p a f) d.x) +
+        Normal.LocalData.source p Normal.LocalData.expNeg f (d.V d.x) * d.W d.x ^ (p / 2) -
+      Normal.LocalData.source p Normal.LocalData.expNeg f (d.V d.x) ^ 2
+PLaplace.Normal.LocalData.weak_lemma_3_1.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] (d : Normal.LocalData ι E) [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+  {μ : MeasureTheory.Measure E} [μ.IsAddHaarMeasure] {O : Set E} [Nonempty ι] [DecidableEq ι] {p : ℝ} {U f : ℝ → ℝ}
+  (hu : ContDiffAt ℝ 3 U (d.V d.x)) (ha : deriv U (d.V d.x) < 0) (hf : ContDiffAt ℝ 1 f (U (d.V d.x)))
+  (hO : O ∈ nhds d.x) (hsy : ∀ᶠ (y : E) in nhds d.x, ∀ (i j : Option ι), d.G i j y = d.G j i y)
+  (he : d.WeakOn μ p (U ∘ d.V) f O) (hp : 1 < p) :
+  d.pOp p d.V d.x =
+      Normal.LocalData.rate p U f (d.V d.x) * d.W d.x ^ (p / 2) +
+        Normal.LocalData.source p U f (d.V d.x) * (1 - d.W d.x ^ (p / 2)) ∧
+    (IsLocalMax d.W d.x →
+      d.W d.x = 1 →
+        ∀ (K : ℝ),
+          d.Lp p 1 ≤ 0 ∧
+            d.Lp p 1 / 2 =
+              Bochner.energy
+                      (Bochner.shift (fun i j => d.chart.H (some i) (some j))
+                        (Normal.LocalData.rate p U f (d.V d.x) / ↑(Fintype.card ι))) +
+                    d.c ^ 2 * Normal.ric00 d.chart.B +
+                  ↑(Fintype.card ι) * K ^ 2 +
+                (deriv (Normal.LocalData.rate p U f) (d.V d.x) +
+                    Normal.LocalData.rate p U f (d.V d.x) ^ 2 / ↑(Fintype.card ι) -
+                  ↑(Fintype.card ι) * K ^ 2))
+PLaplace.Normal.LocalData.weak_lemma_3_2.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : MeasureTheory.Measure E}
+  [μ.IsAddHaarMeasure] [Nonempty ι] (p D : ℝ) (hp : 1 < p) (hD : 0 ≤ D) :
+  ∃ C,
+    0 ≤ C ∧
+      ∀ (d : Normal.LocalData ι E) (k K : ℝ) (U f : ℝ → ℝ) (O : Set E),
+        0 ≤ K →
+          K ≤ k →
+            K ≤ D →
+              0 < d.V d.x →
+                ContDiffAt ℝ 3 U (d.V d.x) →
+                  deriv U (d.V d.x) < 0 →
+                    ContDiffAt ℝ 1 f (U (d.V d.x)) →
+                      O ∈ nhds d.x →
+                        (∀ᶠ (y : E) in nhds d.x, ∀ (i j : Option ι), d.G i j y = d.G j i y) →
+                          d.WeakOn μ p (U ∘ d.V) f O →
+                            (∀ᶠ (t : ℝ) in nhds (d.V d.x),
+                                HasDerivAt (fun s => Existence.weight k s ^ Fintype.card ι * |deriv U s| ^ (p - 1))
+                                  (Existence.weight k t ^ Fintype.card ι * f (U t)) t) →
+                              d.W d.x ∈ Set.Icc (1 / 2) (3 / 2) →
+                                |Normal.LocalData.rate p U f (d.V d.x)| ≤ D →
+                                  |deriv (Normal.LocalData.rate p U f) (d.V d.x)| ≤ D →
+                                    |Normal.LocalData.source p U f (d.V d.x)| ≤ D →
+                                      |deriv (Normal.LocalData.source p U f) (d.V d.x)| ≤ D →
+                                        -↑(Fintype.card ι) * K ^ 2 ≤ Normal.ric00 d.chart.B →
+                                          1 / 2 * d.W d.x ^ (1 - p / 2) * d.Lp p 1 ≥
+                                            ↑(Fintype.card ι) * (k ^ 2 - K ^ 2) -
+                                              C * (|d.W d.x - 1| + √(∑ i, Normal.part (d.e i) d.W d.x ^ 2))
+'PLaplace.Normal.LocalData.weak_lemma_2_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.Normal.LocalData.weak_lemma_3_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.Normal.LocalData.weak_lemma_3_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Conformal.sphere_sub_two_strict {p a b y : ℝ} (hp : 1 < p) (ha : 0 < a) (hb : 0 < b) (hy : 0 < y)
+  (hy' : y ≤ 1) : -b < Conformal.sphere p a b y
+PLaplace.Conformal.sphere_sub_two_limit {p : ℝ} (hp : p < 2) (a b : ℝ) :
+  Filter.Tendsto (Conformal.sphere p a b) (nhdsWithin 0 (Set.Ioi 0)) (nhds (-b))
+PLaplace.Conformal.sphere_sub_two_glb {p a b : ℝ} (hp : 1 < p) (hp' : p < 2) (ha : 0 < a) (hb : 0 < b) :
+  IsGLB (Conformal.sphere p a b '' Set.Ioc 0 1) (-b) ∧ -b ∉ Conformal.sphere p a b '' Set.Ioc 0 1
+PLaplace.Conformal.sphere_two (a b y : ℝ) : Conformal.sphere 2 a b y = (a - b) * (1 - y)
+PLaplace.Conformal.sphere_two_glb (a b : ℝ) : IsGLB (Conformal.sphere 2 a b '' Set.Ioc 0 1) (min 0 (a - b))
+PLaplace.Conformal.sphere_two_eq_iff {y : ℝ} (a b : ℝ) (hy : 0 < y) :
+  Conformal.sphere 2 a b y = min 0 (a - b) ↔ a = b ∨ b < a ∧ y = 1
+PLaplace.Conformal.sphere_two_threshold (a b : ℝ) : (∀ (y : ℝ), 0 < y → y ≤ 1 → 0 ≤ Conformal.sphere 2 a b y) ↔ b ≤ a
+def PLaplace.Picone.grad.{u_1, u_2} : {E : Type u_1} →
+  {F : Type u_2} →
+    [inst : NormedAddCommGroup E] →
+      [inst_1 : NormedSpace ℝ E] →
+        [inst_2 : NormedAddCommGroup F] →
+          [inst_3 : InnerProductSpace ℝ F] → (E → (E →L[ℝ] ℝ) →L[ℝ] F) → (E → ℝ) → E → F :=
+fun {E} {F} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F] A u x =>
+  (A x) (fderiv ℝ u x)
+def PLaplace.Picone.Weak.{u_1, u_2} : {E : Type u_1} →
+  {F : Type u_2} →
+    [inst : NormedAddCommGroup E] →
+      [inst_1 : NormedSpace ℝ E] →
+        [inst_2 : MeasurableSpace E] →
+          [inst_3 : NormedAddCommGroup F] →
+            [inst_4 : InnerProductSpace ℝ F] →
+              MeasureTheory.Measure E → (E → (E →L[ℝ] ℝ) →L[ℝ] F) → ℝ → (E → ℝ) → (ℝ → ℝ) → Prop :=
+fun {E} {F} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    μ A p u f =>
+  ∀ (φ : E → ℝ),
+    LocallyLipschitz φ →
+      HasCompactSupport φ →
+        MeasureTheory.Integrable
+            (fun x => ‖Picone.grad A u x‖ ^ (p - 2) * inner ℝ (Picone.grad A u x) (Picone.grad A φ x)) μ ∧
+          MeasureTheory.Integrable (fun x => f (u x) * φ x) μ ∧
+            ∫ (x : E), ‖Picone.grad A u x‖ ^ (p - 2) * inner ℝ (Picone.grad A u x) (Picone.grad A φ x) ∂μ =
+              ∫ (x : E), f (u x) * φ x ∂μ
+def PLaplace.Picone.test.{u_1} : {E : Type u_1} → ℝ → (E → ℝ) → (E → ℝ) → E → ℝ :=
+fun {E} p u η x => η x ^ p * u x ^ (1 - p)
+PLaplace.Picone.test_local.{u_1} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] {p : ℝ} {u η : E → ℝ}
+  {L : NNReal} (hp : 1 < p) (hu : ∀ (x : E), 0 < u x) (hu' : ContDiff ℝ 1 u) (hη : LipschitzWith L η) :
+  LocallyLipschitz (Picone.test p u η)
+PLaplace.Picone.test_compact.{u_1} {E : Type u_1} [NormedAddCommGroup E] {p : ℝ} {u η : E → ℝ} (hp : 1 < p)
+  (hη : HasCompactSupport η) : HasCompactSupport (Picone.test p u η)
+PLaplace.Picone.grad_test.{u_1, u_2} {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F] {p : ℝ} {u η : E → ℝ} {x : E} (A : E → (E →L[ℝ] ℝ) →L[ℝ] F)
+  (hp : 1 < p) (hu : 0 < u x) (hu' : DifferentiableAt ℝ u x) (hη : DifferentiableAt ℝ η x) :
+  Picone.grad A (Picone.test p u η) x =
+    (p * η x ^ (p - 1) * u x ^ (1 - p)) • Picone.grad A η x + (η x ^ p * ((1 - p) * u x ^ (-p))) • Picone.grad A u x
+PLaplace.Picone.energy_integrable.{u_1, u_2} {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+  (μ : MeasureTheory.Measure E) [MeasureTheory.IsLocallyFiniteMeasure μ] (A : E → (E →L[ℝ] ℝ) →L[ℝ] F) {η : E → ℝ}
+  {L : NNReal} {p : ℝ} (hA : Continuous A) (hη : LipschitzWith L η) (hc : HasCompactSupport η) (hp : 1 < p) :
+  MeasureTheory.Integrable (fun x => ‖(A x) (fderiv ℝ η x)‖ ^ p) μ
+PLaplace.Picone.picone_bound.{u_1} {F : Type u_1} [NormedAddCommGroup F] [InnerProductSpace ℝ F] (p u t : ℝ)
+  (hp : 1 < p) (hu : 0 < u) (ht : 0 ≤ t) (a b : F) :
+  ‖a‖ ^ (p - 2) * inner ℝ a ((p * t ^ (p - 1) * u ^ (1 - p)) • b + (t ^ p * ((1 - p) * u ^ (-p))) • a) ≤ ‖b‖ ^ p
+PLaplace.Picone.weak_lemma_2_5.{u_1, u_2} {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ E]
+  {μ ν : MeasureTheory.Measure E} [MeasureTheory.IsLocallyFiniteMeasure μ] [ν.IsAddHaarMeasure]
+  {A : E → (E →L[ℝ] ℝ) →L[ℝ] F} {p : ℝ} {u η : E → ℝ} {f : ℝ → ℝ} {L : NNReal} (hμ : μ.AbsolutelyContinuous ν)
+  (hA : Continuous A) (hp : 1 < p) (hu : ∀ (x : E), 0 < u x) (hu' : ContDiff ℝ 1 u) (hw : Picone.Weak μ A p u f)
+  (hη : LipschitzWith L η) (ht : ∀ (x : E), 0 ≤ η x) (hc : HasCompactSupport η) :
+  ∫ (x : E), f (u x) / u x ^ (p - 1) * η x ^ p ∂μ ≤ ∫ (x : E), ‖Picone.grad A η x‖ ^ p ∂μ
+'PLaplace.Picone.weak_lemma_2_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Dirichlet.solution_operator.{u_1} {V : Type u_1} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+  {B : V →L[ℝ] V →L[ℝ] ℝ} {a : ℝ} [CompleteSpace V] (ha : 0 < a) (mass energy : V → ℝ) (hm : ∀ (v : V), 0 ≤ mass v)
+  (he : ∀ (v : V), 0 ≤ energy v) (hn : ∀ (v : V), ‖v‖ * ‖v‖ = mass v + energy v)
+  (hell : ∀ (v : V), mass v + a * energy v ≤ (B v) v) :
+  ∃ S,
+    (∀ (ℓ : StrongDual ℝ V) (u : V), (∀ (v : V), (B u) v = ℓ v) ↔ u = S ℓ) ∧
+      ∀ (ℓ₁ ℓ₂ : StrongDual ℝ V), min 1 a * ‖S ℓ₁ - S ℓ₂‖ ≤ ‖ℓ₁ - ℓ₂‖
+'PLaplace.Dirichlet.solution_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TauCeti.integral_fderiv_apply_eq_zero_of_hasCompactSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Normal.LocalData.weightedFlux_scale.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] (d : Normal.LocalData ι E) {t : ℝ} (ht : 0 < t) (p : ℝ) (ρ u : E → ℝ) (i : Option ι) (x : E) :
+  d.weightedFlux p ρ (fun y => t * u y) i x = t ^ (p - 1) * d.weightedFlux p ρ u i x
+PLaplace.Normal.LocalData.scaled_supremum.{u_3} {α : Type u_3} {u : α → ℝ} {O : Set α} {a t : ℝ} (ht : 0 < t)
+  (ha : IsLUB (u '' O) a) : IsLUB ((fun x => t * u x) '' O) (t * a)
+PLaplace.Normal.LocalData.weak_critical_scale.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι]
+  [NormedAddCommGroup E] [NormedSpace ℝ E] (d : Normal.LocalData ι E) [MeasurableSpace E] {μ : MeasureTheory.Measure E}
+  {O : Set E} {u : E → ℝ} {f : ℝ → ℝ} {a c p q : ℝ} (hpq : p < q) (hc : 0 < c) (hu : ∀ x ∈ O, u x ∈ Set.Ioc 0 a)
+  (hf : ∀ s ∈ Set.Ioc 0 a, f s = c * s ^ (q - 1)) (he : d.WeakOn μ p u f O) :
+  have t := c ^ (1 / (q - p));
+  0 < t ∧ (∀ x ∈ O, t * u x ∈ Set.Ioc 0 (t * a)) ∧ d.WeakOn μ p (fun x => t * u x) (fun s => s ^ (q - 1)) O
+'PLaplace.Normal.LocalData.weak_critical_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+def PLaplace.CriticalBubble.scale : ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun n p a c => (p - 1) / (n - p) * (c / n) ^ (1 / (p - 1)) * a ^ ((n * p / (n - p) - p) / (p - 1))
+def PLaplace.CriticalBubble.profile : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun n p a c r => a * CriticalBubble.base n p a c r ^ (-((n - p) / p))
+PLaplace.CriticalBubble.profile_normalization {n p a c : ℝ} (hp : 1 < p) (hn : p < n) (ha : 0 < a) (hc : 0 < c) :
+  have t := c ^ (1 / (n * p / (n - p) - p));
+  ∀ (r : ℝ), CriticalBubble.profile n p (t * a) 1 r = t * CriticalBubble.profile n p a c r
+PLaplace.CriticalBubble.profile_deriv {n p a c r : ℝ} (hp : 1 < p) (hn : p < n) (ha : 0 < a) (hc : 0 < c) (hr : 0 ≤ r) :
+  HasDerivAt (CriticalBubble.profile n p a c)
+    (-(CriticalBubble.profile n p a c r * ((n - p) / (p - 1) * CriticalBubble.scale n p a c) * r ^ (p / (p - 1) - 1) /
+        CriticalBubble.base n p a c r))
+    r
+PLaplace.CriticalBubble.deriv_zero {n p a c : ℝ} (hp : 1 < p) (hn : p < n) (ha : 0 < a) (hc : 0 < c) :
+  deriv (CriticalBubble.profile n p a c) 0 = 0
+PLaplace.CriticalBubble.criticalF {n p a c r : ℝ} (hp : 1 < p) (hn : p < n) (ha : 0 < a) (hc : 0 < c) (hr : 0 ≤ r) :
+  |deriv (CriticalBubble.profile n p a c) r| ^ p =
+    c * (n - p) / (n * (p - 1)) * CriticalBubble.profile n p a c r ^ (n * p / (n - p)) *
+      ((a / CriticalBubble.profile n p a c r) ^ (p / (n - p)) - 1)
+'PLaplace.CriticalBubble.criticalF' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.HeightExtension.source_extension {f : ℝ → ℝ} {p β B B' : ℝ} (hp : 1 < p) (hB : 0 < B) (hBB : B < B')
+  (hβ : 0 < β) (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s)
+  (h0 : Filter.Tendsto (Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0))
+  (hel : ∀ s ∈ Set.Ioo 0 B', 0 ≤ s * deriv (Scale.H f p) s ∧ s * deriv (Scale.H f p) s ≤ β * Scale.H f p s) :
+  ∃ g,
+    ContDiffOn ℝ 2 g (Set.Ioi 0) ∧
+      (∀ s > 0, 0 < g s) ∧
+        MonotoneOn g (Set.Ioi 0) ∧
+          Set.EqOn g f (Set.Ioc 0 B) ∧
+            Filter.Tendsto (Scale.H g p) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) ∧
+              Filter.Tendsto (Scale.H g p) Filter.atTop Filter.atTop ∧
+                (∀ s > 0, 0 ≤ s * deriv (Scale.H g p) s ∧ s * deriv (Scale.H g p) s ≤ β * Scale.H g p s) ∧
+                  (∀ s > 0, s * deriv g s ≤ (p - 1 + β) * g s) ∧
+                    (∀ (s t : ℝ), 0 < s → s ≤ t → Scale.H g p t / Scale.H g p s ≤ (t / s) ^ β) ∧
+                      ∀ (q : ℝ), β < q - p → Existence.Subcritical g p q 0
+structure PLaplace.HeightExtension.ProfileBelow (m : ℕ) (p B : ℝ) (S f U Y : ℝ → ℝ) : Prop
+number of parameters: 7
+fields:
+  PLaplace.HeightExtension.ProfileBelow.hm : 0 < m
+  PLaplace.HeightExtension.ProfileBelow.hp : 1 < p
+  PLaplace.HeightExtension.ProfileBelow.initial : U 0 ≤ B
+  PLaplace.HeightExtension.ProfileBelow.pos : ∀ r ≥ 0, 0 < U r
+  PLaplace.HeightExtension.ProfileBelow.nonneg : ∀ r ≥ 0, 0 ≤ Y r
+  PLaplace.HeightExtension.ProfileBelow.pole : Y 0 = 0
+  PLaplace.HeightExtension.ProfileBelow.cu : ContinuousOn U (Set.Ici 0)
+  PLaplace.HeightExtension.ProfileBelow.cy : ContinuousOn Y (Set.Ici 0)
+  PLaplace.HeightExtension.ProfileBelow.du : ∀ r > 0, HasDerivAt U (-Y r) r
+  PLaplace.HeightExtension.ProfileBelow.flux : ∀ r > 0,
+      HasDerivAt (fun t => S t ^ m * Y t ^ (p - 1)) (S r ^ m * f (U r)) r
+constructor:
+  PLaplace.HeightExtension.ProfileBelow.mk {m : ℕ} {p B : ℝ} {S f U Y : ℝ → ℝ} (hm : 0 < m) (hp : 1 < p)
+    (initial : U 0 ≤ B) (pos : ∀ r ≥ 0, 0 < U r) (nonneg : ∀ r ≥ 0, 0 ≤ Y r) (pole : Y 0 = 0)
+    (cu : ContinuousOn U (Set.Ici 0)) (cy : ContinuousOn Y (Set.Ici 0)) (du : ∀ r > 0, HasDerivAt U (-Y r) r)
+    (flux : ∀ r > 0, HasDerivAt (fun t => S t ^ m * Y t ^ (p - 1)) (S r ^ m * f (U r)) r) :
+    HeightExtension.ProfileBelow m p B S f U Y
+PLaplace.HeightExtension.profileBelow_iff {f : ℝ → ℝ} {p B : ℝ} {m : ℕ} {g S U Y : ℝ → ℝ}
+  (hc : ContinuousOn g (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < g s) (hm : MonotoneOn g (Set.Ioi 0))
+  (he : Set.EqOn g f (Set.Ioc 0 B)) : HeightExtension.ProfileBelow m p B S f U Y ↔ Radial m p S g U Y ∧ U 0 ≤ B
+PLaplace.HeightExtension.admissibleBelow_eq {f : ℝ → ℝ} {B : ℝ} {g : ℝ → ℝ} (m : ℕ) (p k : ℝ)
+  (hc : ContinuousOn g (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < g s) (hm : MonotoneOn g (Set.Ioi 0))
+  (he : Set.EqOn g f (Set.Ioc 0 B)) :
+  HeightExtension.admissibleBelow m p B f k = Existence.admissible m p g k ∩ Set.Iic B
+PLaplace.HeightExtension.profileBelow_unique {f : ℝ → ℝ} {p B : ℝ} {m : ℕ} {k : ℝ} {g U V Y Z : ℝ → ℝ} (hk : 0 ≤ k)
+  (hg : ContDiffOn ℝ 2 g (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < g s) (hm : MonotoneOn g (Set.Ioi 0))
+  (he : Set.EqOn g f (Set.Ioc 0 B)) (h : HeightExtension.ProfileBelow m p B (Existence.weight k) f U Y)
+  (h' : HeightExtension.ProfileBelow m p B (Existence.weight k) f V Z) (h0 : U 0 = V 0) :
+  Set.EqOn U V (Set.Ici 0) ∧ Set.EqOn Y Z (Set.Ici 0)
+PLaplace.HeightExtension.largest_height_and_limit {f : ℝ → ℝ} {p β B B' : ℝ} {m : ℕ} (hm : 0 < m) (hp : 1 < p)
+  (hB : 0 < B) (hBB : B < B') (hβ : 0 < β) (hβq : β < (↑m + 1) * p / (↑m + 1 - p) - p)
+  (hf : ContDiffOn ℝ 2 f (Set.Ioi 0)) (hpos : ∀ s > 0, 0 < f s)
+  (h0 : Filter.Tendsto (Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0))
+  (hel : ∀ s ∈ Set.Ioo 0 B', 0 ≤ s * deriv (Scale.H f p) s ∧ s * deriv (Scale.H f p) s ≤ β * Scale.H f p s) :
+  (∀ k > 0, IsGreatest (HeightExtension.admissibleBelow m p B f k) (sSup (HeightExtension.admissibleBelow m p B f k))) ∧
+    Filter.Tendsto (fun k => sSup (HeightExtension.admissibleBelow m p B f k)) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+PLaplace.HeightExtension.uniform_radial_bound {p β : ℝ} {m : ℕ} (hm : 0 < m) (hp : 1 < p) (hβ : 0 < β)
+  (hq : β < (↑m + 1) * p / (↑m + 1 - p) - p) :
+  ∃ C > 0,
+    ∀ (g : ℝ → ℝ),
+      ContDiffOn ℝ 2 g (Set.Ioi 0) →
+        (∀ s > 0, 0 < g s) →
+          MonotoneOn g (Set.Ioi 0) →
+            (∀ s > 0, s * deriv g s ≤ (p - 1 + β) * g s) →
+              ∀ k > 0, ∀ b ∈ Existence.admissible m p g k, Scale.H g p b ^ (1 / p) ≤ C * k
+PLaplace.HeightExtension.corollary_4_1_radial {p β : ℝ} {m : ℕ} (hm : 0 < m) (hp : 1 < p) (hβ : 0 < β)
+  (hq : β < (↑m + 1) * p / (↑m + 1 - p) - p) :
+  ∃ C > 0,
+    ∀ (B B' : ℝ),
+      0 < B →
+        B < B' →
+          ∀ (f : ℝ → ℝ),
+            ContDiffOn ℝ 2 f (Set.Ioi 0) →
+              (∀ s > 0, 0 < f s) →
+                Filter.Tendsto (Scale.H f p) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) →
+                  (∀ s ∈ Set.Ioo 0 B', 0 ≤ s * deriv (Scale.H f p) s ∧ s * deriv (Scale.H f p) s ≤ β * Scale.H f p s) →
+                    ∀ k > 0,
+                      C * k < Scale.H f p B ^ (1 / p) →
+                        ∃ b,
+                          0 < b ∧
+                            b < B ∧
+                              IsGreatest (HeightExtension.admissibleBelow m p B f k) b ∧
+                                ∃ g,
+                                  ContDiffOn ℝ 2 g (Set.Ioi 0) ∧
+                                    (∀ s > 0, 0 < g s) ∧
+                                      MonotoneOn g (Set.Ioi 0) ∧
+                                        Set.EqOn g f (Set.Ioc 0 B) ∧
+                                          HeightExtension.admissibleBelow m p B f k = Existence.admissible m p g k ∧
+                                            IsGreatest (Existence.admissible m p g k) b
+'PLaplace.HeightExtension.corollary_4_1_radial' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Green.primitive_normalization {p K : ℝ} {m : ℕ} (hm : 0 < m) (hp : 1 < p) (hk : 0 < K) :
+  ∃ A,
+    ∀ r > 0,
+      Filter.Tendsto (fun R => ∫ (t : ℝ) in r..R, Flux.S K t ^ (-↑m / (p - 1))) Filter.atTop
+        (nhds (Green.primitive m p K A r))
+PLaplace.Normal.LocalData.green_chart.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {m : ℕ} {p K : ℝ} {U Y f : ℝ → ℝ} {u : E → ℝ} (d : Normal.LocalData ι E) [MeasurableSpace E]
+  [OpensMeasurableSpace E] {μ : MeasureTheory.Measure E} {O : Set E} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K)
+  (hg : ∀ (i j : Option ι), ContinuousOn (d.g i j) O) (hu : ∀ x ∈ O, ContDiffAt ℝ 1 u x)
+  (hs : ∀ x ∈ O, u x ∈ Set.Ioo 0 (U 0)) (hw : ∀ x ∈ O, 0 ≤ d.Q u x) (he : d.WeakC1 μ p u (f ∘ u) O) :
+  ∃ A,
+    (∀ r > 0,
+        Filter.Tendsto (fun R => ∫ (t : ℝ) in r..R, Flux.S K t ^ (-↑m / (p - 1))) Filter.atTop
+          (nhds (Green.primitive m p K A r))) ∧
+      d.WeakC1 μ p (Green.primitive m p K A ∘ Phase.radius U ∘ u)
+          (fun x => Green.source m p K U Y f (u x) (d.Q (Phase.radius U ∘ u) x)) O ∧
+        ∀ x ∈ O,
+          0 ≤ Green.source m p K U Y f (u x) (d.Q (Phase.radius U ∘ u) x) ↔ d.Q u x ≤ Y (Phase.radius U (u x)) ^ 2
+PLaplace.Normal.LocalData.green_sign_iff.{u_1, u_2} {ι : Type u_1} {E : Type u_2} [Fintype ι] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {m : ℕ} {p K : ℝ} {U Y f : ℝ → ℝ} {u : E → ℝ} (d : Normal.LocalData ι E)
+  (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K) {x : E} (hu : ContDiffAt ℝ 1 u x) (hs : u x ∈ Set.Ioo 0 (U 0))
+  (hw : 0 ≤ d.Q u x) :
+  0 ≤ Green.source m p K U Y f (u x) (d.Q (Phase.radius U ∘ u) x) ↔ d.Q u x ≤ Y (Phase.radius U (u x)) ^ 2
+PLaplace.Green.polar_flux_length {p K R : ℝ} (m : ℕ) (A : ℝ) (hp : 1 < p) (hk : 0 < K) (hR : 0 < R) :
+  IntervalIntegrable (fun r => √(Green.gram m K r).det * |Green.radialFlux m p K A r|) MeasureTheory.volume 0 R ∧
+    ∫ (r : ℝ) in 0..R, √(Green.gram m K r).det * |Green.radialFlux m p K A r| = R
+PLaplace.Green.polar_distribution.{u_1} {p K R : ℝ} {Θ : Type u_1} [MeasurableSpace Θ] (σ : MeasureTheory.Measure Θ)
+  [MeasureTheory.IsFiniteMeasure σ] (m : ℕ) (A : ℝ) (hp : 1 < p) (hk : 0 < K) (hR : 0 < R) {φ : Θ → ℝ → ℝ} {φ₀ : ℝ}
+  (hφ : ∀ (θ : Θ), ContDiff ℝ 1 (φ θ)) (ho : ∀ (θ : Θ), φ θ 0 = φ₀) (hout : ∀ (θ : Θ), φ θ R = 0)
+  (a : Θ → ℝ → Fin m → ℝ) :
+  MeasureTheory.Integrable (fun θ => ∫ (r : ℝ) in 0..R, Green.polarPairing m p K A r (deriv (φ θ) r) (a θ r)) σ ∧
+    ∫ (θ : Θ), ∫ (r : ℝ) in 0..R, Green.polarPairing m p K A r (deriv (φ θ) r) (a θ r) ∂σ = σ.real Set.univ * φ₀
+'PLaplace.Normal.LocalData.green_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.Green.polar_distribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+def PLaplace.Spectral.VolumeGrowth.{u_1} : {X : Type u_1} →
+  [inst : MeasurableSpace X] → MeasureTheory.Measure X → (X → ℝ) → ℝ → Prop :=
+fun {X} [MeasurableSpace X] μ r D =>
+  ∀ (b : ℝ), D < b → ∃ C, ∀ (n : ℕ), μ.real {x | r x ≤ ↑n + 1} ≤ C * Real.exp (b * ↑n)
+PLaplace.Spectral.integrable_exp.{u_1} {X : Type u_1} [MeasurableSpace X] [TopologicalSpace X] [T2Space X]
+  [BorelSpace X] {μ : MeasureTheory.Measure X} [MeasureTheory.IsLocallyFiniteMeasure μ] {r : X → ℝ} {D a : ℝ}
+  (hr : Continuous r) (hr₀ : ∀ (x : X), 0 ≤ r x) (hc : ∀ (R : ℝ), IsCompact {x | r x ≤ R})
+  (hv : Spectral.VolumeGrowth μ r D) (hD : 0 ≤ D) (ha : D < a) :
+  MeasureTheory.Integrable (fun x => Real.exp (-a * r x)) μ
+PLaplace.Spectral.cutoff_mass_limit.{u_1} {X : Type u_1} {r : X → ℝ} {γ p : ℝ} [TopologicalSpace X] [MeasurableSpace X]
+  [BorelSpace X] {μ : MeasureTheory.Measure X} (hr : Continuous r) (hp : 0 < p) (hγ : 0 < γ)
+  (hi : MeasureTheory.Integrable (fun x => Real.exp (-(γ * p) * r x)) μ) :
+  Filter.Tendsto (fun n => ∫ (x : X), Spectral.cutoff r γ n x ^ p ∂μ) Filter.atTop
+    (nhds (∫ (x : X), Real.exp (-(γ * p) * r x) ∂μ))
+PLaplace.Spectral.spectral_upper_bound.{u_1, u_2} {E : Type u_1} {F : Type u_2} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+  {μ ν : MeasureTheory.Measure E} [MeasureTheory.IsLocallyFiniteMeasure μ] [ν.IsAddHaarMeasure]
+  {A : E → (E →L[ℝ] ℝ) →L[ℝ] F} {r u : E → ℝ} {f : ℝ → ℝ} {p D : ℝ} [NeZero μ] (hμ : μ.AbsolutelyContinuous ν)
+  (hA : Continuous A) (hp : 1 < p) (hf : ContinuousOn f (Set.Ioi 0)) (hf₀ : ∀ (s : ℝ), 0 < s → 0 < f s)
+  (hu : ∀ (x : E), 0 < u x) (hu' : ContDiff ℝ 1 u) (hw : Picone.Weak μ A p u f) (hr : LocallyLipschitz r)
+  (hr₀ : ∀ (x : E), 0 ≤ r x) (hc : ∀ (R : ℝ), IsCompact {x | r x ≤ R}) (hg : ∀ᵐ (x : E) ∂μ, ‖Picone.grad A r x‖ ≤ 1)
+  (hv : Spectral.VolumeGrowth μ r D) (hD : 0 ≤ D) : sInf ((fun s => f s / s ^ (p - 1)) '' Set.Ioi 0) ≤ (D / p) ^ p
+PLaplace.Spectral.euclidean_spectral.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : MeasureTheory.Measure E} [μ.IsAddHaarMeasure] {p : ℝ}
+  {f : ℝ → ℝ} {u : E → ℝ} (hp : 1 < p) (hf : ContinuousOn f (Set.Ioi 0)) (hf₀ : ∀ (s : ℝ), 0 < s → 0 < f s)
+  (hu : ∀ (x : E), 0 < u x) (hu' : ContDiff ℝ 1 u) (hw : Picone.Weak μ Spectral.euclideanFrame p u f) :
+  sInf ((fun s => f s / s ^ (p - 1)) '' Set.Ioi 0) = 0
+'PLaplace.Spectral.euclidean_spectral' depends on axioms: [propext, Classical.choice, Quot.sound]
+def PLaplace.Intrinsic.Test.{u_1, u_2, u_3} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : NormedSpace ℝ E] →
+      {H : Type u_2} →
+        [inst_2 : TopologicalSpace H] →
+          ModelWithCorners ℝ E H →
+            {M : Type u_3} → [inst : MetricSpace M] → [ChartedSpace H M] → Set M → (M → ℝ) → Prop :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] {H} [TopologicalSpace H] I {M} [MetricSpace M] [ChartedSpace H M] Ω
+    φ =>
+  HasCompactSupport φ ∧
+    tsupport φ ⊆ Ω ∧
+      ∀ (g : E → M) (z : E),
+        g z ∈ Ω → ContMDiffAt (modelWithCornersSelf ℝ E) I 1 g z → ∃ C, ∃ t ∈ nhds z, LipschitzOnWith C (φ ∘ g) t
+def PLaplace.Intrinsic.Weak.{u_1, u_2, u_3} : {E : Type u_1} →
+  [inst : NormedAddCommGroup E] →
+    [inst_1 : NormedSpace ℝ E] →
+      [FiniteDimensional ℝ E] →
+        {H : Type u_2} →
+          [inst_3 : TopologicalSpace H] →
+            (I : ModelWithCorners ℝ E H) →
+              {M : Type u_3} →
+                [inst_4 : MetricSpace M] →
+                  [inst_5 : ChartedSpace H M] →
+                    [inst_6 : IsManifold I 1 M] →
+                      [inst_7 : Bundle.RiemannianBundle fun x => TangentSpace I x] →
+                        [IsContinuousRiemannianBundle E fun x => TangentSpace I x] →
+                          [inst : MeasurableSpace M] →
+                            [BorelSpace M] → [LindelofSpace M] → Set M → ℝ → (M → ℝ) → (ℝ → ℝ) → Prop :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {H} [TopologicalSpace H] I {M} [MetricSpace M]
+    [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+    [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] Ω p
+    u f =>
+  ∀ (φ : M → ℝ),
+    Intrinsic.Test I Ω φ →
+      have μ := (TauCeti.riemannianVolume I M).restrict Ω;
+      have flux := fun x =>
+        ‖TauCeti.Manifold.mgradient I u x‖ ^ (p - 2) *
+          inner ℝ (TauCeti.Manifold.mgradient I u x) (TauCeti.Manifold.mgradient I φ x);
+      MeasureTheory.Integrable flux μ ∧
+        MeasureTheory.Integrable (fun x => f (u x) * φ x) μ ∧ ∫ (x : M), flux x ∂μ = ∫ (x : M), f (u x) * φ x ∂μ
+PLaplace.Intrinsic.test_mem.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type u_2}
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContinuousRiemannianBundle E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] {u η : M → ℝ} {p : ℝ} {Ω : Set M} {L : NNReal} (hp : 1 < p) (hΩ : IsOpen Ω)
+  (hu : ∀ x ∈ Ω, 0 < u x) (hd : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω) (hη : LipschitzWith L η)
+  (hc : HasCompactSupport η) (hs : tsupport η ⊆ Ω) : Intrinsic.Test I Ω (Intrinsic.testFn p u η)
+PLaplace.Intrinsic.grad_test.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  {u η : M → ℝ} {p : ℝ} {x : M} (hp : 1 < p) (hu : 0 < u x) (du : MDiffAt u x) (dη : MDiffAt η x) :
+  TauCeti.Manifold.mgradient I (Intrinsic.testFn p u η) x =
+    (p * η x ^ (p - 1) * u x ^ (1 - p)) • TauCeti.Manifold.mgradient I η x +
+      (η x ^ p * ((1 - p) * u x ^ (-p))) • TauCeti.Manifold.mgradient I u x
+PLaplace.Intrinsic.picone_pairing.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [IsRiemannianManifold I M] [MeasurableSpace M]
+  [BorelSpace M] [LindelofSpace M] {u η : M → ℝ} {p : ℝ} {f : ℝ → ℝ} {Ω : Set M} {L : NNReal} (hp : 1 < p)
+  (hΩ : IsOpen Ω) (hu : ∀ x ∈ Ω, 0 < u x) (hd : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω)
+  (hw : Intrinsic.Weak I Ω p u f) (hη : LipschitzWith L η) (ht : ∀ (x : M), 0 ≤ η x) (hc : HasCompactSupport η)
+  (hs : tsupport η ⊆ Ω) :
+  have μ := (TauCeti.riemannianVolume I M).restrict Ω;
+  have H_1 := fun x => f (u x) / u x ^ (p - 1) * η x ^ p;
+  MeasureTheory.Integrable H_1 μ ∧
+    ∃ F,
+      MeasureTheory.Integrable F μ ∧
+        ∫ (x : M), H_1 x ∂μ = ∫ (x : M), F x ∂μ ∧ ∀ᵐ (x : M) ∂μ, F x ≤ ‖TauCeti.Manifold.mgradient I η x‖ ^ p
+PLaplace.Intrinsic.picone.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [IsRiemannianManifold I M] [MeasurableSpace M]
+  [BorelSpace M] [LindelofSpace M] {u η : M → ℝ} {p : ℝ} {f : ℝ → ℝ} {Ω : Set M} {L : NNReal} (hp : 1 < p)
+  (hΩ : IsOpen Ω) (hu : ∀ x ∈ Ω, 0 < u x) (hf : ∀ x ∈ Ω, 0 ≤ f (u x))
+  (hd : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω) (hw : Intrinsic.Weak I Ω p u f) (hη : LipschitzWith L η)
+  (ht : ∀ (x : M), 0 ≤ η x) (hc : HasCompactSupport η) (hs : tsupport η ⊆ Ω) :
+  have μ := (TauCeti.riemannianVolume I M).restrict Ω;
+  ∫⁻ (x : M), ENNReal.ofReal (f (u x) / u x ^ (p - 1) * η x ^ p) ∂μ ≤
+    ∫⁻ (x : M), ENNReal.ofReal (‖TauCeti.Manifold.mgradient I η x‖ ^ p) ∂μ
+PLaplace.Intrinsic.Weak.change_source.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
+  {u : M → ℝ} {p : ℝ} {f : ℝ → ℝ} {Ω : Set M} {g : ℝ → ℝ} {B : ℝ} (hw : Intrinsic.Weak I Ω p u f) (hΩ : IsOpen Ω)
+  (hu : ∀ x ∈ Ω, u x ∈ Set.Ioc 0 B) (he : Set.EqOn g f (Set.Ioc 0 B)) : Intrinsic.Weak I Ω p u g
+PLaplace.Intrinsic.Weak.noncompact_of_positive.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
+  {u : M → ℝ} {p : ℝ} {f : ℝ → ℝ} [Nonempty M] (hw : Intrinsic.Weak I Set.univ p u f) (hf : ∀ (x : M), 0 < f (u x)) :
+  NoncompactSpace M
+PLaplace.Intrinsic.critical_normalization.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
+  {u : M → ℝ} {p q c : ℝ} {f : ℝ → ℝ} [Nonempty M] (hw : Intrinsic.Weak I Set.univ p u f) (hu : ∀ (x : M), 0 < u x)
+  (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u) (hb : BddAbove (Set.range u)) (hc : 0 < c) (hpq : p < q)
+  (hf : ∀ s ∈ Set.Ioc 0 (sSup (Set.range u)), f s = c * s ^ (q - 1)) :
+  have t := c ^ (1 / (q - p));
+  NoncompactSpace M ∧
+    0 < t ∧
+      (∀ (x : M), 0 < (t • u) x) ∧
+        ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 (t • u) ∧
+          BddAbove (Set.range (t • u)) ∧
+            sSup (Set.range (t • u)) = t * sSup (Set.range u) ∧ Intrinsic.Weak I Set.univ p (t • u) fun s => s ^ (q - 1)
+'PLaplace.Intrinsic.critical_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Intrinsic.norm_mgradient_le_of_lipschitzOn.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M]
+  [ChartedSpace H M] [FiniteDimensional ℝ E] [I.Boundaryless] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsManifold I (↑⊤) M] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M]
+  {η : M → ℝ} {x : M} {s : Set M} {L : NNReal} (hs : s ∈ nhds x) (hl : LipschitzOnWith L η s) (hd : MDiffAt η x) :
+  ‖TauCeti.Manifold.mgradient I η x‖ ≤ ↑L
+PLaplace.Intrinsic.manifold_spectral_upper_bound.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] {p D : ℝ} {u : M → ℝ} {f : ℝ → ℝ}
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
+  [CompleteSpace M] (o : M) (hp : 1 < p) (hf : ∀ (s : ℝ), 0 < s → 0 < f s) (hu : ∀ (x : M), 0 < u x)
+  (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u) (hw : Intrinsic.Weak I Set.univ p u f) (hD : 0 ≤ D)
+  (hv : Spectral.VolumeGrowth (TauCeti.riemannianVolume I M) (fun x => dist x o) D) :
+  sInf ((fun s => f s / s ^ (p - 1)) '' Set.Ioi 0) ≤ (D / p) ^ p
+PLaplace.Intrinsic.manifold_spectral_of_model.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsRiemannianManifold I M] {p : ℝ} {u : M → ℝ} {f : ℝ → ℝ} [IsContinuousRiemannianBundle E fun x => TangentSpace I x]
+  [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] [CompleteSpace M] (o : M) (hp : 1 < p)
+  (hf : ∀ (s : ℝ), 0 < s → 0 < f s) (hu : ∀ (x : M), 0 < u x) (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hw : Intrinsic.Weak I Set.univ p u f) {K c : ℝ} {m : ℕ} (hK : 0 ≤ K) (hc : 0 ≤ c)
+  (hv :
+    ∀ (R : ℝ),
+      0 < R →
+        (TauCeti.riemannianVolume I M).real (Metric.closedBall o R) ≤ c * ∫ (t : ℝ) in 0..R, Existence.weight K t ^ m) :
+  sInf ((fun s => f s / s ^ (p - 1)) '' Set.Ioi 0) ≤ (↑m * K / p) ^ p
+'PLaplace.Intrinsic.manifold_spectral_of_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+def PLaplace.Segment.BallComparison.{u_3} : {M : Type u_3} → [MetricSpace M] → ℕ → ℝ → ℝ → (ℝ → ℝ) → (M → ℝ) → Prop :=
+fun {M} [MetricSpace M] m p K f u =>
+  ∀ (o : M),
+    ∀ R > 0,
+      ∀ q ∈ frontier (Metric.ball o R),
+        IsMinOn u (frontier (Metric.ball o R)) q →
+          ∀ (g : ℝ → ℝ),
+            ContinuousOn g (Set.Icc 0 R) →
+              (∀ r ∈ Set.Icc 0 R, 0 ≤ g r) →
+                (∀ y ∈ Metric.closedBall o R, g (dist y o) ≤ f (u y)) → Segment.ballIntegral m p K g R ≤ u o - u q
+PLaplace.Segment.radial_drop {m : ℕ} {p K R : ℝ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K)
+  (hR : 0 < R) : Segment.ballIntegral m p K (f ∘ U) R = U 0 - U R
+PLaplace.Segment.unit_segment.{u_1, u_2, u_3} {R : ℝ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M] [ChartedSpace H M]
+  [FiniteDimensional ℝ E] [I.Boundaryless] [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsManifold I (↑⊤) M]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M] {o q : M}
+  [CompleteSpace M] (hR : 0 < R) (hq : dist o q = R) :
+  ∃ γ,
+    γ 0 = o ∧
+      γ R = q ∧
+        MDiff γ ∧
+          (∀ (t : ℝ), ‖TauCeti.Manifold.curveVelocity I γ t‖ = 1) ∧
+            ∀ s ∈ Set.Icc 0 R, ∀ t ∈ Set.Icc 0 R, dist (γ s) (γ t) = |s - t|
+PLaplace.Segment.sphere_frontier.{u_1, u_2, u_3} {R : ℝ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M] [ChartedSpace H M]
+  [FiniteDimensional ℝ E] [I.Boundaryless] [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsManifold I (↑⊤) M]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M] [CompleteSpace M] (o : M)
+  (hR : 0 < R) : Metric.sphere o R = frontier (Metric.ball o R)
+PLaplace.Segment.distance_of_gradient.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M] [ChartedSpace H M]
+  [FiniteDimensional ℝ E] [I.Boundaryless] [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsManifold I (↑⊤) M]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M] {v : M → ℝ}
+  [CompleteSpace M] (hv : MDiff v) (hg : ∀ (x : M), ‖TauCeti.Manifold.mgradient I v x‖ ≤ 1) (o q : M) :
+  |v o - v q| ≤ dist o q
+PLaplace.Segment.distance_of_limits.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M] [ChartedSpace H M]
+  [FiniteDimensional ℝ E] [I.Boundaryless] [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsManifold I (↑⊤) M]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M] {v : M → ℝ}
+  [CompleteSpace M] {V : ℕ → ℕ → M → ℝ} {W : ℕ → M → ℝ} (hd : ∀ (i j : ℕ), MDiff (V i j))
+  (hg : ∀ (i j : ℕ) (x : M), ‖TauCeti.Manifold.mgradient I (V i j) x‖ ≤ 1)
+  (h₁ : ∀ (i : ℕ) (x : M), Filter.Tendsto (fun j => V i j x) Filter.atTop (nhds (W i x)))
+  (h₂ : ∀ (x : M), Filter.Tendsto (fun i => W i x) Filter.atTop (nhds (v x))) (o q : M) : |v o - v q| ≤ dist o q
+PLaplace.Segment.pole_segment.{u_1, u_2, u_3} {m : ℕ} {p K R : ℝ} {f U Y : ℝ → ℝ} {E : Type u_1} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M]
+  [ChartedSpace H M] [FiniteDimensional ℝ E] [I.Boundaryless] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsManifold I (↑⊤) M] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M]
+  {u : M → ℝ} {o : M} [CompleteSpace M] (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K) (hu : MDiff u)
+  (hrange : ∀ (x : M), u x ∈ Set.Ioc 0 (U 0))
+  (hcomp : ∀ (x y : M), |Phase.radius U (u x) - Phase.radius U (u y)| ≤ dist x y)
+  (hball : Segment.BallComparison m p K f u) (ho : u o = U 0) (hR : 0 < R) (hne : (Metric.sphere o R).Nonempty) :
+  ∃ γ,
+    γ 0 = o ∧
+      dist (γ R) o = R ∧
+        IsMinOn u (Metric.sphere o R) (γ R) ∧
+          (∀ s ∈ Set.Icc 0 R, ∀ t ∈ Set.Icc 0 R, dist (γ s) (γ t) = |s - t|) ∧
+            (∀ t ∈ Set.Icc 0 R, Phase.radius U (u (γ t)) = t ∧ u (γ t) = U t) ∧
+              ∀ t ∈ Set.Ioo 0 R,
+                0 < ‖TauCeti.Manifold.mgradient I u (γ t)‖ ∧
+                  ‖TauCeti.Manifold.mgradient I u (γ t)‖ = Y t ∧
+                    ‖TauCeti.Manifold.mgradient I (Phase.radius U ∘ u) (γ t)‖ = 1
+PLaplace.Segment.regular_contact.{u_1, u_2, u_3} {m : ℕ} {p K : ℝ} {f U Y : ℝ → ℝ} {E : Type u_1} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M]
+  [ChartedSpace H M] [FiniteDimensional ℝ E] [I.Boundaryless] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsManifold I (↑⊤) M] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x] [IsRiemannianManifold I M]
+  {u : M → ℝ} {o : M} [CompleteSpace M] [Nontrivial M] (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K) (hu : MDiff u)
+  (hrange : ∀ (x : M), u x ∈ Set.Ioc 0 (U 0))
+  (hcomp : ∀ (x y : M), |Phase.radius U (u x) - Phase.radius U (u y)| ≤ dist x y)
+  (hball : Segment.BallComparison m p K f u)
+  (he : u o = U 0 ∨ ‖TauCeti.Manifold.mgradient I u o‖ = Y (Phase.radius U (u o))) :
+  ∃ x, 0 < ‖TauCeti.Manifold.mgradient I u x‖ ∧ ‖TauCeti.Manifold.mgradient I (Phase.radius U ∘ u) x‖ = 1
+'PLaplace.Segment.regular_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Intrinsic.measurable_of_local_distortion.{u_1} {M : Type u_1} [TopologicalSpace M] [MeasurableSpace M]
+  [BorelSpace M] [LindelofSpace M] {h : M → ℝ} (h0 : ∀ (x : M), 0 ≤ h x)
+  (happrox : ∀ (r : ℝ), 1 < r → ∀ (x : M), ∃ g, Measurable g ∧ ∀ᶠ (y : M) in nhds x, h y ≤ r * g y ∧ g y ≤ r * h y) :
+  Measurable h
+PLaplace.Intrinsic.measurable_norm_mgradient.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] [IsManifold I 1 M]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] (f : M → ℝ) :
+  Measurable fun y => ‖TauCeti.Manifold.mgradient I f y‖
+PLaplace.Intrinsic.energy_integrable.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] [IsManifold I (↑⊤) M]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [IsRiemannianManifold I M] {η : M → ℝ} {L : NNReal} {p : ℝ}
+  (hp : 1 < p) (hη : LipschitzWith L η) (hc : HasCompactSupport η) :
+  MeasureTheory.Integrable (fun x => ‖TauCeti.Manifold.mgradient I η x‖ ^ p) (TauCeti.riemannianVolume I M)
+PLaplace.Intrinsic.lemma_2_5.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type u_3} [MetricSpace M] [ChartedSpace H M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] [IsManifold I (↑⊤) M]
+  [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [IsRiemannianManifold I M] {η u : M → ℝ} {L : NNReal}
+  {p : ℝ} {Ω : Set M} {f : ℝ → ℝ} (hp : 1 < p) (hΩ : IsOpen Ω) (hu : ∀ x ∈ Ω, 0 < u x)
+  (hd : ContMDiffOn I (modelWithCornersSelf ℝ ℝ) 1 u Ω) (hw : Intrinsic.Weak I Ω p u f) (hη : LipschitzWith L η)
+  (ht : ∀ (x : M), 0 ≤ η x) (hc : HasCompactSupport η) (hs : tsupport η ⊆ Ω) :
+  ∫ (x : M) in Ω, f (u x) / u x ^ (p - 1) * η x ^ p ∂TauCeti.riemannianVolume I M ≤
+    ∫ (x : M) in Ω, ‖TauCeti.Manifold.mgradient I η x‖ ^ p ∂TauCeti.riemannianVolume I M
+'PLaplace.Intrinsic.lemma_2_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Polar.riccati_trace {m : ℕ} {A Q : ℝ → Fin m → Fin m → ℝ} {t : ℝ} (hsym : ∀ (i j : Fin m), A t i j = A t j i)
+  (hA : ∀ (i j : Fin m), HasDerivAt (fun s => A s i j) (-∑ l, A t i l * A t l j - Q t i j) t) :
+  HasDerivAt (fun s => Bochner.tr (A s)) (-Bochner.energy (A t) - Bochner.tr (Q t)) t
+PLaplace.Polar.second_of_riccati {K R : ℝ} {J : ℝ → ℝ} {m : ℕ} {A Q : ℝ → Fin m → Fin m → ℝ} (hm : 0 < m)
+  (hpos : ∀ t ∈ Set.Ioo 0 R, 0 ≤ J t) (hd : ∀ t ∈ Set.Ioo 0 R, HasDerivAt J (Bochner.tr (A t) / ↑m * J t) t)
+  (hsym : ∀ t ∈ Set.Ioo 0 R, ∀ (i j : Fin m), A t i j = A t j i)
+  (hA : ∀ t ∈ Set.Ioo 0 R, ∀ (i j : Fin m), HasDerivAt (fun s => A s i j) (-∑ l, A t i l * A t l j - Q t i j) t)
+  (hric : ∀ t ∈ Set.Ioo 0 R, -↑m * K ^ 2 ≤ Bochner.tr (Q t)) (t : ℝ) :
+  t ∈ Set.Ioo 0 R → DifferentiableAt ℝ (deriv J) t ∧ deriv (deriv J) t ≤ K ^ 2 * J t
+PLaplace.Polar.density_comparison {K R : ℝ} {m : ℕ} {D : ℝ → ℝ} {A Q : ℝ → Fin m → Fin m → ℝ} (hm : 0 < m) (hk : 0 ≤ K)
+  (h0 : D 0 = 0) (hlim : Filter.Tendsto (fun t => D t / t ^ m) (nhdsWithin 0 (Set.Ioi 0)) (nhds 1))
+  (hpos : ∀ t ∈ Set.Ioo 0 R, 0 < D t) (hd : ∀ t ∈ Set.Ioo 0 R, HasDerivAt D (Bochner.tr (A t) * D t) t)
+  (hsym : ∀ t ∈ Set.Ioo 0 R, ∀ (i j : Fin m), A t i j = A t j i)
+  (hA : ∀ t ∈ Set.Ioo 0 R, ∀ (i j : Fin m), HasDerivAt (fun s => A s i j) (-∑ l, A t i l * A t l j - Q t i j) t)
+  (hric : ∀ t ∈ Set.Ioo 0 R, -↑m * K ^ 2 ≤ Bochner.tr (Q t)) :
+  AntitoneOn (fun t => D t / Existence.weight K t ^ m) (Set.Ioo 0 R) ∧ ∀ t ∈ Set.Ico 0 R, D t ≤ Existence.weight K t ^ m
+def PLaplace.Polar.RadialData : (m : ℕ) → ℝ → ℝ → (ℝ → ℝ) → (ℝ → Fin m → Fin m → ℝ) → (ℝ → Fin m → Fin m → ℝ) → Prop :=
+fun m K b D A Q =>
+  D 0 = 0 ∧
+    Filter.Tendsto (fun t => D t / t ^ m) (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) ∧
+      (∀ t ∈ Set.Ioo 0 b, 0 < D t) ∧
+        (∀ t ∈ Set.Ioo 0 b, HasDerivAt D (Bochner.tr (A t) * D t) t) ∧
+          (∀ t ∈ Set.Ioo 0 b, ∀ (i j : Fin m), A t i j = A t j i) ∧
+            (∀ t ∈ Set.Ioo 0 b, ∀ (i j : Fin m), HasDerivAt (fun s => A s i j) (-∑ l, A t i l * A t l j - Q t i j) t) ∧
+              ∀ t ∈ Set.Ioo 0 b, -↑m * K ^ 2 ≤ Bochner.tr (Q t)
+def PLaplace.Polar.PolarFormula.{u_1} : {Θ : Type u_1} →
+  [inst : MeasurableSpace Θ] → MeasureTheory.Measure Θ → ℕ → ℝ → ℝ → ℝ → Prop :=
+fun {Θ} [MeasurableSpace Θ] σ m K R V =>
+  ∃ T D A Q,
+    (∀ (θ : Θ), T θ ∈ Set.Icc 0 R) ∧
+      (∀ (θ : Θ), Polar.RadialData m K (T θ) (D θ) (A θ) (Q θ)) ∧
+        (∀ (θ : Θ), IntervalIntegrable (D θ) MeasureTheory.volume 0 (T θ)) ∧
+          MeasureTheory.Integrable (fun θ => ∫ (t : ℝ) in 0..T θ, D θ t) σ ∧
+            V = ∫ (θ : Θ), ∫ (t : ℝ) in 0..T θ, D θ t ∂σ
+PLaplace.Polar.ball_volume.{u_1} {Θ : Type u_1} [MeasurableSpace Θ] {m : ℕ} {K R : ℝ} {σ : MeasureTheory.Measure Θ}
+  [MeasureTheory.IsFiniteMeasure σ] {V : ℝ} (hm : 0 < m) (hk : 0 ≤ K) (h : Polar.PolarFormula σ m K R V) :
+  V ≤ σ.real Set.univ * ∫ (t : ℝ) in 0..R, Existence.weight K t ^ m
+PLaplace.Polar.spectrum_of_polar_formula.{u_1, u_2, u_3, u_4} {Θ : Type u_1} [MeasurableSpace Θ] {m : ℕ} {K : ℝ}
+  {E : Type u_2} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {H : Type u_3} [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type u_4} [MetricSpace M] [ChartedSpace H M] [IsManifold I (↑⊤) M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContMDiffRiemannianBundle I (↑⊤) E fun x => TangentSpace I x]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [IsRiemannianManifold I M] [MeasurableSpace M]
+  [BorelSpace M] [LindelofSpace M] [CompleteSpace M] {u : M → ℝ} {p : ℝ} {f : ℝ → ℝ} (o : M) (hp : 1 < p)
+  (hf : ∀ (s : ℝ), 0 < s → 0 < f s) (hu : ∀ (x : M), 0 < u x) (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hw : Intrinsic.Weak I Set.univ p u f) (hm : 0 < m) (hK : 0 ≤ K) (σ : MeasureTheory.Measure Θ)
+  [MeasureTheory.IsFiniteMeasure σ] (hσ : 0 ≤ σ.real Set.univ)
+  (hvol : ∀ R > 0, Polar.PolarFormula σ m K R ((TauCeti.riemannianVolume I M).real (Metric.closedBall o R))) :
+  sInf ((fun s => f s / s ^ (p - 1)) '' Set.Ioi 0) ≤ (↑m * K / p) ^ p
+'PLaplace.Polar.spectrum_of_polar_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+PLaplace.Intrinsic.transform_test.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type u_2}
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M] [ChartedSpace H M] {u φ : M → ℝ}
+  {a : ℝ → ℝ} {O : Set ℝ} (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hφ : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 φ) (hc : HasCompactSupport φ) (hs : ∀ x ∈ tsupport φ, u x ∈ O)
+  (ho : IsOpen O) (ha : ContDiffOn ℝ 1 a O) : Intrinsic.Test I Set.univ (a ∘ u * φ)
+PLaplace.Intrinsic.transform_flux.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type u_2}
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M] [ChartedSpace H M] {u φ : M → ℝ}
+  {p : ℝ} {a T : ℝ → ℝ} [FiniteDimensional ℝ E] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  (hp : 1 < p) (x : M) (du : MDiffAt u x) (dφ : MDiffAt φ x) (da : DifferentiableAt ℝ a (u x)) {b : ℝ} (hb : 0 < b)
+  (dT : HasDerivAt T b (u x)) (hba : b ^ (p - 1) = a (u x)) :
+  ‖TauCeti.Manifold.mgradient I (T ∘ u) x‖ ^ (p - 2) *
+      inner ℝ (TauCeti.Manifold.mgradient I (T ∘ u) x) (TauCeti.Manifold.mgradient I φ x) =
+    ‖TauCeti.Manifold.mgradient I u x‖ ^ (p - 2) *
+        inner ℝ (TauCeti.Manifold.mgradient I u x) (TauCeti.Manifold.mgradient I (a ∘ u * φ) x) -
+      deriv a (u x) * ‖TauCeti.Manifold.mgradient I u x‖ ^ p * φ x
+PLaplace.Intrinsic.weak_transform.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type u_2}
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3} [MetricSpace M] [ChartedSpace H M] {u φ : M → ℝ}
+  {p : ℝ} {f a T : ℝ → ℝ} {O : Set ℝ} [FiniteDimensional ℝ E] [IsManifold I 1 M]
+  [Bundle.RiemannianBundle fun x => TangentSpace I x] [IsContinuousRiemannianBundle E fun x => TangentSpace I x]
+  [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u)
+  (hw : Intrinsic.Weak I Set.univ p u f) (hp : 1 < p) (hφ : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 φ)
+  (hc : HasCompactSupport φ) (hs : ∀ x ∈ tsupport φ, u x ∈ O) (ho : IsOpen O) (ha : ContDiffOn ℝ 1 a O)
+  (hT : ∀ s ∈ O, ∃ b > 0, HasDerivAt T b s ∧ b ^ (p - 1) = a s) :
+  have μ := TauCeti.riemannianVolume I M;
+  have L := fun x =>
+    ‖TauCeti.Manifold.mgradient I (T ∘ u) x‖ ^ (p - 2) *
+      inner ℝ (TauCeti.Manifold.mgradient I (T ∘ u) x) (TauCeti.Manifold.mgradient I φ x);
+  have R := fun x => (a (u x) * f (u x) - deriv a (u x) * ‖TauCeti.Manifold.mgradient I u x‖ ^ p) * φ x;
+  MeasureTheory.Integrable L μ ∧ MeasureTheory.Integrable R μ ∧ ∫ (x : M), L x ∂μ = ∫ (x : M), R x ∂μ
+PLaplace.Intrinsic.green_radius_norm.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x] {u : M → ℝ}
+  {p K : ℝ} {m : ℕ} {f U Y : ℝ → ℝ} {x : M} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K) (du : MDiffAt u x)
+  (hs : u x ∈ Set.Ioo 0 (U 0)) :
+  ‖TauCeti.Manifold.mgradient I (Phase.radius U ∘ u) x‖ = ‖TauCeti.Manifold.mgradient I u x‖ / Y (Phase.radius U (u x))
+PLaplace.Intrinsic.green_density.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x] {u : M → ℝ}
+  {p K : ℝ} {m : ℕ} {f U Y : ℝ → ℝ} {x : M} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K) (du : MDiffAt u x)
+  (hs : u x ∈ Set.Ioo 0 (U 0)) :
+  Green.source m p K U Y f (u x) (‖TauCeti.Manifold.mgradient I (Phase.radius U ∘ u) x‖ ^ 2) =
+    Green.multiplier m p K U Y (u x) * f (u x) -
+      deriv (Green.multiplier m p K U Y) (u x) * ‖TauCeti.Manifold.mgradient I u x‖ ^ p
+PLaplace.Intrinsic.green_nonneg_iff.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x] {u : M → ℝ}
+  {p K : ℝ} {m : ℕ} {f U Y : ℝ → ℝ} {x : M} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K) (du : MDiffAt u x)
+  (hs : u x ∈ Set.Ioo 0 (U 0)) :
+  0 ≤ Green.source m p K U Y f (u x) (‖TauCeti.Manifold.mgradient I (Phase.radius U ∘ u) x‖ ^ 2) ↔
+    ‖TauCeti.Manifold.mgradient I u x‖ ≤ Y (Phase.radius U (u x))
+PLaplace.Intrinsic.green_identity.{u_1, u_2, u_3} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type u_2} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type u_3}
+  [MetricSpace M] [ChartedSpace H M] [IsManifold I 1 M] [Bundle.RiemannianBundle fun x => TangentSpace I x]
+  [IsContinuousRiemannianBundle E fun x => TangentSpace I x] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
+  {u : M → ℝ} {p K : ℝ} {m : ℕ} {f U Y : ℝ → ℝ} (h : Radial m p (Flux.S K) f U Y) (hk : 0 < K)
+  (hd : ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 u) (hw : Intrinsic.Weak I Set.univ p u f) :
+  ∃ A,
+    (∀ r > 0,
+        Filter.Tendsto (fun R => ∫ (t : ℝ) in r..R, Flux.S K t ^ (-↑m / (p - 1))) Filter.atTop
+          (nhds (Green.primitive m p K A r))) ∧
+      (∀ (x : M),
+          u x ∈ Set.Ioo 0 (U 0) →
+            (0 ≤ Green.source m p K U Y f (u x) (‖TauCeti.Manifold.mgradient I (Phase.radius U ∘ u) x‖ ^ 2) ↔
+              ‖TauCeti.Manifold.mgradient I u x‖ ≤ Y (Phase.radius U (u x)))) ∧
+        ∀ (φ : M → ℝ),
+          ContMDiff I (modelWithCornersSelf ℝ ℝ) 1 φ →
+            HasCompactSupport φ →
+              (∀ x ∈ tsupport φ, u x ∈ Set.Ioo 0 (U 0)) →
+                have μ := TauCeti.riemannianVolume I M;
+                have g := Green.primitive m p K A ∘ Phase.radius U ∘ u;
+                have L := fun x =>
+                  ‖TauCeti.Manifold.mgradient I g x‖ ^ (p - 2) *
+                    inner ℝ (TauCeti.Manifold.mgradient I g x) (TauCeti.Manifold.mgradient I φ x);
+                have R := fun x =>
+                  Green.source m p K U Y f (u x) (‖TauCeti.Manifold.mgradient I (Phase.radius U ∘ u) x‖ ^ 2) * φ x;
+                MeasureTheory.Integrable L μ ∧ MeasureTheory.Integrable R μ ∧ ∫ (x : M), L x ∂μ = ∫ (x : M), R x ∂μ
+'PLaplace.Intrinsic.weak_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PLaplace.Intrinsic.green_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checks completed. For the mathematical scope see VERIFICATION.md.
