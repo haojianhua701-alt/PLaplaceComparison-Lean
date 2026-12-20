@@ -2,7 +2,7 @@
 
 **Yu-Zhao Wang and Jian-Hua Hao**
 
-[Manuscript (PDF)](paper/PLaplaceComparison.pdf) · [Proof guide](VERIFICATION.md) · [Lean statement index](paper/Numbered.lean) · [Axiom audit](Audit.lean) · [Check output](paper/checked-statements.txt)
+[Manuscript (PDF)](paper/PLaplaceComparison.pdf) · [Scope of verification](VERIFICATION_SCOPE.md) · [Proof guide](VERIFICATION.md) · [Lean statement index](paper/Numbered.lean) · [Axiom audit](Audit.lean) · [Check output](paper/checked-statements.txt)
 
 This repository contains a **partial Lean 4 formalization** of the accompanying manuscript. The paper studies positive solutions of
 
@@ -10,7 +10,7 @@ $$
 -\Delta_p u=f(u),\qquad \operatorname{Ric}_g\geq -(n-1)K^2 g .
 $$
 
-**14 of 41 numbered results** have complete proofs in the formulations specified in the [proof guide](VERIFICATION.md#coverage-by-manuscript-number). All seven theorems in the introduction have outstanding steps. The dependency checks apply to the Lean statements, including their explicit hypotheses.
+**14 of 41 numbered results** have complete proofs in the formulations specified in the [proof guide](VERIFICATION.md#coverage-by-manuscript-number). All seven theorems in the introduction have outstanding steps. The [scope note](VERIFICATION_SCOPE.md) separates results cited from the literature, the hypotheses needed to apply them, and arguments specific to this paper. For example, Lean checks the passage from (4.3) to the global polar metric in Proposition 4.7. Deriving (4.3) from equality at one point still requires additional work.
 
 | Scope | Count |
 | --- | ---: |

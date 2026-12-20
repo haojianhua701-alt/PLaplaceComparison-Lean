@@ -2,6 +2,10 @@
 
 The [proof guide](../VERIFICATION.md) identifies the 14 completed manuscript statements and the remaining inputs for the other 27. A count of modules or declarations cannot be used as a count of completed statements.
 
+## Scope of this update
+
+The [scope note](../VERIFICATION_SCOPE.md) and the statement on page 39 of the PDF clarify which parts rely on the literature and which steps still require formal proofs. The Lean sources and audit outputs are unchanged from [dc97b33](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/dc97b334f93dee28e94658bf4456939a866999f4). This documentation update changes the manuscript fingerprint only among the files listed below. The saved audit results refer to the same Lean code.
+
 ## Inputs
 
 * Lean 4.36.0, Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`
@@ -36,7 +40,7 @@ The read-only numbering check matched 7 theorems, 3 corollaries, 19 lemmas and 1
 
 | File | SHA-256 |
 | --- | --- |
-| [paper/PLaplaceComparison.pdf](../paper/PLaplaceComparison.pdf) | `6562c8966679f93b6423f4637d29553f54fb4ef38b8b9eae137a6e09a49a0db5` |
+| [paper/PLaplaceComparison.pdf](../paper/PLaplaceComparison.pdf) | `fa59d0c83b9d1a4fd035d1c4a0494c32d9e35717570a9208b4262bc005bd4984` |
 | [paper/checked-statements.txt](../paper/checked-statements.txt) | `eabf04f4d6d33ef497085c2ecef89f994cca3eaa6d0d342a1d41d0dc5e4172c6` |
 | [DGVolume/files.sha256](../DGVolume/files.sha256) | `bd20bca291c8ea76d7a465108954961db9318454115aa8e80e5fc7ac4b7594dc` |
 | [DGVolume/paper-modules.sha256](../DGVolume/paper-modules.sha256) | `ce37d7c8eb393691098c02906da20dd45de38392533266b3144bbd8e8db82a5f` |

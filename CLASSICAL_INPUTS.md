@@ -2,6 +2,8 @@
 
 This note records mathematical dependencies for [the manuscript](paper/PLaplaceComparison.pdf). No Lean declaration in this project is created by treating a published statement as a proof. A citation can justify a step in the paper. To certify a Lean theorem unconditionally, the step must have a checked implementation or be eliminated. The types printed by the audits show exactly where data are still required.
 
+The [scope note](VERIFICATION_SCOPE.md) identifies the work specific to the paper that remains after each reference is applied. The [numbered proof guide](VERIFICATION.md#coverage-by-manuscript-number) records the status of each result.
+
 ## 1. Interior regularity in §§2–3
 
 Use the interior estimates in Gilbarg and Trudinger, [*Elliptic Partial Differential Equations of Second Order*](https://link.springer.com/book/10.1007/978-3-642-61798-0), Theorem 8.22, Corollary 8.36 with empty boundary portion and the interior Schauder estimates of Chapter 6. In the present application one needs the weak-solution form of the divergence estimates before applying the estimates for classical solutions.
@@ -47,7 +49,7 @@ Use He, Sun and Wang, [*Rigidity for the critical p-Laplace equation on Riemanni
 
 The following steps belong to the application.
 
-1. Obtain $a=\sup u<\infty$ and prove $f(s)=c\,s^{p^*-1}$ on $(0,a]$ for some $c>0$. The radial implication of Lemma 4.11 is checked. [CriticalReduction](DGVolume/CriticalReduction.lean) gives the power identity by an alternative argument subject to the local inputs in [the proof guide](VERIFICATION.md#from-local-data-to-equality).
+1. Theorem 1.5 assumes $a=\sup u<\infty$. The first step is to prove $f(s)=c\,s^{p^*-1}$ on $(0,a]$ for some $c>0$. The radial implication of Lemma 4.11 is checked. [CriticalReduction](DGVolume/CriticalReduction.lean) gives the power identity by an alternative argument subject to the local inputs in [the proof guide](VERIFICATION.md#from-local-data-to-equality).
 2. Exclude a compact manifold by testing with one. Set $v=c^{1/(p^*-p)}u$. If $t=c^{1/(p^*-p)}$, homogeneity gives $t^{p-1}c=t^{p^*-1}$. The theorem `Intrinsic.critical_normalization` in [GlobalWeak](PLaplaceComparison/GlobalWeak.lean) proves these conclusions for the weak equation once the source identity on the range is established. [VolumeConsequences](DGVolume/VolumeConsequences.lean) `critical_on_manifold` proves the reduction from the original weak formulation under the local comparison inputs. Local $C^1$ regularity ensures the required local Sobolev membership.
 3. Apply the classification only now. [CriticalBubble](PLaplaceComparison/CriticalBubble.lean) verifies the profile derivative and the scalar gradient formula. The classification and the transport through the Riemannian isometry are not Lean theorems of this project.
 

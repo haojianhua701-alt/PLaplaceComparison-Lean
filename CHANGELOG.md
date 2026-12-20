@@ -2,7 +2,13 @@
 
 The public baseline is [a684d80](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/a684d80a54d412fc0181548a2b56754d7443c377). The next seven records come from saved local archives. Their times are given in UTC. Each record lists the changes from the previous snapshot, the archived scope of verification and checksums. The archives are historical evidence and have no separate Git commit dates.
 
-## Current update · 2026-12-20
+## Update 09 · Verification scope · 2026-12-20
+
+The [scope note](VERIFICATION_SCOPE.md) groups the 27 incompletely verified statements by their mathematical dependencies. It separates external theorems, the work required to apply them, and paper-specific arguments. It explains why Proposition 4.7 is complete while Theorem 1.3 is still partial, and where the He–Sun–Wang classification enters Theorem 1.5.
+
+[Page 39 of the paper](paper/PLaplaceComparison.pdf#page=39) links directly to the note. The PDF fingerprint and [verification record](logs/latest.md) have been updated. No Lean source, declaration or audit output changed. The number of complete results remains 14 of 41.
+
+## Update 08 · [dc97b33](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/dc97b334f93dee28e94658bf4456939a866999f4) · 2026-12-20
 
 The [proof guide](VERIFICATION.md) counts **14 complete statements out of 41**, including Proposition 4.7 in polar coordinates. Four additional statements have regular-chart proofs and 23 have other partial proofs. All seven main theorems still have open steps. The [classical inputs](CLASSICAL_INPUTS.md) describe the hypotheses and the role of external mathematical results.
 
