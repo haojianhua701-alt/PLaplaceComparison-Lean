@@ -1,10 +1,12 @@
-# Verification record · 2026-12-20
+# Verification record · 2026-12-22
 
 The [proof guide](../VERIFICATION.md) identifies the 14 completed manuscript statements and the remaining inputs for the other 27. A count of modules or declarations cannot be used as a count of completed statements.
 
 ## Scope of this update
 
-The [scope note](../VERIFICATION_SCOPE.md) and the statement on page 39 of the PDF clarify which parts rely on the literature and which steps still require formal proofs. The Lean sources and audit outputs are unchanged from [dc97b33](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/dc97b334f93dee28e94658bf4456939a866999f4). This documentation update changes the manuscript fingerprint only among the files listed below. The saved audit results refer to the same Lean code.
+The [revised introduction](../paper/PLaplaceComparison.pdf#page=4) cites [Sun, Wang and Zhang](https://arxiv.org/abs/2612.30576) for comparison with Theorem 1.1. The citation adds no proof dependency. All 41 statements still start on the pages listed in the [proof guide](../VERIFICATION.md). Only the PDF checksum changed in the table below.
+
+The Lean sources and saved audit outputs are unchanged from [dc97b33](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/dc97b334f93dee28e94658bf4456939a866999f4). The numbering and claim checks were repeated for this update. No new Lean build was run.
 
 ## Inputs
 
@@ -40,7 +42,7 @@ The read-only numbering check matched 7 theorems, 3 corollaries, 19 lemmas and 1
 
 | File | SHA-256 |
 | --- | --- |
-| [paper/PLaplaceComparison.pdf](../paper/PLaplaceComparison.pdf) | `fa59d0c83b9d1a4fd035d1c4a0494c32d9e35717570a9208b4262bc005bd4984` |
+| [paper/PLaplaceComparison.pdf](../paper/PLaplaceComparison.pdf) | `c5b42386497903dedbac5b99e6bcc39d5fa4a0f48954c05d388e6affbb1815bc` |
 | [paper/checked-statements.txt](../paper/checked-statements.txt) | `eabf04f4d6d33ef497085c2ecef89f994cca3eaa6d0d342a1d41d0dc5e4172c6` |
 | [DGVolume/files.sha256](../DGVolume/files.sha256) | `bd20bca291c8ea76d7a465108954961db9318454115aa8e80e5fc7ac4b7594dc` |
 | [DGVolume/paper-modules.sha256](../DGVolume/paper-modules.sha256) | `ce37d7c8eb393691098c02906da20dd45de38392533266b3144bbd8e8db82a5f` |

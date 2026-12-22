@@ -2,6 +2,12 @@
 
 The public baseline is [a684d80](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/a684d80a54d412fc0181548a2b56754d7443c377). The next seven records come from saved local archives. Their times are given in UTC. Each record lists the changes from the previous snapshot, the archived scope of verification and checksums. The archives are historical evidence and have no separate Git commit dates.
 
+## Update 10 · Local gradient estimates · 2026-12-22
+
+The [introduction](paper/PLaplaceComparison.pdf#page=4) now cites [Sun, Wang and Zhang, arXiv:2612.30576](https://arxiv.org/abs/2612.30576). Their Theorem 1.6 and Corollary 1.12 give bounds for the logarithmic gradient and the source throughout the subcritical Lane–Emden range. [Remark 1.1](paper/PLaplaceComparison.pdf#page=5) compares their Theorem 7.1 with the growth conditions in our local estimate.
+
+The [proof guide](VERIFICATION.md), [verification record](logs/latest.md) and verification script now identify the revised PDF. The statement numbering, page references and Lean proofs are unchanged.
+
 ## Update 09 · Verification scope · 2026-12-20
 
 The [scope note](VERIFICATION_SCOPE.md) groups the 27 incompletely verified statements by their mathematical dependencies. It separates external theorems, the work required to apply them, and paper-specific arguments. It explains why Proposition 4.7 is complete while Theorem 1.3 is still partial, and where the He–Sun–Wang classification enters Theorem 1.5.

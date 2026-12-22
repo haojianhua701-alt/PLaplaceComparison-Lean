@@ -94,6 +94,8 @@ python scripts/check_claims.py
 
 ## Manuscript and attribution
 
+[Pages 4–5 of the paper](paper/PLaplaceComparison.pdf#page=4) compare Theorem 1.1 with the local estimates of [Sun, Wang and Zhang](https://arxiv.org/abs/2612.30576). For $1<p<n$, Remark 1.1 gives an example that satisfies our growth assumptions even though $f'(1)/f(1)>p^*-1$.
+
 Run `python scripts/check_claims.py` to match each completion label with its formal statements in the saved reports. This is a read-only consistency check. Run the Lean builds above to regenerate the reports.
 
 Authors with a local copy of the TeX source can run `python scripts/check_numbering.py "path/to/manuscript.tex"`. This read-only check compares the order and numbering of the statements with the guide. The reported statuses come from the guide. Mathematical equivalence still requires reviewing the Lean statements and their hypotheses.
