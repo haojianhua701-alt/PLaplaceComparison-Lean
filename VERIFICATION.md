@@ -5,7 +5,7 @@
 This is a **partial formalization** of the 41-page manuscript by Yu-Zhao Wang and Jian-Hua Hao. The table distinguishes proved implications from the hypotheses still needed to apply them. All seven introductory theorems have outstanding steps. Consult the [mathematical inputs](CLASSICAL_INPUTS.md) for classical results used by the paper.
 
 The manuscript snapshot has SHA-256
-`c5b42386497903dedbac5b99e6bcc39d5fa4a0f48954c05d388e6affbb1815bc`.
+`8b2f0845716c26699ce73594f2b3727499bc8ae576952cb8ea76d4889835d336`.
 Page numbers refer to the start of each statement. Theorem and corollary counters are independent.
 
 ## Coverage by manuscript number

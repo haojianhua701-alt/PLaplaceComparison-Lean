@@ -2,6 +2,12 @@
 
 The public baseline is [a684d80](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/a684d80a54d412fc0181548a2b56754d7443c377). The next seven records come from saved local archives. Their times are given in UTC. Each record lists the changes from the previous snapshot, the archived scope of verification and checksums. The archives are historical evidence and have no separate Git commit dates.
 
+## Update 11 · Variational formulation · 2026-12-23
+
+The [opening of the paper](paper/PLaplaceComparison.pdf#page=1) derives the weak equation $-\Delta_p u=f(u)$ by varying the $p$-Dirichlet energy with potential $W$, where $W'=-f$. It then introduces the more general functional studied by Caffarelli, Garofalo and Segala in 1994. The [discussion of the Modica estimate](paper/PLaplaceComparison.pdf#page=3) gives the corresponding $\Phi$-Laplace equation.
+
+The [verification record](logs/latest.md), [proof guide](VERIFICATION.md) and verification script use the new PDF checksum. The theorem statements, proofs and Lean sources are unchanged.
+
 ## Update 10 · Local gradient estimates · 2026-12-22
 
 The [introduction](paper/PLaplaceComparison.pdf#page=4) now cites [Sun, Wang and Zhang, arXiv:2612.30576](https://arxiv.org/abs/2612.30576). Their Theorem 1.6 and Corollary 1.12 give bounds for the logarithmic gradient and the source throughout the subcritical Lane–Emden range. [Remark 1.1](paper/PLaplaceComparison.pdf#page=5) compares their Theorem 7.1 with the growth conditions in our local estimate.
