@@ -4,7 +4,7 @@ The [proof guide](../VERIFICATION.md) identifies the 14 completed manuscript sta
 
 ## Scope of this update
 
-The [introduction](../paper/PLaplaceComparison.pdf#page=1) now derives the weak formulation of the $p$-Laplace equation directly from the energy in (1.2). Equation (1.3) gives this weak formulation. The general $\Phi$-Laplace equation appears in the discussion of the Modica estimate on page 3. All 41 numbered results start on the pages listed in the [proof guide](../VERIFICATION.md). Only the PDF checksum changed in the table below.
+The [revised abstract](../paper/PLaplaceComparison.pdf#page=1) states the rigidity conclusion, the threshold for attaining the sharp logarithmic gradient bound and the conformal comparison along regular level sets. The [proof guide](../VERIFICATION.md) now gives the revised starting pages for Theorems 1.1, 1.5 and 1.7 and Propositions 3.8 and 4.7. The manuscript still has 41 numbered results. Only the PDF checksum changed in the table below.
 
 The Lean sources and saved audit outputs are unchanged from [dc97b33](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/dc97b334f93dee28e94658bf4456939a866999f4). The numbering and claim checks were repeated for this update. No new Lean build was run.
 
@@ -42,7 +42,7 @@ The read-only numbering check matched 7 theorems, 3 corollaries, 19 lemmas and 1
 
 | File | SHA-256 |
 | --- | --- |
-| [paper/PLaplaceComparison.pdf](../paper/PLaplaceComparison.pdf) | `8b2f0845716c26699ce73594f2b3727499bc8ae576952cb8ea76d4889835d336` |
+| [paper/PLaplaceComparison.pdf](../paper/PLaplaceComparison.pdf) | `65065dbdced622f52d1e1a0f426d13f06d428b5fc2bcbd1834a58f27334c93f3` |
 | [paper/checked-statements.txt](../paper/checked-statements.txt) | `eabf04f4d6d33ef497085c2ecef89f994cca3eaa6d0d342a1d41d0dc5e4172c6` |
 | [DGVolume/files.sha256](../DGVolume/files.sha256) | `bd20bca291c8ea76d7a465108954961db9318454115aa8e80e5fc7ac4b7594dc` |
 | [DGVolume/paper-modules.sha256](../DGVolume/paper-modules.sha256) | `ce37d7c8eb393691098c02906da20dd45de38392533266b3144bbd8e8db82a5f` |

@@ -2,6 +2,12 @@
 
 The public baseline is [a684d80](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/a684d80a54d412fc0181548a2b56754d7443c377). The next seven records come from saved local archives. Their times are given in UTC. Each record lists the changes from the previous snapshot, the archived scope of verification and checksums. The archives are historical evidence and have no separate Git commit dates.
 
+## Update 12 · Abstract · 2026-12-23
+
+The [abstract](paper/PLaplaceComparison.pdf#page=1) now distinguishes equality in the pointwise comparison from attainment of the optimal logarithmic gradient bound. For subcritical powers $f(s)=s^{p-1+d}$ with $d>0$, the extremal radial solution attains the latter bound exactly when $d>2(p-1)/(n-1)$. In this case the equality set is a single geodesic sphere. The abstract also specifies the normal direction in the conformal comparison.
+
+The [proof guide](VERIFICATION.md) reflects five changes in pagination. The statements, proofs and Lean sources are unchanged.
+
 ## Update 11 · Variational formulation · 2026-12-23
 
 The [opening of the paper](paper/PLaplaceComparison.pdf#page=1) derives the weak equation $-\Delta_p u=f(u)$ by varying the $p$-Dirichlet energy with potential $W$, where $W'=-f$. It then introduces the more general functional studied by Caffarelli, Garofalo and Segala in 1994. The [discussion of the Modica estimate](paper/PLaplaceComparison.pdf#page=3) gives the corresponding $\Phi$-Laplace equation.
