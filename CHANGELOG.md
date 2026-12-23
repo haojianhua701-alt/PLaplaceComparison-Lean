@@ -2,6 +2,10 @@
 
 The public baseline is [a684d80](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/a684d80a54d412fc0181548a2b56754d7443c377). The next seven records come from saved local archives. Their times are given in UTC. Each record lists the changes from the previous snapshot, the archived scope of verification and checksums. The archives are historical evidence and have no separate Git commit dates.
 
+## Update 13 · Sharp bounds and radial tests · 2026-12-23
+
+The [abstract](paper/PLaplaceComparison.pdf#page=1) now presents the sharp bounds and rigidity result first. It explains how radial solutions on Euclidean balls test the local estimate and how the extremal solution on hyperbolic space tests completeness and the conformal curvature comparison. The exponent threshold remains in Theorem 1.4. The paper's body, statement numbering and Lean sources are unchanged.
+
 ## Update 12 · Abstract · 2026-12-23
 
 The [abstract](paper/PLaplaceComparison.pdf#page=1) now distinguishes equality in the pointwise comparison from attainment of the optimal logarithmic gradient bound. For subcritical powers $f(s)=s^{p-1+d}$ with $d>0$, the extremal radial solution attains the latter bound exactly when $d>2(p-1)/(n-1)$. In this case the equality set is a single geodesic sphere. The abstract also specifies the normal direction in the conformal comparison.

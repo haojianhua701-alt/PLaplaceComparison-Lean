@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PAPER = "65065dbdced622f52d1e1a0f426d13f06d428b5fc2bcbd1834a58f27334c93f3"
+PAPER = "75cc3f18191b8a6017a2d36b76df322217fbd88b2e336ecc780635f18f868e27"
 
 
 def run(*args):
