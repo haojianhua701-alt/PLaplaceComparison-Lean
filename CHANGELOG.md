@@ -2,6 +2,10 @@
 
 The public baseline is [a684d80](https://github.com/haojianhua701-alt/PLaplaceComparison-Lean/commit/a684d80a54d412fc0181548a2b56754d7443c377). The next seven records come from saved local archives. Their times are given in UTC. Each record lists the changes from the previous snapshot, the archived scope of verification and checksums. The archives are historical evidence and have no separate Git commit dates.
 
+## Update 14 · Author order · 2026-12-24
+
+The [manuscript](paper/PLaplaceComparison.pdf), [README](README.md) and [proof guide](VERIFICATION.md) now list Jian-Hua Hao first and Yu-Zhao Wang second. The funding footnote remains attached to Yu-Zhao Wang. The [verification record](logs/latest.md) and verification script use the revised PDF checksum.
+
 ## Update 13 · Sharp bounds and radial tests · 2026-12-23
 
 The [abstract](paper/PLaplaceComparison.pdf#page=1) now presents the sharp bounds and rigidity result first. It explains how radial solutions on Euclidean balls test the local estimate and how the extremal solution on hyperbolic space tests completeness and the conformal curvature comparison. The exponent threshold remains in Theorem 1.4. The paper's body, statement numbering and Lean sources are unchanged.

@@ -1,6 +1,6 @@
 # Sharp gradient bounds and conformal curvature comparison for $p$-Laplace equations
 
-**Yu-Zhao Wang and Jian-Hua Hao**
+**Jian-Hua Hao and Yu-Zhao Wang**
 
 [Manuscript (PDF)](paper/PLaplaceComparison.pdf) · [Scope of verification](VERIFICATION_SCOPE.md) · [Proof guide](VERIFICATION.md) · [Lean statement index](paper/Numbered.lean) · [Axiom audit](Audit.lean) · [Check output](paper/checked-statements.txt)
 

@@ -2,10 +2,10 @@
 
 [Manuscript](paper/PLaplaceComparison.pdf) · [What remains and why](VERIFICATION_SCOPE.md) · [Statement index](paper/Numbered.lean) · [Reproduction instructions](README.md#reproduce-the-checks)
 
-This is a **partial formalization** of the 41-page manuscript by Yu-Zhao Wang and Jian-Hua Hao. The table distinguishes proved implications from the hypotheses still needed to apply them. All seven introductory theorems have outstanding steps. Consult the [mathematical inputs](CLASSICAL_INPUTS.md) for classical results used by the paper.
+This is a **partial formalization** of the 41-page manuscript by Jian-Hua Hao and Yu-Zhao Wang. The table distinguishes proved implications from the hypotheses still needed to apply them. All seven introductory theorems have outstanding steps. Consult the [mathematical inputs](CLASSICAL_INPUTS.md) for classical results used by the paper.
 
 The manuscript snapshot has SHA-256
-`75cc3f18191b8a6017a2d36b76df322217fbd88b2e336ecc780635f18f868e27`.
+`101ae51a0811553c4594c9bdd74cccd70a19545042871c8a70bab75d985887f9`.
 Page numbers refer to the start of each statement. Theorem and corollary counters are independent.
 
 ## Coverage by manuscript number
